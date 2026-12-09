@@ -5,7 +5,8 @@ import { z } from 'zod';
 import { prisma } from '../../database/client.js';
 import { Prisma } from '../../database/generated/prisma/client.js';
 import { AuthRequest } from '../../types/index.js';
-import { itemSchema, licaoEdicaoSchema } from '../../domain/conteudo/schema.js';
+import { itemSchema, itemTesteSchema, licaoEdicaoSchema } from '../../domain/conteudo/schema.js';
+import { ITENS_MAXIMOS_TESTE, problemasDoTeste } from '../../domain/testeModulo.js';
 import { dadosExercicio } from '../../domain/conteudo/importar.js';
 import { comCorrecao, corrigirOuZerar, erroZod, idParam, respostaLimitada } from './cursoApoio.js';
 
@@ -13,6 +14,10 @@ const STATUS = ['rascunho', 'revisao', 'publicado'] as const;
 const statusLicaoSchema = z.object({ status: z.enum(STATUS) });
 const statusModuloSchema = z.object({ status: z.enum(STATUS), incluirLicoes: z.boolean().optional() });
 const verificarSchema = z.object({ item: z.unknown(), resposta: respostaLimitada });
+// Teste do módulo inteiro: mesmas regras de item dos arquivos de conteúdo (itemTesteSchema: sem ditado)
+const salvarTesteSchema = z.object({
+  itens: z.array(itemTesteSchema).max(ITENS_MAXIMOS_TESTE, `No máximo ${ITENS_MAXIMOS_TESTE} itens por teste`),
+});
 
 export async function listarConteudo(_req: AuthRequest, res: Response) {
   const niveis = await prisma.nivel.findMany({
@@ -221,7 +226,7 @@ export async function alterarStatusModulo(req: AuthRequest, res: Response) {
     where: { id },
     select: {
       id: true,
-      _count: { select: { itensTeste: true } },
+      itensTeste: { select: { forma: true, habilidade: true } },
       licoes: { select: { titulo: true, _count: { select: { exercicios: { where: { etapa: 'quiz' } } } } } },
     },
   });
@@ -230,9 +235,10 @@ export async function alterarStatusModulo(req: AuthRequest, res: Response) {
     return;
   }
   if (status === 'publicado') {
-    // O teste libera o módulo seguinte: publicado sem teste, a trilha de todos os alunos pararia nele
-    if (existe._count.itensTeste === 0) {
-      res.status(409).json({ error: 'Este módulo ainda não tem teste: sem ele os alunos não conseguem passar para o próximo' });
+    // O teste libera o módulo seguinte: publicado sem teste completo, a trilha de todos os alunos pararia nele
+    const problemas = problemasDoTeste(existe.itensTeste);
+    if (problemas.length) {
+      res.status(409).json({ error: `O teste do módulo ainda não está completo. ${problemas.join(' ')}` });
       return;
     }
     const semQuiz = incluirLicoes ? existe.licoes.filter((l) => l._count.exercicios === 0) : [];
@@ -265,20 +271,103 @@ export async function getTesteModulo(req: AuthRequest, res: Response) {
   }
   const modulo = await prisma.modulo.findUnique({
     where: { id },
-    select: { id: true, slug: true, titulo: true, itensTeste: { orderBy: [{ forma: 'asc' }, { ordem: 'asc' }] } },
+    select: {
+      id: true,
+      slug: true,
+      titulo: true,
+      status: true,
+      itensTeste: { orderBy: [{ forma: 'asc' }, { ordem: 'asc' }] },
+    },
   });
   if (!modulo) {
     res.status(404).json({ error: 'Módulo não encontrado' });
     return;
   }
+  res.json(await testeParaProfessora(modulo));
+}
 
+async function testeParaProfessora(modulo: {
+  id: number;
+  slug: string;
+  titulo: string;
+  status: string;
+  itensTeste: { forma: number; habilidade: string }[];
+}) {
   const formas = new Map<number, typeof modulo.itensTeste>();
   for (const item of modulo.itensTeste) formas.set(item.forma, [...(formas.get(item.forma) ?? []), item]);
-
-  res.json({
-    modulo: { id: modulo.id, slug: modulo.slug, titulo: modulo.titulo },
+  const tentativasAbertas = await prisma.tentativaTeste.count({ where: { moduloId: modulo.id, finalizadaEm: null } });
+  return {
+    modulo: { id: modulo.id, slug: modulo.slug, titulo: modulo.titulo, status: modulo.status },
     formas: [...formas].map(([forma, itens]) => ({ forma, itens })),
+    // O que falta para o módulo poder ser publicado (vazio = teste completo)
+    problemas: problemasDoTeste(modulo.itensTeste),
+    tentativasAbertas,
+  };
+}
+
+/**
+ * Salva o teste do módulo inteiro (todas as formas), como o editor de lições: item com `id` é atualizado, sem
+ * `id` é criado, e o que ficou de fora é apagado. Teste incompleto pode ser salvo; só não pode ser publicado.
+ */
+export async function salvarTesteModulo(req: AuthRequest, res: Response) {
+  const id = idParam(req.params.id);
+  if (!id) {
+    res.status(400).json({ error: 'ID inválido' });
+    return;
+  }
+  const corpo = salvarTesteSchema.safeParse(req.body);
+  if (!corpo.success) return erroZod(res, corpo.error);
+  const itens = corpo.data.itens;
+
+  const modulo = await prisma.modulo.findUnique({ where: { id }, include: { itensTeste: { select: { id: true } } } });
+  if (!modulo) {
+    res.status(404).json({ error: 'Módulo não encontrado' });
+    return;
+  }
+  const existentes = new Set(modulo.itensTeste.map((i) => i.id));
+  const enviados = itens.map((i) => i.id).filter((x): x is number => typeof x === 'number');
+  const alheio = enviados.find((x) => !existentes.has(x));
+  if (alheio !== undefined) {
+    res.status(400).json({ error: `O item ${alheio} não pertence ao teste deste módulo` });
+    return;
+  }
+  if (new Set(enviados).size !== enviados.length) {
+    res.status(400).json({ error: 'Há itens repetidos no teste' });
+    return;
+  }
+  // Um módulo publicado não pode ficar com um teste incompleto: a trilha pararia nele
+  const problemas = problemasDoTeste(itens);
+  if (modulo.status === 'publicado' && problemas.length) {
+    res.status(409).json({ error: `O módulo está publicado: o teste precisa continuar completo. ${problemas.join(' ')}` });
+    return;
+  }
+
+  const ordemPorForma = new Map<number, number>();
+  await prisma.$transaction(async (tx) => {
+    await tx.itemTeste.deleteMany({ where: { moduloId: id, id: { notIn: enviados } } });
+    for (const i of itens) {
+      const ordem = (ordemPorForma.get(i.forma) ?? 0) + 1;
+      ordemPorForma.set(i.forma, ordem);
+      const data = {
+        forma: i.forma,
+        habilidade: i.habilidade,
+        ordem,
+        tipo: i.tipo,
+        enunciado: i.enunciado,
+        conteudo: i.conteudo as Prisma.InputJsonObject,
+        gabarito: i.gabarito as Prisma.InputJsonObject,
+        explicacao: i.explicacao,
+      };
+      if (i.id) await tx.itemTeste.update({ where: { id: i.id }, data });
+      else await tx.itemTeste.create({ data: { ...data, moduloId: id } });
+    }
   });
+
+  const atualizado = await prisma.modulo.findUniqueOrThrow({
+    where: { id },
+    select: { id: true, slug: true, titulo: true, status: true, itensTeste: { orderBy: [{ forma: 'asc' }, { ordem: 'asc' }] } },
+  });
+  res.json(await testeParaProfessora(atualizado));
 }
 
 /** Pré-visualização no editor: corrige um item ainda não salvo. */

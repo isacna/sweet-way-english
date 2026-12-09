@@ -3,12 +3,19 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const prismaMock = vi.hoisted(() => ({
   nivel: { findMany: vi.fn() },
   modulo: { findUnique: vi.fn(), update: vi.fn() },
+  tentativaTeste: { count: vi.fn() },
   licao: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
   exercicio: { deleteMany: vi.fn(), update: vi.fn(), create: vi.fn() },
   $transaction: vi.fn(),
 }));
 
 vi.mock('../../../database/client.js', () => ({ prisma: prismaMock }));
+
+/** 2 formas × 15 itens com as 3 habilidades: teste completo para publicar. */
+const testeCompleto = () =>
+  [1, 2].flatMap((forma) =>
+    Array.from({ length: 15 }, (_, i) => ({ forma, habilidade: ['gramatica_vocabulario', 'leitura', 'escrita'][i % 3] })),
+  );
 
 import {
   listarConteudo,
@@ -199,7 +206,7 @@ describe('ConteudoController', () => {
 
   describe('alterarStatusModulo', () => {
     it('publishes the module and, optionally, all its lessons', async () => {
-      prismaMock.modulo.findUnique.mockResolvedValue({ id: 1, _count: { itensTeste: 30 }, licoes: [] });
+      prismaMock.modulo.findUnique.mockResolvedValue({ id: 1, itensTeste: testeCompleto(), licoes: [] });
       prismaMock.modulo.update.mockResolvedValue({ id: 1, slug: 'a1-m01', status: 'publicado' });
       prismaMock.licao.updateMany.mockResolvedValue({ count: 6 });
 
@@ -213,7 +220,7 @@ describe('ConteudoController', () => {
     });
 
     it('leaves lessons alone without incluirLicoes', async () => {
-      prismaMock.modulo.findUnique.mockResolvedValue({ id: 1, _count: { itensTeste: 30 }, licoes: [] });
+      prismaMock.modulo.findUnique.mockResolvedValue({ id: 1, itensTeste: testeCompleto(), licoes: [] });
       prismaMock.modulo.update.mockResolvedValue({ id: 1, slug: 'a1-m01', status: 'revisao' });
       await alterarStatusModulo(mockReq({ params: { id: '1' }, body: { status: 'revisao' } }), res);
       expect(prismaMock.licao.updateMany).not.toHaveBeenCalled();
@@ -223,12 +230,13 @@ describe('ConteudoController', () => {
   describe('getTesteModulo', () => {
     it('groups items by form', async () => {
       prismaMock.modulo.findUnique.mockResolvedValue({
-        id: 1, slug: 'a1-m01', titulo: 'M1',
+        id: 1, slug: 'a1-m01', titulo: 'M1', status: 'publicado',
         itensTeste: [{ id: 1, forma: 1 }, { id: 2, forma: 1 }, { id: 3, forma: 2 }],
       });
       await getTesteModulo(mockReq({ params: { id: '1' } }), res);
       const body = res.json.mock.calls[0][0];
-      expect(body.modulo).toEqual({ id: 1, slug: 'a1-m01', titulo: 'M1' });
+      expect(body.modulo).toEqual({ id: 1, slug: 'a1-m01', titulo: 'M1', status: 'publicado' });
+      expect(body.problemas.length).toBeGreaterThan(0);
       expect(body.formas.map((f: any) => [f.forma, f.itens.length])).toEqual([[1, 2], [2, 1]]);
     });
   });

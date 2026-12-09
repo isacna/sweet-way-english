@@ -145,14 +145,14 @@ describe('publishing guards', () => {
   });
 
   it('does not publish a module without a test, or with lessons lacking a quiz', async () => {
-    prismaMock.modulo.findUnique.mockResolvedValue({ id: 21, _count: { itensTeste: 0 }, licoes: [] });
+    prismaMock.modulo.findUnique.mockResolvedValue({ id: 21, itensTeste: [{ forma: 1, habilidade: 'leitura' }], licoes: [] });
     const res = mockRes();
     await alterarStatusModulo(mockReq({ params: { id: '21' } as any, body: { status: 'publicado' } }), res);
     expect(res.status).toHaveBeenCalledWith(409);
 
     prismaMock.modulo.findUnique.mockResolvedValue({
       id: 21,
-      _count: { itensTeste: 30 },
+      itensTeste: [1, 2].flatMap((forma) => Array.from({ length: 15 }, (_, i) => ({ forma, habilidade: ['gramatica_vocabulario', 'leitura', 'escrita'][i % 3] }))),
       licoes: [{ titulo: 'Vazia', _count: { exercicios: 0 } }],
     });
     const res2 = mockRes();

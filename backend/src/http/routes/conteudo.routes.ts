@@ -7,6 +7,7 @@ import {
   alterarStatusLicao,
   alterarStatusModulo,
   getTesteModulo,
+  salvarTesteModulo,
   verificarItem,
 } from '../controllers/ConteudoController.js';
 import { progressoAlunos } from '../controllers/ProgressoController.js';
@@ -31,6 +32,7 @@ conteudoRouter.put('/licoes/:id', h(salvarLicao));
 conteudoRouter.patch('/licoes/:id/status', h(alterarStatusLicao));
 conteudoRouter.patch('/modulos/:id/status', h(alterarStatusModulo));
 conteudoRouter.get('/modulos/:id/teste', h(getTesteModulo));
+conteudoRouter.put('/modulos/:id/teste', h(salvarTesteModulo));
 // Criar, editar e excluir módulos e lições (ConteudoEdicaoController)
 conteudoRouter.post('/modulos', h(criarModulo));
 conteudoRouter.get('/modulos/:id', h(getModuloConteudo));
