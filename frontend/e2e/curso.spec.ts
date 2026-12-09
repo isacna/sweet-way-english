@@ -297,6 +297,9 @@ test("professora: conteúdo, editor de lição e progresso", async ({ page }) =>
   await page.waitForURL(/\/professor$/);
 
   await page.goto("/professor/conteudo");
+  // Os módulos começam recolhidos: abre o primeiro para ver as lições
+  const primeiroModulo = page.getByRole("button", { name: /^Lições de / }).first();
+  if ((await primeiroModulo.getAttribute("aria-expanded")) !== "true") await primeiroModulo.click();
   await expect(page.getByText("Hello!").first()).toBeVisible();
   const editar = page.locator('a[href^="/professor/conteudo/licao/"]').first();
   await editar.click();

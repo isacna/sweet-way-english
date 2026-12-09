@@ -66,3 +66,24 @@ export type ProgressoTurma = {
     }[];
   }[];
 };
+
+/** Dados editáveis de um módulo (corpo de POST/PUT /conteudo/modulos). */
+export type DadosModulo = {
+  titulo: string;
+  tema: string;
+  descricao: string;
+  canDos: string[];
+  gramatica: string;
+  vocabulario: string;
+  funcao: string;
+  pronuncia: string | null;
+};
+
+/** Resposta de GET/POST/PUT /conteudo/modulos(/:id). */
+export type ModuloEdicao = DadosModulo & {
+  id: number;
+  nivelId: number;
+  slug: string;
+  ordem: number;
+  status: StatusConteudo;
+};
