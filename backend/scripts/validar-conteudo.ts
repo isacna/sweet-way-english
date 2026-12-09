@@ -4,7 +4,8 @@
 import path from 'path';
 import { auditarDiversidade } from '../src/domain/conteudo/pilotos.js';
 import { lerModulos } from '../src/domain/conteudo/arquivos.js';
-import { lerConjuntos } from '../src/domain/conteudo/modalidades.js';
+import { DIRETORIO_MODALIDADES, lerConjuntos } from '../src/domain/conteudo/modalidades.js';
+import { arquivoPropostas, lerPropostas } from '../src/domain/conteudo/redacoes.js';
 
 const diversidade = process.argv.includes("--diversidade");
 const somente = process.argv.slice(2).filter((arg) => arg !== "--diversidade");
@@ -43,6 +44,14 @@ if (!somente.length) {
     const itens = c.conjunto!.secoes.reduce((s, sec) => s + sec.itens.length, 0);
     console.log(`✓ ${nome} — ${c.conjunto!.tipo}, ${c.conjunto!.secoes.length} seção(ões), ${itens} itens`);
   }
+  const arquivoRedacoes = arquivoPropostas(DIRETORIO_MODALIDADES);
+  const { propostas, erros } = lerPropostas(arquivoRedacoes);
+  const nomeRedacoes = path.relative(process.cwd(), arquivoRedacoes);
+  if (erros.length) {
+    falhas++;
+    console.log(`✗ ${nomeRedacoes}`);
+    for (const e of erros) console.log(`    ${e}`);
+  } else if (propostas.length) console.log(`✓ ${nomeRedacoes} — ${propostas.length} propostas de redação`);
 }
 
 if (!arquivos.length) console.log('Nenhum arquivo encontrado.');

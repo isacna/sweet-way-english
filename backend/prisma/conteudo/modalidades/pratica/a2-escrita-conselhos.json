@@ -1,0 +1,94 @@
+{
+  "slug": "a2-escrita-conselhos",
+  "tipo": "pratica",
+  "ordem": 4,
+  "titulo": "Escrita: conselhos e obrigações",
+  "descricao": "Você escreve conselhos com should e obrigações com have to, must e don't have to.",
+  "nivel": "A2",
+  "habilidade": "escrita",
+  "minutos": 8,
+  "secoes": [
+    {
+      "chave": "pratica",
+      "titulo": "Prática",
+      "itens": [
+        {
+          "tipo": "word_order",
+          "enunciado": "Coloque as palavras na ordem certa para dar um conselho.",
+          "conteudo": { "palavras": ["should", "You", "more", "water", "drink"] },
+          "gabarito": { "aceitas": ["You should drink more water."] },
+          "explicacao": "Sujeito + should + verbo base: You should drink more water."
+        },
+        {
+          "tipo": "word_order",
+          "enunciado": "Coloque as palavras na ordem certa para formar uma pergunta.",
+          "conteudo": { "palavras": ["have", "Do", "to", "we", "uniform", "wear", "a"] },
+          "gabarito": { "aceitas": ["Do we have to wear a uniform?"] },
+          "explicacao": "Pergunta com have to: Do + sujeito + have to + verbo base."
+        },
+        {
+          "tipo": "translate",
+          "enunciado": "Traduza o conselho para o inglês.",
+          "conteudo": { "frase": "Você deveria dormir mais cedo.", "direcao": "pt-en" },
+          "gabarito": {
+            "aceitas": [
+              "You should sleep earlier.",
+              "You should go to bed earlier.",
+              "You should go to sleep earlier."
+            ]
+          },
+          "explicacao": "Deveria = should + verbo base. Mais cedo = earlier."
+        },
+        {
+          "tipo": "translate",
+          "enunciado": "Traduza a frase para o inglês.",
+          "conteudo": { "frase": "Ela tem que trabalhar no sábado.", "direcao": "pt-en" },
+          "gabarito": {
+            "aceitas": [
+              "She has to work on Saturday.",
+              "She has to work this Saturday.",
+              "She must work on Saturday.",
+              "She must work this Saturday."
+            ]
+          },
+          "explicacao": "Ter que = have to; com she, has to + verbo base."
+        },
+        {
+          "tipo": "translate",
+          "enunciado": "Traduza a frase para o inglês.",
+          "conteudo": { "frase": "Você não precisa trazer comida.", "direcao": "pt-en" },
+          "gabarito": {
+            "aceitas": [
+              "You don't have to bring food.",
+              "You don't have to bring any food.",
+              "You don't need to bring food.",
+              "You don't need to bring any food."
+            ]
+          },
+          "explicacao": "Falta de obrigação = don't have to (ou don't need to). Mustn't seria proibição, outra ideia."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma que completa a regra.",
+          "conteudo": { "texto": "Students ___ use their phones during the exam. It's against the rules.", "opcoes": ["don't have to", "mustn't", "should"] },
+          "gabarito": { "correta": 1 },
+          "explicacao": "Mustn't = é proibido. Don't have to significaria só \"não é obrigatório\"."
+        },
+        {
+          "tipo": "error_correction",
+          "enunciado": "A frase tem um erro. Reescreva a frase corrigida.",
+          "conteudo": { "frase": "You should to see a doctor." },
+          "gabarito": { "aceitas": ["You should see a doctor."] },
+          "explicacao": "Depois de should vem o verbo base, sem to."
+        },
+        {
+          "tipo": "error_correction",
+          "enunciado": "A frase tem um erro. Reescreva a frase corrigida.",
+          "conteudo": { "frase": "He have to wake up at five every day." },
+          "gabarito": { "aceitas": ["He has to wake up at five every day.", "He has to wake up at 5 every day."] },
+          "explicacao": "Com he/she/it, have to vira has to."
+        }
+      ]
+    }
+  ]
+}

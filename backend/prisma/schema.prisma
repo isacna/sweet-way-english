@@ -52,6 +52,8 @@ model Usuario {
   arquivos                   Arquivo[]
   certificados               Certificado[]
   tentativasConjunto         TentativaConjunto[]
+  redacoes                   Redacao[]           @relation("RedacaoAluno")
+  redacoesCorrigidas         Redacao[]           @relation("RedacaoCorretora")
 }
 
 // Pedido de redefinição de senha. Guarda só o SHA-256 do token enviado por e-mail, nunca o token.
@@ -560,4 +562,60 @@ model TentativaConjunto {
 
   @@index([usuarioId, conjuntoId])
   @@index([conjuntoId])
+}
+
+// ─── Redação corrigida pela professora (docs/plano-modalidades.md §3.4) ──────
+// Propostas em prisma/conteudo/modalidades/redacoes.json. Não usa Atividade/Submissao, que exigem turma e
+// prazo: o aluno autoguiado não está em turma. Qualquer professora corrige (como os "alunos sem turma").
+
+enum StatusRedacao {
+  rascunho
+  enviada
+  corrigida
+}
+
+model PropostaRedacao {
+  id           Int            @id @default(autoincrement())
+  slug         String         @unique
+  nivelCodigo  String
+  ordem        Int            @default(0)
+  titulo       String
+  enunciado    String
+  instrucoes   Json // string[]
+  minPalavras  Int
+  maxPalavras  Int
+  status       StatusConteudo @default(revisao)
+  criadoEm     DateTime       @default(now())
+  atualizadoEm DateTime       @updatedAt
+  redacoes     Redacao[]
+
+  @@index([status])
+}
+
+model Redacao {
+  id              Int             @id @default(autoincrement())
+  usuarioId       Int
+  propostaId      Int
+  texto           String
+  palavras        Int
+  status          StatusRedacao   @default(rascunho)
+  enviadaEm       DateTime?
+  corrigidaEm     DateTime?
+  corretoraId     Int?
+  /// Rubrica de 0 a 5 (REDACAO_NOTA_MAXIMA em domain/redacao.ts)
+  notaConteudo    Int?
+  notaOrganizacao Int?
+  notaLinguagem   Int?
+  comentario      String?
+  criadoEm        DateTime        @default(now())
+  atualizadoEm    DateTime        @updatedAt
+  usuario         Usuario         @relation("RedacaoAluno", fields: [usuarioId], references: [id], onDelete: Cascade)
+  proposta        PropostaRedacao @relation(fields: [propostaId], references: [id], onDelete: Cascade)
+  // SetNull: a correção continua visível para o aluno se a conta da professora for removida
+  corretora       Usuario?        @relation("RedacaoCorretora", fields: [corretoraId], references: [id], onDelete: SetNull)
+
+  @@index([usuarioId, propostaId])
+  @@index([propostaId])
+  @@index([corretoraId])
+  @@index([status, enviadaEm])
 }

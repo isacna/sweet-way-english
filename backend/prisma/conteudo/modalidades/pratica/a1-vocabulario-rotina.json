@@ -1,0 +1,87 @@
+{
+  "slug": "a1-vocabulario-rotina",
+  "tipo": "pratica",
+  "ordem": 2,
+  "titulo": "Rotina diária e horas",
+  "descricao": "Você pratica as expressões da rotina (wake up, have breakfast…) e como dizer as horas.",
+  "nivel": "A1",
+  "habilidade": "vocabulario",
+  "minutos": 6,
+  "secoes": [
+    {
+      "chave": "pratica",
+      "titulo": "Prática",
+      "itens": [
+        {
+          "tipo": "match",
+          "enunciado": "Ligue cada expressão ao seu significado.",
+          "conteudo": {
+            "esquerda": ["wake up", "have breakfast", "take a shower", "go to bed"],
+            "direita": ["tomar banho", "ir dormir", "acordar", "tomar café da manhã"]
+          },
+          "gabarito": { "pares": [2, 3, 0, 1] },
+          "explicacao": "Wake up = acordar; have breakfast = tomar café da manhã; take a shower = tomar banho; go to bed = ir dormir."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "O relógio marca 7:30. Como dizer essa hora?",
+          "conteudo": { "opcoes": ["It's seven fifteen.", "It's half past seven.", "It's half past eight."] },
+          "gabarito": { "correta": 1 },
+          "explicacao": "Half past seven = sete e meia (7:30)."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "O relógio marca 10:45. Como dizer essa hora?",
+          "conteudo": { "opcoes": ["It's a quarter past ten.", "It's ten to eleven.", "It's a quarter to eleven."] },
+          "gabarito": { "correta": 2 },
+          "explicacao": "A quarter to eleven = quinze para as onze (10:45). A quarter past ten seria 10:15."
+        },
+        {
+          "tipo": "cloze",
+          "enunciado": "Complete com o verbo certo.",
+          "conteudo": {
+            "texto": "After breakfast, I ___ dressed and ___ the bus to work.",
+            "opcoesPorLacuna": [["make", "get", "do"], ["go", "make", "take"]]
+          },
+          "gabarito": { "respostas": [["get"], ["take"]] },
+          "explicacao": "As combinações fixas são get dressed (se vestir) e take the bus (pegar o ônibus)."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha o verbo que combina com homework.",
+          "conteudo": { "texto": "Carla ___ her homework after dinner.", "opcoes": ["makes", "does", "takes"] },
+          "gabarito": { "correta": 1 },
+          "explicacao": "Em inglês se diz do homework (fazer a lição de casa), não make."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a preposição certa.",
+          "conteudo": { "texto": "We usually have lunch ___ noon.", "opcoes": ["at", "on", "in"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "Com horas e com noon/midnight usamos at: at noon, at 8 o'clock."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha o verbo certo.",
+          "conteudo": { "texto": "Lia ___ her teeth after every meal.", "opcoes": ["washes", "takes", "brushes"] },
+          "gabarito": { "correta": 2 },
+          "explicacao": "Escovar os dentes = brush your teeth."
+        },
+        {
+          "tipo": "sequence",
+          "enunciado": "Coloque o dia do Marcos na ordem, da manhã até a noite.",
+          "conteudo": {
+            "trechos": [
+              "He has lunch at noon.",
+              "He wakes up at six.",
+              "He goes to bed at eleven at night.",
+              "He gets home at seven in the evening."
+            ]
+          },
+          "gabarito": { "ordem": [1, 0, 3, 2] },
+          "explicacao": "Os horários mostram a ordem: six (manhã), noon (meio-dia), seven in the evening (noite) e eleven at night."
+        }
+      ]
+    }
+  ]
+}

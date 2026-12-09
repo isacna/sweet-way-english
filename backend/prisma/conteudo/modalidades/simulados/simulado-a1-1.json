@@ -1,0 +1,229 @@
+{
+  "slug": "simulado-a1-1",
+  "tipo": "simulado",
+  "ordem": 1,
+  "titulo": "Simulado A1 · 1",
+  "descricao": "Prova cronometrada de 30 minutos com leitura, gramática e vocabulário e escrita, para treinar tudo o que você viu no nível A1.",
+  "nivel": "A1",
+  "minutos": 30,
+  "tempoLimiteMin": 30,
+  "secoes": [
+    {
+      "chave": "leitura",
+      "titulo": "Leitura",
+      "itens": [
+        {
+          "tipo": "mcq",
+          "enunciado": "Leia o aviso e responda: em que dia a piscina fica fechada?",
+          "conteudo": {
+            "texto": "CITY POOL\nOpening hours: Monday to Friday, 7 a.m. to 9 p.m. Saturday, 8 a.m. to 5 p.m. Closed on Sunday.\nChildren under 10 can swim only with an adult.\nPlease bring a towel and a swimming cap.",
+            "opcoes": ["On Saturday", "On Sunday", "On Monday"]
+          },
+          "gabarito": { "correta": 1 },
+          "explicacao": "O aviso diz \"Closed on Sunday\": a piscina fecha no domingo."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Leia o aviso e responda: o que uma criança de 8 anos pode fazer?",
+          "conteudo": {
+            "texto": "CITY POOL\nOpening hours: Monday to Friday, 7 a.m. to 9 p.m. Saturday, 8 a.m. to 5 p.m. Closed on Sunday.\nChildren under 10 can swim only with an adult.\nPlease bring a towel and a swimming cap.",
+            "opcoes": ["She can swim alone.", "She can't swim at the pool.", "She can swim with an adult."]
+          },
+          "gabarito": { "correta": 2 },
+          "explicacao": "Crianças com menos de 10 anos só podem nadar com um adulto (\"only with an adult\")."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Leia o aviso e responda: a que horas a piscina fecha no sábado?",
+          "conteudo": {
+            "texto": "CITY POOL\nOpening hours: Monday to Friday, 7 a.m. to 9 p.m. Saturday, 8 a.m. to 5 p.m. Closed on Sunday.\nChildren under 10 can swim only with an adult.\nPlease bring a towel and a swimming cap.",
+            "opcoes": ["At 9 p.m.", "At 8 a.m.", "At 5 p.m."]
+          },
+          "gabarito": { "correta": 2 },
+          "explicacao": "No sábado o horário é das 8 a.m. às 5 p.m., então fecha às 5 da tarde. 9 p.m. é o horário de segunda a sexta."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Leia a mensagem e responda: onde a mãe do Leo está agora?",
+          "conteudo": {
+            "texto": "Hi Leo! I'm at the supermarket now. There isn't any milk at home, so I'm buying two bottles. Do you want anything? I can get some bread too. Love, Mom",
+            "opcoes": ["At home", "At the supermarket", "At school"]
+          },
+          "gabarito": { "correta": 1 },
+          "explicacao": "Ela escreve \"I'm at the supermarket now\"."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Leia a mensagem e responda: por que a mãe está comprando leite?",
+          "conteudo": {
+            "texto": "Hi Leo! I'm at the supermarket now. There isn't any milk at home, so I'm buying two bottles. Do you want anything? I can get some bread too. Love, Mom",
+            "opcoes": ["Because there isn't any milk at home.", "Because Leo wants milk.", "Because the milk is cheap today."]
+          },
+          "gabarito": { "correta": 0 },
+          "explicacao": "\"There isn't any milk at home, so I'm buying two bottles\": não tem leite em casa. A mensagem não fala de preço nem de pedido do Leo."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Leia a mensagem e responda: o que mais a mãe oferece comprar?",
+          "conteudo": {
+            "texto": "Hi Leo! I'm at the supermarket now. There isn't any milk at home, so I'm buying two bottles. Do you want anything? I can get some bread too. Love, Mom",
+            "opcoes": ["Cheese", "Eggs", "Bread"]
+          },
+          "gabarito": { "correta": 2 },
+          "explicacao": "\"I can get some bread too\": ela pode comprar pão também."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Leia o e-mail e responda: o que a Júlia fez no domingo?",
+          "conteudo": {
+            "texto": "Hi Sofia,\nMy weekend was great! On Saturday I visited my grandparents in the country. We cooked lunch together and played cards. On Sunday I was tired, so I stayed at home and watched a movie. Next weekend I'm going to visit my cousin in Curitiba. Can you come with me?\nLove,\nJúlia",
+            "opcoes": ["She visited her grandparents.", "She stayed at home.", "She went to Curitiba."]
+          },
+          "gabarito": { "correta": 1 },
+          "explicacao": "\"On Sunday I was tired, so I stayed at home\". Os avós foram no sábado, e Curitiba é o plano do próximo fim de semana."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Leia o e-mail e responda: o que a Júlia vai fazer no próximo fim de semana?",
+          "conteudo": {
+            "texto": "Hi Sofia,\nMy weekend was great! On Saturday I visited my grandparents in the country. We cooked lunch together and played cards. On Sunday I was tired, so I stayed at home and watched a movie. Next weekend I'm going to visit my cousin in Curitiba. Can you come with me?\nLove,\nJúlia",
+            "opcoes": ["Visit her cousin", "Visit her grandparents", "Watch a movie at home"]
+          },
+          "gabarito": { "correta": 0 },
+          "explicacao": "\"Next weekend I'm going to visit my cousin in Curitiba\": be going to indica o plano."
+        }
+      ]
+    },
+    {
+      "chave": "gramatica_vocabulario",
+      "titulo": "Gramática e vocabulário",
+      "itens": [
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma que completa a frase.",
+          "conteudo": { "texto": "Tom and his sister ___ in the park right now.", "opcoes": ["is playing", "are playing", "plays"] },
+          "gabarito": { "correta": 1 },
+          "explicacao": "Right now pede o present continuous, e Tom and his sister = they, então: are playing."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a palavra que completa a frase.",
+          "conteudo": { "texto": "There ___ three chairs in our kitchen.", "opcoes": ["is", "are", "am"] },
+          "gabarito": { "correta": 1 },
+          "explicacao": "Com substantivo no plural (three chairs) usamos there are."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma que completa a frase.",
+          "conteudo": { "texto": "My dad ___ coffee. He only drinks tea.", "opcoes": ["doesn't drink", "don't drink", "isn't drink"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "Negativa do presente simples com he/she/it: doesn't + verbo base."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a palavra certa.",
+          "conteudo": { "texto": "You use a ___ to cut bread.", "opcoes": ["spoon", "cup", "knife"] },
+          "gabarito": { "correta": 2 },
+          "explicacao": "Knife = faca, que serve para cortar. Spoon = colher, cup = xícara."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma que completa a frase.",
+          "conteudo": { "texto": "We ___ at the beach last Saturday.", "opcoes": ["was", "are", "were"] },
+          "gabarito": { "correta": 2 },
+          "explicacao": "Last Saturday indica passado, e com we o passado de be é were."
+        },
+        {
+          "tipo": "cloze",
+          "enunciado": "Escolha a palavra que completa a pergunta.",
+          "conteudo": { "texto": "___ you ride a horse? — Yes, I can.", "opcoesPorLacuna": [["Do", "Can", "Are"]] },
+          "gabarito": { "respostas": [["Can"]] },
+          "explicacao": "A resposta curta é \"Yes, I can\", então a pergunta usa can: Can you…?"
+        },
+        {
+          "tipo": "cloze",
+          "enunciado": "Complete com o verbo entre parênteses no presente simples.",
+          "conteudo": { "texto": "Rosa ___ (go) to bed at ten every night." },
+          "gabarito": { "respostas": [["goes"]] },
+          "explicacao": "Rotina (every night) pede presente simples. Com she, go vira goes (verbos em -o ganham -es)."
+        },
+        {
+          "tipo": "cloze",
+          "enunciado": "Complete com much ou many.",
+          "conteudo": {
+            "texto": "How ___ eggs do you need? And how ___ flour?",
+            "opcoesPorLacuna": [["much", "many"], ["much", "many"]]
+          },
+          "gabarito": { "respostas": [["many"], ["much"]] },
+          "explicacao": "Eggs é contável (plural): how many. Flour (farinha) é incontável: how much."
+        }
+      ]
+    },
+    {
+      "chave": "escrita",
+      "titulo": "Escrita",
+      "itens": [
+        {
+          "tipo": "word_order",
+          "enunciado": "Coloque as palavras na ordem certa para formar uma frase.",
+          "conteudo": { "palavras": ["usually", "breakfast", "at", "I", "have", "seven"] },
+          "gabarito": {
+            "aceitas": ["I usually have breakfast at seven.", "Usually I have breakfast at seven.", "At seven I usually have breakfast."]
+          },
+          "explicacao": "O advérbio de frequência vem antes do verbo principal: I usually have breakfast at seven."
+        },
+        {
+          "tipo": "word_order",
+          "enunciado": "Coloque as palavras na ordem certa para formar uma pergunta.",
+          "conteudo": { "palavras": ["is", "sister", "where", "your"] },
+          "gabarito": { "aceitas": ["Where is your sister?"] },
+          "explicacao": "Pergunta com where: Where + is + sujeito (your sister)."
+        },
+        {
+          "tipo": "translate",
+          "enunciado": "Traduza para o inglês.",
+          "conteudo": { "frase": "Ela não gosta de futebol.", "direcao": "pt-en" },
+          "gabarito": { "aceitas": ["She does not like soccer.", "She does not like football."] },
+          "explicacao": "Negativa com she: doesn't + verbo base (like, sem -s). Em inglês americano, futebol é soccer."
+        },
+        {
+          "tipo": "translate",
+          "enunciado": "Traduza para o inglês.",
+          "conteudo": { "frase": "Eu tenho dois irmãos.", "direcao": "pt-en" },
+          "gabarito": {
+            "aceitas": ["I have two brothers.", "I have 2 brothers.", "I have got two brothers.", "I have two siblings.", "I have 2 siblings.", "I have got two siblings."]
+          },
+          "explicacao": "Ter = have com I: I have two brothers (siblings = irmãos de ambos os sexos)."
+        },
+        {
+          "tipo": "error_correction",
+          "enunciado": "A frase tem um erro. Escreva a frase corrigida.",
+          "conteudo": { "frase": "He have a red car." },
+          "gabarito": { "aceitas": ["He has a red car."] },
+          "explicacao": "Com he/she/it, have vira has: He has a red car."
+        },
+        {
+          "tipo": "error_correction",
+          "enunciado": "A frase tem um erro. Escreva a frase corrigida.",
+          "conteudo": { "frase": "I am go to visit my aunt tomorrow." },
+          "gabarito": { "aceitas": ["I am going to visit my aunt tomorrow.", "Tomorrow I am going to visit my aunt.", "Tomorrow, I am going to visit my aunt."] },
+          "explicacao": "Para planos usamos be going to + verbo: I am going to visit…"
+        },
+        {
+          "tipo": "cloze",
+          "enunciado": "Complete com o verbo entre parênteses no passado simples.",
+          "conteudo": { "texto": "Yesterday I ___ (buy) a new phone." },
+          "gabarito": { "respostas": [["bought"]] },
+          "explicacao": "Buy é irregular: o passado é bought."
+        },
+        {
+          "tipo": "cloze",
+          "enunciado": "Complete com o verbo entre parênteses no present continuous (duas palavras).",
+          "conteudo": { "texto": "Look! The baby ___ (sleep). Please be quiet." },
+          "gabarito": { "respostas": [["is sleeping"]] },
+          "explicacao": "Look! mostra uma ação acontecendo agora: is + verbo com -ing (the baby = it)."
+        }
+      ]
+    }
+  ]
+}

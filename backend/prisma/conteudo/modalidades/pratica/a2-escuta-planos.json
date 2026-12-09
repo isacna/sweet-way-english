@@ -1,0 +1,125 @@
+{
+  "slug": "a2-escuta-planos",
+  "tipo": "pratica",
+  "ordem": 5,
+  "titulo": "Escuta: planos e convites",
+  "descricao": "Você ouve dois amigos combinando um programa para o fim de semana e escreve frases de convite e de planos.",
+  "nivel": "A2",
+  "habilidade": "escuta",
+  "minutos": 8,
+  "secoes": [
+    {
+      "chave": "pratica",
+      "titulo": "Prática",
+      "itens": [
+        {
+          "tipo": "mcq",
+          "enunciado": "Ouça o diálogo. Para o que o Rafa convida a Luana?",
+          "conteudo": {
+            "midia": {
+              "tipo": "audio",
+              "modo": "voz",
+              "titulo": "Planos para sábado",
+              "fonte": "Sweet Way English — roteiro original, voz do navegador",
+              "orientacao": "Ouça para entender a situação. Repita devagar se precisar; a transcrição está disponível como apoio.",
+              "transcricao": "Rafa: Hi, Luana! Are you doing anything on Saturday night?\nLuana: I'm not sure yet. Why?\nRafa: Some friends and I are going to see a rock band downtown. Would you like to come?\nLuana: I'd love to! What time does it start?\nRafa: At nine, but we're going to meet at a pizza place at seven.\nLuana: Hmm, I'm working until seven thirty on Saturday. Why don't I meet you at the concert?\nRafa: Sure, no problem. I'll buy your ticket online tonight.\nLuana: Great, thanks! I'll pay you back on Saturday."
+            },
+            "texto": "What does Rafa invite Luana to?",
+            "opcoes": ["A birthday party.", "A concert.", "A movie."]
+          },
+          "gabarito": { "correta": 1 },
+          "explicacao": "Ele diz que vai \"see a rock band\" e depois os dois falam do \"concert\"."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Ouça de novo. Quando é o programa?",
+          "conteudo": {
+            "midia": {
+              "tipo": "audio",
+              "modo": "voz",
+              "titulo": "Planos para sábado",
+              "fonte": "Sweet Way English — roteiro original, voz do navegador",
+              "orientacao": "Ouça para entender a situação. Repita devagar se precisar; a transcrição está disponível como apoio.",
+              "transcricao": "Rafa: Hi, Luana! Are you doing anything on Saturday night?\nLuana: I'm not sure yet. Why?\nRafa: Some friends and I are going to see a rock band downtown. Would you like to come?\nLuana: I'd love to! What time does it start?\nRafa: At nine, but we're going to meet at a pizza place at seven.\nLuana: Hmm, I'm working until seven thirty on Saturday. Why don't I meet you at the concert?\nRafa: Sure, no problem. I'll buy your ticket online tonight.\nLuana: Great, thanks! I'll pay you back on Saturday."
+            },
+            "opcoes": ["On Friday night.", "On Sunday afternoon.", "On Saturday night."]
+          },
+          "gabarito": { "correta": 2 },
+          "explicacao": "A primeira pergunta do Rafa é \"Are you doing anything on Saturday night?\""
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "A que horas o show começa?",
+          "conteudo": {
+            "midia": {
+              "tipo": "audio",
+              "modo": "voz",
+              "titulo": "Planos para sábado",
+              "fonte": "Sweet Way English — roteiro original, voz do navegador",
+              "orientacao": "Ouça para entender a situação. Repita devagar se precisar; a transcrição está disponível como apoio.",
+              "transcricao": "Rafa: Hi, Luana! Are you doing anything on Saturday night?\nLuana: I'm not sure yet. Why?\nRafa: Some friends and I are going to see a rock band downtown. Would you like to come?\nLuana: I'd love to! What time does it start?\nRafa: At nine, but we're going to meet at a pizza place at seven.\nLuana: Hmm, I'm working until seven thirty on Saturday. Why don't I meet you at the concert?\nRafa: Sure, no problem. I'll buy your ticket online tonight.\nLuana: Great, thanks! I'll pay you back on Saturday."
+            },
+            "opcoes": ["At seven.", "At nine.", "At seven thirty."]
+          },
+          "gabarito": { "correta": 1 },
+          "explicacao": "\"At nine\". Às sete é o encontro na pizzaria, e até sete e meia a Luana trabalha."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Por que a Luana não vai à pizzaria?",
+          "conteudo": {
+            "midia": {
+              "tipo": "audio",
+              "modo": "voz",
+              "titulo": "Planos para sábado",
+              "fonte": "Sweet Way English — roteiro original, voz do navegador",
+              "orientacao": "Ouça para entender a situação. Repita devagar se precisar; a transcrição está disponível como apoio.",
+              "transcricao": "Rafa: Hi, Luana! Are you doing anything on Saturday night?\nLuana: I'm not sure yet. Why?\nRafa: Some friends and I are going to see a rock band downtown. Would you like to come?\nLuana: I'd love to! What time does it start?\nRafa: At nine, but we're going to meet at a pizza place at seven.\nLuana: Hmm, I'm working until seven thirty on Saturday. Why don't I meet you at the concert?\nRafa: Sure, no problem. I'll buy your ticket online tonight.\nLuana: Great, thanks! I'll pay you back on Saturday."
+            },
+            "opcoes": ["She is working until seven thirty.", "She doesn't like pizza.", "She doesn't have any money."]
+          },
+          "gabarito": { "correta": 0 },
+          "explicacao": "\"I'm working until seven thirty on Saturday\": present continuous para um compromisso já combinado."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "O que o Rafa promete fazer hoje à noite?",
+          "conteudo": {
+            "midia": {
+              "tipo": "audio",
+              "modo": "voz",
+              "titulo": "Planos para sábado",
+              "fonte": "Sweet Way English — roteiro original, voz do navegador",
+              "orientacao": "Ouça para entender a situação. Repita devagar se precisar; a transcrição está disponível como apoio.",
+              "transcricao": "Rafa: Hi, Luana! Are you doing anything on Saturday night?\nLuana: I'm not sure yet. Why?\nRafa: Some friends and I are going to see a rock band downtown. Would you like to come?\nLuana: I'd love to! What time does it start?\nRafa: At nine, but we're going to meet at a pizza place at seven.\nLuana: Hmm, I'm working until seven thirty on Saturday. Why don't I meet you at the concert?\nRafa: Sure, no problem. I'll buy your ticket online tonight.\nLuana: Great, thanks! I'll pay you back on Saturday."
+            },
+            "opcoes": ["Call the band.", "Book a table at the pizza place.", "Buy Luana's ticket online."]
+          },
+          "gabarito": { "correta": 2 },
+          "explicacao": "\"I'll buy your ticket online tonight\": will para uma promessa feita na hora."
+        },
+        {
+          "tipo": "dictation",
+          "enunciado": "Ouça e escreva exatamente o que você ouvir.",
+          "conteudo": { "frase": "Would you like to come to the beach with us?", "dica": "Um convite educado." },
+          "gabarito": { "aceitas": ["Would you like to come to the beach with us?"] },
+          "explicacao": "Would you like to + verbo base? é o jeito educado de convidar."
+        },
+        {
+          "tipo": "dictation",
+          "enunciado": "Ouça e escreva exatamente o que você ouvir.",
+          "conteudo": { "frase": "We are going to meet at the station at eight.", "dica": "Um plano com going to." },
+          "gabarito": { "aceitas": ["We are going to meet at the station at eight.", "We are going to meet at the station at 8."] },
+          "explicacao": "Be going to + verbo base para planos: we are (we're) going to meet."
+        },
+        {
+          "tipo": "dictation",
+          "enunciado": "Ouça e escreva exatamente o que você ouvir.",
+          "conteudo": { "frase": "I'm sorry, but I can't go tomorrow.", "dica": "Recusando um convite." },
+          "gabarito": { "aceitas": ["I'm sorry, but I can't go tomorrow.", "I'm sorry but I can't go tomorrow."] },
+          "explicacao": "Para recusar com educação: I'm sorry, but I can't + verbo."
+        }
+      ]
+    }
+  ]
+}

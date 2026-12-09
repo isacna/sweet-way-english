@@ -1,0 +1,88 @@
+{
+  "slug": "a2-leitura-anuncio",
+  "tipo": "pratica",
+  "ordem": 3,
+  "titulo": "Leitura: aviso de um clube de inglês",
+  "descricao": "Você lê o aviso de um clube de conversação numa biblioteca e encontra datas, regras e condições.",
+  "nivel": "A2",
+  "habilidade": "leitura",
+  "minutos": 8,
+  "secoes": [
+    {
+      "chave": "pratica",
+      "titulo": "Prática",
+      "itens": [
+        {
+          "tipo": "mcq",
+          "enunciado": "Leia o aviso e responda: com que frequência o clube se reúne?",
+          "conteudo": {
+            "texto": "SUMMER ENGLISH CLUB — Vila Madalena Public Library\n\nDo you want to practice your English? Join our free conversation club!\n\nWhen: Every Tuesday and Thursday, 6:30 to 8:00 p.m., from January 7 to February 27.\nWho: Adults and teens over 15. You don't have to be advanced, but you should know some basic English.\nHow to join: Send an e-mail to englishclub@example.org before January 3. There are only 20 places.\nPlease note: You must bring your library card to every meeting. Food is not allowed in the reading room, but there is a café on the first floor.\n\nNot sure if it's for you? Come to our open day on December 20 and meet the teachers.",
+            "opcoes": ["Once a week.", "Every day.", "Twice a week."]
+          },
+          "gabarito": { "correta": 2 },
+          "explicacao": "\"Every Tuesday and Thursday\": duas vezes por semana."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Quem pode participar do clube?",
+          "conteudo": {
+            "texto": "SUMMER ENGLISH CLUB — Vila Madalena Public Library\n\nDo you want to practice your English? Join our free conversation club!\n\nWhen: Every Tuesday and Thursday, 6:30 to 8:00 p.m., from January 7 to February 27.\nWho: Adults and teens over 15. You don't have to be advanced, but you should know some basic English.\nHow to join: Send an e-mail to englishclub@example.org before January 3. There are only 20 places.\nPlease note: You must bring your library card to every meeting. Food is not allowed in the reading room, but there is a café on the first floor.\n\nNot sure if it's for you? Come to our open day on December 20 and meet the teachers.",
+            "opcoes": ["Children under 15.", "Adults and teens over 15.", "Only advanced students."]
+          },
+          "gabarito": { "correta": 1 },
+          "explicacao": "\"Who: Adults and teens over 15.\""
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "O que você precisa fazer antes de 3 de janeiro?",
+          "conteudo": {
+            "texto": "SUMMER ENGLISH CLUB — Vila Madalena Public Library\n\nDo you want to practice your English? Join our free conversation club!\n\nWhen: Every Tuesday and Thursday, 6:30 to 8:00 p.m., from January 7 to February 27.\nWho: Adults and teens over 15. You don't have to be advanced, but you should know some basic English.\nHow to join: Send an e-mail to englishclub@example.org before January 3. There are only 20 places.\nPlease note: You must bring your library card to every meeting. Food is not allowed in the reading room, but there is a café on the first floor.\n\nNot sure if it's for you? Come to our open day on December 20 and meet the teachers.",
+            "opcoes": ["Send an e-mail.", "Pay for the course.", "Buy a book."]
+          },
+          "gabarito": { "correta": 0 },
+          "explicacao": "\"How to join: Send an e-mail… before January 3.\" O clube é grátis (free)."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "O que é obrigatório levar a todos os encontros?",
+          "conteudo": {
+            "texto": "SUMMER ENGLISH CLUB — Vila Madalena Public Library\n\nDo you want to practice your English? Join our free conversation club!\n\nWhen: Every Tuesday and Thursday, 6:30 to 8:00 p.m., from January 7 to February 27.\nWho: Adults and teens over 15. You don't have to be advanced, but you should know some basic English.\nHow to join: Send an e-mail to englishclub@example.org before January 3. There are only 20 places.\nPlease note: You must bring your library card to every meeting. Food is not allowed in the reading room, but there is a café on the first floor.\n\nNot sure if it's for you? Come to our open day on December 20 and meet the teachers.",
+            "opcoes": ["A dictionary.", "Your library card.", "Some food."]
+          },
+          "gabarito": { "correta": 1 },
+          "explicacao": "\"You must bring your library card to every meeting\": must indica obrigação."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Qual frase é verdadeira, de acordo com o aviso?",
+          "conteudo": {
+            "texto": "SUMMER ENGLISH CLUB — Vila Madalena Public Library\n\nDo you want to practice your English? Join our free conversation club!\n\nWhen: Every Tuesday and Thursday, 6:30 to 8:00 p.m., from January 7 to February 27.\nWho: Adults and teens over 15. You don't have to be advanced, but you should know some basic English.\nHow to join: Send an e-mail to englishclub@example.org before January 3. There are only 20 places.\nPlease note: You must bring your library card to every meeting. Food is not allowed in the reading room, but there is a café on the first floor.\n\nNot sure if it's for you? Come to our open day on December 20 and meet the teachers.",
+            "opcoes": ["You need advanced English to join.", "Any number of people can join.", "You don't need advanced English to join."]
+          },
+          "gabarito": { "correta": 2 },
+          "explicacao": "\"You don't have to be advanced\": não é obrigatório ser avançado. E as vagas são só 20."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Onde é permitido comer?",
+          "conteudo": {
+            "texto": "SUMMER ENGLISH CLUB — Vila Madalena Public Library\n\nDo you want to practice your English? Join our free conversation club!\n\nWhen: Every Tuesday and Thursday, 6:30 to 8:00 p.m., from January 7 to February 27.\nWho: Adults and teens over 15. You don't have to be advanced, but you should know some basic English.\nHow to join: Send an e-mail to englishclub@example.org before January 3. There are only 20 places.\nPlease note: You must bring your library card to every meeting. Food is not allowed in the reading room, but there is a café on the first floor.\n\nNot sure if it's for you? Come to our open day on December 20 and meet the teachers.",
+            "opcoes": ["In the reading room.", "In the café on the first floor.", "In the classroom."]
+          },
+          "gabarito": { "correta": 1 },
+          "explicacao": "Comida não é permitida na sala de leitura (not allowed), \"but there is a café on the first floor\"."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "O que acontece no dia 20 de dezembro?",
+          "conteudo": {
+            "texto": "SUMMER ENGLISH CLUB — Vila Madalena Public Library\n\nDo you want to practice your English? Join our free conversation club!\n\nWhen: Every Tuesday and Thursday, 6:30 to 8:00 p.m., from January 7 to February 27.\nWho: Adults and teens over 15. You don't have to be advanced, but you should know some basic English.\nHow to join: Send an e-mail to englishclub@example.org before January 3. There are only 20 places.\nPlease note: You must bring your library card to every meeting. Food is not allowed in the reading room, but there is a café on the first floor.\n\nNot sure if it's for you? Come to our open day on December 20 and meet the teachers.",
+            "opcoes": ["An open day to meet the teachers.", "The first meeting of the club.", "The last meeting of the club."]
+          },
+          "gabarito": { "correta": 0 },
+          "explicacao": "\"Come to our open day on December 20 and meet the teachers.\" Os encontros vão de 7 de janeiro a 27 de fevereiro."
+        }
+      ]
+    }
+  ]
+}

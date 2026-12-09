@@ -17,6 +17,7 @@ import { arquivoRouter } from './arquivo.routes.js';
 import { lembreteRouter } from './lembrete.routes.js';
 import { certificadoRouter } from './certificado.routes.js';
 import { nivelamentoRouter } from './nivelamento.routes.js';
+import { redacaoProfessoraRouter } from './redacao.routes.js';
 
 const router = Router();
 
@@ -48,6 +49,7 @@ router.use('/alunos', studentFeedbackRouter);
 router.use('/curso', cursoRouter);
 router.use('/conteudo', conteudoRouter);
 router.use('/professor/progresso', progressoRouter);
+router.use('/professor/redacoes', redacaoProfessoraRouter);
 router.use('/arquivos', arquivoRouter);
 router.use('/lembretes', lembreteRouter);
 router.use('/certificados', certificadoRouter); // público: conferência de certificado pelo código

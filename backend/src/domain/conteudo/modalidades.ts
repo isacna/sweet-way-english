@@ -104,7 +104,9 @@ function listarJson(dir: string): string[] {
  * blocos do teste de nível.
  */
 export function lerConjuntos(dir = DIRETORIO_MODALIDADES, modulosExistentes?: Set<string>): ArquivoConjunto[] {
-  const resultado = listarJson(dir).map((arquivo): ArquivoConjunto => {
+  // redacoes.json (propostas de redação) tem formato próprio: domain/conteudo/redacoes.ts
+  const arquivos = listarJson(dir).filter((a) => path.resolve(a) !== path.resolve(dir, 'redacoes.json'));
+  const resultado = arquivos.map((arquivo): ArquivoConjunto => {
     let json: unknown;
     try {
       json = JSON.parse(fs.readFileSync(arquivo, 'utf-8'));

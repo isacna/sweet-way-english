@@ -1,0 +1,276 @@
+{
+  "slug": "simulado-a2-1",
+  "tipo": "simulado",
+  "ordem": 2,
+  "titulo": "Simulado A2 · 1",
+  "descricao": "Prova cronometrada de 40 minutos com leitura, gramática e vocabulário e escrita, para treinar tudo o que você viu no nível A2.",
+  "nivel": "A2",
+  "minutos": 40,
+  "tempoLimiteMin": 40,
+  "secoes": [
+    {
+      "chave": "leitura",
+      "titulo": "Leitura",
+      "itens": [
+        {
+          "tipo": "mcq",
+          "enunciado": "Leia o aviso e responda: quantos livros você pode pegar de uma vez?",
+          "conteudo": {
+            "texto": "GREENVILLE PUBLIC LIBRARY – New rules from March 1\nYou must show your library card to borrow books. You can borrow up to five books at a time, and you have to return them within three weeks. If you return a book late, you will pay 50 cents a day. Food is not allowed, but you can bring water in a closed bottle. The study rooms are free, but you should book them online one day before.",
+            "opcoes": ["Three", "Five", "Twenty-one"]
+          },
+          "gabarito": { "correta": 1 },
+          "explicacao": "\"You can borrow up to five books at a time\": até cinco livros de uma vez. Três é o número de semanas do prazo."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Leia o aviso e responda: o que acontece se você devolver um livro atrasado?",
+          "conteudo": {
+            "texto": "GREENVILLE PUBLIC LIBRARY – New rules from March 1\nYou must show your library card to borrow books. You can borrow up to five books at a time, and you have to return them within three weeks. If you return a book late, you will pay 50 cents a day. Food is not allowed, but you can bring water in a closed bottle. The study rooms are free, but you should book them online one day before.",
+            "opcoes": ["You will lose your library card.", "You can't borrow books again.", "You will pay 50 cents for each day."]
+          },
+          "gabarito": { "correta": 2 },
+          "explicacao": "\"If you return a book late, you will pay 50 cents a day\": a multa é por dia de atraso."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Leia o aviso e escolha a frase verdadeira.",
+          "conteudo": {
+            "texto": "GREENVILLE PUBLIC LIBRARY – New rules from March 1\nYou must show your library card to borrow books. You can borrow up to five books at a time, and you have to return them within three weeks. If you return a book late, you will pay 50 cents a day. Food is not allowed, but you can bring water in a closed bottle. The study rooms are free, but you should book them online one day before.",
+            "opcoes": ["You can eat a sandwich in the library.", "You can bring water in a closed bottle.", "You have to pay for the study rooms."]
+          },
+          "gabarito": { "correta": 1 },
+          "explicacao": "Comida não é permitida (\"Food is not allowed\"), mas água em garrafa fechada pode. As salas de estudo são grátis (\"free\")."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Leia o e-mail e responda: por que a Helena se mudou para Montreal?",
+          "conteudo": {
+            "texto": "Hi Marcos,\nThanks for your message! I've just moved to Montreal for my new job, and I'm still looking for a better apartment. The one I'm staying in now is smaller and more expensive than my old place in Boston, but it's closer to the office, so I walk to work. Last Tuesday, while I was walking home, I met a neighbor who teaches French. I haven't started classes with her yet, but I'm going to start next month. If you visit in July, I'll show you the old part of the city.\nBest,\nHelena",
+            "opcoes": ["To study French", "For a new job", "To live near her family"]
+          },
+          "gabarito": { "correta": 1 },
+          "explicacao": "\"I've just moved to Montreal for my new job\": ela se mudou por causa do novo emprego."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Leia o e-mail e responda: como é o apartamento atual da Helena, comparado ao de Boston?",
+          "conteudo": {
+            "texto": "Hi Marcos,\nThanks for your message! I've just moved to Montreal for my new job, and I'm still looking for a better apartment. The one I'm staying in now is smaller and more expensive than my old place in Boston, but it's closer to the office, so I walk to work. Last Tuesday, while I was walking home, I met a neighbor who teaches French. I haven't started classes with her yet, but I'm going to start next month. If you visit in July, I'll show you the old part of the city.\nBest,\nHelena",
+            "opcoes": ["It's bigger and cheaper.", "It's smaller and more expensive.", "It's the same size but cheaper."]
+          },
+          "gabarito": { "correta": 1 },
+          "explicacao": "\"smaller and more expensive than my old place in Boston\": menor e mais caro."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Leia o e-mail e responda: quando a Helena conheceu a vizinha?",
+          "conteudo": {
+            "texto": "Hi Marcos,\nThanks for your message! I've just moved to Montreal for my new job, and I'm still looking for a better apartment. The one I'm staying in now is smaller and more expensive than my old place in Boston, but it's closer to the office, so I walk to work. Last Tuesday, while I was walking home, I met a neighbor who teaches French. I haven't started classes with her yet, but I'm going to start next month. If you visit in July, I'll show you the old part of the city.\nBest,\nHelena",
+            "opcoes": ["While she was walking home", "At her French class", "At the office"]
+          },
+          "gabarito": { "correta": 0 },
+          "explicacao": "\"while I was walking home, I met a neighbor\": ela conheceu a vizinha voltando a pé para casa."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Leia o e-mail e responda: a Helena já começou as aulas de francês?",
+          "conteudo": {
+            "texto": "Hi Marcos,\nThanks for your message! I've just moved to Montreal for my new job, and I'm still looking for a better apartment. The one I'm staying in now is smaller and more expensive than my old place in Boston, but it's closer to the office, so I walk to work. Last Tuesday, while I was walking home, I met a neighbor who teaches French. I haven't started classes with her yet, but I'm going to start next month. If you visit in July, I'll show you the old part of the city.\nBest,\nHelena",
+            "opcoes": ["Yes, she started last Tuesday.", "Yes, she started last month.", "No, she is going to start next month."]
+          },
+          "gabarito": { "correta": 2 },
+          "explicacao": "\"I haven't started classes with her yet, but I'm going to start next month\": ainda não começou."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Leia o texto e responda: o que as famílias fazem antes da refeição?",
+          "conteudo": {
+            "texto": "PHONE-FREE DINNERS\nMore and more families are trying phone-free dinners. The idea is simple: everyone puts their phone in a box before the meal. The Lopez family started doing this six months ago. \"At first, the kids hated it,\" says Paula Lopez, \"but now they talk more than before.\" Experts say that families who eat together without screens usually sleep better and feel less stressed. However, you shouldn't be too strict: if there is an emergency, it is OK to answer the phone.",
+            "opcoes": ["They put their phones in a box.", "They turn off the TV.", "They cook the meal together."]
+          },
+          "gabarito": { "correta": 0 },
+          "explicacao": "\"everyone puts their phone in a box before the meal\": todos colocam o celular numa caixa."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Leia o texto e responda: como os filhos da Paula se sentiram no começo?",
+          "conteudo": {
+            "texto": "PHONE-FREE DINNERS\nMore and more families are trying phone-free dinners. The idea is simple: everyone puts their phone in a box before the meal. The Lopez family started doing this six months ago. \"At first, the kids hated it,\" says Paula Lopez, \"but now they talk more than before.\" Experts say that families who eat together without screens usually sleep better and feel less stressed. However, you shouldn't be too strict: if there is an emergency, it is OK to answer the phone.",
+            "opcoes": ["They loved it.", "They hated it.", "They didn't notice it."]
+          },
+          "gabarito": { "correta": 1 },
+          "explicacao": "\"At first, the kids hated it\": no começo, as crianças odiaram. Agora elas conversam mais."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Leia o texto e responda: segundo o texto, quando é OK atender o telefone no jantar?",
+          "conteudo": {
+            "texto": "PHONE-FREE DINNERS\nMore and more families are trying phone-free dinners. The idea is simple: everyone puts their phone in a box before the meal. The Lopez family started doing this six months ago. \"At first, the kids hated it,\" says Paula Lopez, \"but now they talk more than before.\" Experts say that families who eat together without screens usually sleep better and feel less stressed. However, you shouldn't be too strict: if there is an emergency, it is OK to answer the phone.",
+            "opcoes": ["When the kids are bored", "After the meal starts", "When there is an emergency"]
+          },
+          "gabarito": { "correta": 2 },
+          "explicacao": "\"if there is an emergency, it is OK to answer the phone\": só numa emergência."
+        }
+      ]
+    },
+    {
+      "chave": "gramatica_vocabulario",
+      "titulo": "Gramática e vocabulário",
+      "itens": [
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma que completa a frase.",
+          "conteudo": { "texto": "While Dan ___ dinner, he cut his finger.", "opcoes": ["was cooking", "cooks", "has cooked"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "While + passado contínuo mostra a ação em andamento quando outra aconteceu (he cut): was cooking."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma que completa a frase.",
+          "conteudo": { "texto": "This is ___ pizza place in town. Everyone loves it.", "opcoes": ["better", "the best", "the better"] },
+          "gabarito": { "correta": 1 },
+          "explicacao": "Comparando com todos os lugares da cidade (in town), usamos o superlativo: the best."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a palavra que completa a frase.",
+          "conteudo": { "texto": "Students ___ wear a uniform at my school. It's a rule.", "opcoes": ["must", "mustn't", "don't have to"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "\"It's a rule\" indica obrigação: must. Mustn't é proibição e don't have to é falta de obrigação."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma que completa a pergunta.",
+          "conteudo": { "texto": "Have you ever ___ Japanese food?", "opcoes": ["ate", "eat", "eaten"] },
+          "gabarito": { "correta": 2 },
+          "explicacao": "Present perfect: have + particípio passado. O particípio de eat é eaten (ate é o passado simples)."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma que completa a frase.",
+          "conteudo": { "texto": "If it rains on Sunday, we ___ the barbecue.", "opcoes": ["cancelled", "will cancel", "are cancel"] },
+          "gabarito": { "correta": 1 },
+          "explicacao": "Primeira condicional: If + presente (rains), will + verbo base (will cancel)."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a palavra certa.",
+          "conteudo": { "texto": "My head hurts. I'm going to the ___ to buy some medicine.", "opcoes": ["bakery", "pharmacy", "library"] },
+          "gabarito": { "correta": 1 },
+          "explicacao": "Remédio se compra na pharmacy (farmácia). Bakery = padaria, library = biblioteca."
+        },
+        {
+          "tipo": "cloze",
+          "enunciado": "Escolha a forma que completa a frase.",
+          "conteudo": { "texto": "My new laptop is ___ than my old one.", "opcoesPorLacuna": [["lighter", "more light", "lightest"]] },
+          "gabarito": { "respostas": [["lighter"]] },
+          "explicacao": "Light é adjetivo curto: o comparativo é lighter (+ than)."
+        },
+        {
+          "tipo": "cloze",
+          "enunciado": "Escolha a forma que completa o conselho.",
+          "conteudo": { "texto": "You ___ drive so fast. It's dangerous.", "opcoesPorLacuna": [["should", "shouldn't", "don't have to"]] },
+          "gabarito": { "respostas": [["shouldn't"]] },
+          "explicacao": "É perigoso, então o conselho é negativo: shouldn't + verbo base."
+        },
+        {
+          "tipo": "cloze",
+          "enunciado": "Complete com for ou since.",
+          "conteudo": { "texto": "Paulo has worked at the bank ___ 2019." },
+          "gabarito": { "respostas": [["since"]] },
+          "explicacao": "Com um ponto no tempo (2019) usamos since. For é para períodos (for five years)."
+        },
+        {
+          "tipo": "cloze",
+          "enunciado": "Complete com os verbos entre parênteses (condicional zero: um fato que é sempre verdade).",
+          "conteudo": { "texto": "Ice ___ (melt) if you ___ (leave) it in the sun." },
+          "gabarito": { "respostas": [["melts"], ["leave"]] },
+          "explicacao": "Condicional zero: presente simples nas duas partes. Ice = it, então melts; com you, leave."
+        }
+      ]
+    },
+    {
+      "chave": "escrita",
+      "titulo": "Escrita",
+      "itens": [
+        {
+          "tipo": "word_order",
+          "enunciado": "Coloque as palavras na ordem certa para formar uma frase.",
+          "conteudo": { "palavras": ["already", "has", "the", "train", "left"] },
+          "gabarito": { "aceitas": ["The train has already left.", "The train has left already."] },
+          "explicacao": "Present perfect com already: has + already + particípio (left)."
+        },
+        {
+          "tipo": "word_order",
+          "enunciado": "Coloque as palavras na ordem certa para formar uma pergunta.",
+          "conteudo": { "palavras": ["you", "what", "doing", "were", "at", "eight", "last", "night"] },
+          "gabarito": { "aceitas": ["What were you doing at eight last night?", "What were you doing last night at eight?"] },
+          "explicacao": "Pergunta no passado contínuo: What + were + you + doing…?"
+        },
+        {
+          "tipo": "word_order",
+          "enunciado": "Coloque as palavras na ordem certa para formar uma frase.",
+          "conteudo": { "palavras": ["than", "my", "is", "younger", "cousin", "me"] },
+          "gabarito": { "aceitas": ["My cousin is younger than me."] },
+          "explicacao": "Comparativo: sujeito + is + younger + than + me."
+        },
+        {
+          "tipo": "translate",
+          "enunciado": "Traduza para o inglês.",
+          "conteudo": { "frase": "Eu nunca estive em Londres.", "direcao": "pt-en" },
+          "gabarito": {
+            "aceitas": ["I have never been to London.", "I have never been in London.", "I have never visited London."]
+          },
+          "explicacao": "Experiência de vida usa o present perfect com never: I have never been to London."
+        },
+        {
+          "tipo": "translate",
+          "enunciado": "Traduza para o inglês.",
+          "conteudo": { "frase": "Ela é mais velha que a irmã dela.", "direcao": "pt-en" },
+          "gabarito": { "aceitas": ["She is older than her sister.", "She is older than her sister is."] },
+          "explicacao": "Old é adjetivo curto: older than. \"Irmã dela\" = her sister."
+        },
+        {
+          "tipo": "translate",
+          "enunciado": "Traduza para o inglês.",
+          "conteudo": { "frase": "Vai ventar amanhã?", "direcao": "pt-en" },
+          "gabarito": {
+            "aceitas": ["Will it be windy tomorrow?", "Is it going to be windy tomorrow?"]
+          },
+          "explicacao": "Previsão no futuro: Will it be windy…? ou Is it going to be windy…? Em inglês o sujeito it é obrigatório."
+        },
+        {
+          "tipo": "error_correction",
+          "enunciado": "A frase tem um erro. Escreva a frase corrigida.",
+          "conteudo": { "frase": "If I will see Tom, I will tell him." },
+          "gabarito": {
+            "aceitas": ["If I see Tom, I will tell him.", "If I see Tom I will tell him.", "I will tell him if I see Tom."]
+          },
+          "explicacao": "Na primeira condicional não usamos will depois de if: If I see Tom, I'll tell him."
+        },
+        {
+          "tipo": "error_correction",
+          "enunciado": "A frase tem um erro. Escreva a frase corrigida.",
+          "conteudo": { "frase": "She doesn't has to work on Saturdays." },
+          "gabarito": { "aceitas": ["She does not have to work on Saturdays."] },
+          "explicacao": "Depois de doesn't o verbo fica na forma base: doesn't have to."
+        },
+        {
+          "tipo": "cloze",
+          "enunciado": "Complete com o verbo entre parênteses no present perfect negativo (duas palavras).",
+          "conteudo": { "texto": "I ___ (not / finish) my homework yet." },
+          "gabarito": { "respostas": [["have not finished"]] },
+          "explicacao": "Present perfect negativo com yet: haven't + particípio (finished)."
+        },
+        {
+          "tipo": "cloze",
+          "enunciado": "Complete com o passado do verbo entre parênteses.",
+          "conteudo": { "texto": "When I was a child, I ___ (can) swim, but I couldn't ride a bike." },
+          "gabarito": { "respostas": [["could"]] },
+          "explicacao": "O passado de can é could. A frase contrasta com couldn't (but), então a primeira parte é afirmativa."
+        }
+      ]
+    }
+  ]
+}

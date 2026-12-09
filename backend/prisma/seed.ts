@@ -380,6 +380,7 @@ async function main() {
   const curso = await importarConteudo(prisma, { publicar: process.env.SEED_PUBLICAR_CONTEUDO === '1' });
   console.log(`  - Curso: ${curso.modulos} módulos, ${curso.licoesCriadas} lições novas`);
   console.log(`  - Modalidades (teste de nível, prática, simulados): ${curso.conjuntosCriados} conjuntos novos`);
+  console.log(`  - Propostas de redação: ${curso.propostasCriadas} novas`);
 }
 
 main()

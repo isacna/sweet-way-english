@@ -1,0 +1,88 @@
+{
+  "slug": "a1-leitura-email",
+  "tipo": "pratica",
+  "ordem": 3,
+  "titulo": "Leitura: um e-mail das férias",
+  "descricao": "Você lê um e-mail curto de uma amiga em viagem e responde perguntas sobre as informações principais.",
+  "nivel": "A1",
+  "habilidade": "leitura",
+  "minutos": 7,
+  "secoes": [
+    {
+      "chave": "pratica",
+      "titulo": "Prática",
+      "itens": [
+        {
+          "tipo": "mcq",
+          "enunciado": "Leia o e-mail e responda: onde a Júlia está esta semana?",
+          "conteudo": {
+            "texto": "Hi Marina,\n\nI'm in Florianópolis with my family this week. Our hotel is small, but it's very near the beach. My brother and I swim in the sea every morning. My parents don't swim. They walk on the beach and read. The weather is great: it's sunny and hot. We go back to São Paulo on Saturday. Can you come to my house on Sunday? I have a lot of photos for you!\n\nLove,\nJúlia",
+            "opcoes": ["In São Paulo.", "In Florianópolis.", "At Marina's house."]
+          },
+          "gabarito": { "correta": 1 },
+          "explicacao": "Ela escreve: \"I'm in Florianópolis with my family this week.\""
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Quem nada no mar todas as manhãs?",
+          "conteudo": {
+            "texto": "Hi Marina,\n\nI'm in Florianópolis with my family this week. Our hotel is small, but it's very near the beach. My brother and I swim in the sea every morning. My parents don't swim. They walk on the beach and read. The weather is great: it's sunny and hot. We go back to São Paulo on Saturday. Can you come to my house on Sunday? I have a lot of photos for you!\n\nLove,\nJúlia",
+            "opcoes": ["Júlia's parents.", "Marina.", "Júlia and her brother."]
+          },
+          "gabarito": { "correta": 2 },
+          "explicacao": "\"My brother and I swim in the sea every morning\": a Júlia e o irmão."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "O que os pais da Júlia fazem na praia?",
+          "conteudo": {
+            "texto": "Hi Marina,\n\nI'm in Florianópolis with my family this week. Our hotel is small, but it's very near the beach. My brother and I swim in the sea every morning. My parents don't swim. They walk on the beach and read. The weather is great: it's sunny and hot. We go back to São Paulo on Saturday. Can you come to my house on Sunday? I have a lot of photos for you!\n\nLove,\nJúlia",
+            "opcoes": ["They walk and read.", "They swim.", "They play volleyball."]
+          },
+          "gabarito": { "correta": 0 },
+          "explicacao": "\"My parents don't swim. They walk on the beach and read.\""
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Como está o tempo?",
+          "conteudo": {
+            "texto": "Hi Marina,\n\nI'm in Florianópolis with my family this week. Our hotel is small, but it's very near the beach. My brother and I swim in the sea every morning. My parents don't swim. They walk on the beach and read. The weather is great: it's sunny and hot. We go back to São Paulo on Saturday. Can you come to my house on Sunday? I have a lot of photos for you!\n\nLove,\nJúlia",
+            "opcoes": ["Cold and rainy.", "Sunny and hot.", "Cloudy and cold."]
+          },
+          "gabarito": { "correta": 1 },
+          "explicacao": "\"The weather is great: it's sunny and hot.\""
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Qual frase é verdadeira, de acordo com o e-mail?",
+          "conteudo": {
+            "texto": "Hi Marina,\n\nI'm in Florianópolis with my family this week. Our hotel is small, but it's very near the beach. My brother and I swim in the sea every morning. My parents don't swim. They walk on the beach and read. The weather is great: it's sunny and hot. We go back to São Paulo on Saturday. Can you come to my house on Sunday? I have a lot of photos for you!\n\nLove,\nJúlia",
+            "opcoes": ["The hotel is big.", "Marina is in Florianópolis too.", "The hotel is near the beach."]
+          },
+          "gabarito": { "correta": 2 },
+          "explicacao": "\"Our hotel is small, but it's very near the beach.\" O hotel é pequeno, e quem está em Florianópolis é a Júlia."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Quando a família volta para São Paulo?",
+          "conteudo": {
+            "texto": "Hi Marina,\n\nI'm in Florianópolis with my family this week. Our hotel is small, but it's very near the beach. My brother and I swim in the sea every morning. My parents don't swim. They walk on the beach and read. The weather is great: it's sunny and hot. We go back to São Paulo on Saturday. Can you come to my house on Sunday? I have a lot of photos for you!\n\nLove,\nJúlia",
+            "opcoes": ["On Saturday.", "On Sunday.", "Next week."]
+          },
+          "gabarito": { "correta": 0 },
+          "explicacao": "\"We go back to São Paulo on Saturday.\" Sunday é o dia do convite para a Marina."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Por que a Júlia convida a Marina para ir à casa dela no domingo?",
+          "conteudo": {
+            "texto": "Hi Marina,\n\nI'm in Florianópolis with my family this week. Our hotel is small, but it's very near the beach. My brother and I swim in the sea every morning. My parents don't swim. They walk on the beach and read. The weather is great: it's sunny and hot. We go back to São Paulo on Saturday. Can you come to my house on Sunday? I have a lot of photos for you!\n\nLove,\nJúlia",
+            "opcoes": ["To go to the beach.", "To see her photos.", "To meet her brother."]
+          },
+          "gabarito": { "correta": 1 },
+          "explicacao": "Logo depois do convite ela diz: \"I have a lot of photos for you!\""
+        }
+      ]
+    }
+  ]
+}

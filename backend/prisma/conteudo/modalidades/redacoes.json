@@ -1,0 +1,86 @@
+[
+  {
+    "slug": "a1-redacao-apresentacao",
+    "nivel": "A1",
+    "ordem": 1,
+    "titulo": "Apresente-se para uma nova colega",
+    "enunciado": "Uma aluna nova chegou à sua escola de inglês e pediu que cada pessoa escrevesse uma mensagem curta se apresentando. Escreva a sua mensagem em inglês.",
+    "instrucoes": [
+      "Diga seu nome, sua idade e de onde você é.",
+      "Conte o que você faz (trabalho ou estudo).",
+      "Fale de uma coisa de que você gosta e de uma de que não gosta."
+    ],
+    "minPalavras": 25,
+    "maxPalavras": 50
+  },
+  {
+    "slug": "a1-redacao-rotina",
+    "nivel": "A1",
+    "ordem": 2,
+    "titulo": "Meu dia de semana",
+    "enunciado": "Um amigo dos Estados Unidos quer saber como é um dia normal na sua vida. Escreva um e-mail curto para ele contando sua rotina.",
+    "instrucoes": [
+      "Diga a que horas você acorda e o que faz de manhã.",
+      "Conte o que você faz à tarde e à noite.",
+      "Use pelo menos dois advérbios de frequência (always, usually, sometimes, never)."
+    ],
+    "minPalavras": 30,
+    "maxPalavras": 60
+  },
+  {
+    "slug": "a1-redacao-fim-de-semana",
+    "nivel": "A1",
+    "ordem": 3,
+    "titulo": "O último fim de semana",
+    "enunciado": "Sua professora pediu um texto curto sobre o seu último fim de semana. Escreva em inglês o que você fez.",
+    "instrucoes": [
+      "Diga onde você foi e com quem.",
+      "Conte duas coisas que você fez (use o passado).",
+      "Diga se você gostou e por quê."
+    ],
+    "minPalavras": 30,
+    "maxPalavras": 60
+  },
+  {
+    "slug": "a2-redacao-viagem",
+    "nivel": "A2",
+    "ordem": 1,
+    "titulo": "Uma viagem inesquecível",
+    "enunciado": "Um site de viagens está recebendo textos de leitores sobre viagens marcantes. Escreva o seu texto em inglês.",
+    "instrucoes": [
+      "Diga para onde você foi, quando e como viajou.",
+      "Conte algo que aconteceu durante a viagem (use o passado simples e o passado contínuo).",
+      "Diga se você recomendaria o lugar e dê um conselho para quem vai até lá (should)."
+    ],
+    "minPalavras": 60,
+    "maxPalavras": 100
+  },
+  {
+    "slug": "a2-redacao-convite",
+    "nivel": "A2",
+    "ordem": 2,
+    "titulo": "Convite para um evento",
+    "enunciado": "Você vai organizar um encontro no próximo fim de semana e quer convidar uma amiga que mora em outra cidade. Escreva um e-mail em inglês.",
+    "instrucoes": [
+      "Diga que evento é, quando e onde vai ser (be going to ou present continuous).",
+      "Explique o que vocês vão fazer.",
+      "Convide de forma educada (Would you like to…?) e explique como chegar."
+    ],
+    "minPalavras": 60,
+    "maxPalavras": 100
+  },
+  {
+    "slug": "a2-redacao-cidade",
+    "nivel": "A2",
+    "ordem": 3,
+    "titulo": "Minha cidade: antes e agora",
+    "enunciado": "Uma revista quer textos de leitores comparando a cidade onde eles moram hoje com a cidade onde cresceram (ou com como a cidade era antes). Escreva o seu texto em inglês.",
+    "instrucoes": [
+      "Compare as duas cidades (ou os dois momentos) usando comparativos e superlativos.",
+      "Diga o que mudou (use o present perfect pelo menos uma vez).",
+      "Diga onde você prefere morar e por quê."
+    ],
+    "minPalavras": 70,
+    "maxPalavras": 110
+  }
+]

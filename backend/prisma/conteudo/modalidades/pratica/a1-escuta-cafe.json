@@ -1,0 +1,109 @@
+{
+  "slug": "a1-escuta-cafe",
+  "tipo": "pratica",
+  "ordem": 5,
+  "titulo": "Escuta: um pedido no café",
+  "descricao": "Você ouve um cliente fazendo um pedido num café, responde perguntas e escreve frases que ouvir.",
+  "nivel": "A1",
+  "habilidade": "escuta",
+  "minutos": 7,
+  "secoes": [
+    {
+      "chave": "pratica",
+      "titulo": "Prática",
+      "itens": [
+        {
+          "tipo": "mcq",
+          "enunciado": "Ouça o diálogo. O que o cliente quer comer?",
+          "conteudo": {
+            "midia": {
+              "tipo": "audio",
+              "modo": "voz",
+              "titulo": "No café",
+              "fonte": "Sweet Way English — roteiro original, voz do navegador",
+              "orientacao": "Ouça para entender a situação. Repita devagar se precisar; a transcrição está disponível como apoio.",
+              "transcricao": "Waiter: Good morning! What can I get for you?\nCustomer: Hi! A cheese sandwich and an orange juice, please.\nWaiter: Sure. Small or large juice?\nCustomer: Large, please. How much is that?\nWaiter: That's twelve dollars.\nCustomer: Here you are. Is there a table near the window?\nWaiter: Yes, there is. It's over there, next to the plant.\nCustomer: Great, thank you!"
+            },
+            "texto": "What does the customer want to eat?",
+            "opcoes": ["A chicken sandwich.", "A piece of cake.", "A cheese sandwich."]
+          },
+          "gabarito": { "correta": 2 },
+          "explicacao": "O cliente pede \"a cheese sandwich\": um sanduíche de queijo."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Ouça de novo. O que o cliente quer beber?",
+          "conteudo": {
+            "midia": {
+              "tipo": "audio",
+              "modo": "voz",
+              "titulo": "No café",
+              "fonte": "Sweet Way English — roteiro original, voz do navegador",
+              "orientacao": "Ouça para entender a situação. Repita devagar se precisar; a transcrição está disponível como apoio.",
+              "transcricao": "Waiter: Good morning! What can I get for you?\nCustomer: Hi! A cheese sandwich and an orange juice, please.\nWaiter: Sure. Small or large juice?\nCustomer: Large, please. How much is that?\nWaiter: That's twelve dollars.\nCustomer: Here you are. Is there a table near the window?\nWaiter: Yes, there is. It's over there, next to the plant.\nCustomer: Great, thank you!"
+            },
+            "texto": "What does the customer want to drink?",
+            "opcoes": ["A small orange juice.", "A large orange juice.", "A coffee."]
+          },
+          "gabarito": { "correta": 1 },
+          "explicacao": "Ele pede orange juice e, quando o garçom pergunta o tamanho, responde \"Large, please\"."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Quanto custa o pedido?",
+          "conteudo": {
+            "midia": {
+              "tipo": "audio",
+              "modo": "voz",
+              "titulo": "No café",
+              "fonte": "Sweet Way English — roteiro original, voz do navegador",
+              "orientacao": "Ouça para entender a situação. Repita devagar se precisar; a transcrição está disponível como apoio.",
+              "transcricao": "Waiter: Good morning! What can I get for you?\nCustomer: Hi! A cheese sandwich and an orange juice, please.\nWaiter: Sure. Small or large juice?\nCustomer: Large, please. How much is that?\nWaiter: That's twelve dollars.\nCustomer: Here you are. Is there a table near the window?\nWaiter: Yes, there is. It's over there, next to the plant.\nCustomer: Great, thank you!"
+            },
+            "opcoes": ["$2", "$20", "$12"]
+          },
+          "gabarito": { "correta": 2 },
+          "explicacao": "O garçom diz \"twelve dollars\" (12). Cuidado para não confundir twelve (12) com twenty (20)."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Onde fica a mesa livre?",
+          "conteudo": {
+            "midia": {
+              "tipo": "audio",
+              "modo": "voz",
+              "titulo": "No café",
+              "fonte": "Sweet Way English — roteiro original, voz do navegador",
+              "orientacao": "Ouça para entender a situação. Repita devagar se precisar; a transcrição está disponível como apoio.",
+              "transcricao": "Waiter: Good morning! What can I get for you?\nCustomer: Hi! A cheese sandwich and an orange juice, please.\nWaiter: Sure. Small or large juice?\nCustomer: Large, please. How much is that?\nWaiter: That's twelve dollars.\nCustomer: Here you are. Is there a table near the window?\nWaiter: Yes, there is. It's over there, next to the plant.\nCustomer: Great, thank you!"
+            },
+            "opcoes": ["Near the window, next to the plant.", "Near the door.", "Outside, on the street."]
+          },
+          "gabarito": { "correta": 0 },
+          "explicacao": "O cliente pergunta por uma mesa \"near the window\" e o garçom diz que fica \"next to the plant\"."
+        },
+        {
+          "tipo": "dictation",
+          "enunciado": "Ouça e escreva exatamente o que você ouvir.",
+          "conteudo": { "frase": "Can I have a glass of water, please?", "dica": "Um pedido educado no café." },
+          "gabarito": { "aceitas": ["Can I have a glass of water, please?", "Can I have a glass of water please?"] },
+          "explicacao": "Can I have…? é um jeito educado de pedir algo. A glass of water = um copo de água."
+        },
+        {
+          "tipo": "dictation",
+          "enunciado": "Ouça e escreva exatamente o que você ouvir.",
+          "conteudo": { "frase": "The coffee here is very good.", "dica": "Um elogio ao café." },
+          "gabarito": { "aceitas": ["The coffee here is very good."] },
+          "explicacao": "Here vem depois do substantivo: the coffee here = o café daqui."
+        },
+        {
+          "tipo": "dictation",
+          "enunciado": "Ouça e escreva exatamente o que você ouvir.",
+          "conteudo": { "frase": "I would like a small coffee with milk.", "dica": "Um pedido com I would like (ou I'd like)." },
+          "gabarito": { "aceitas": ["I would like a small coffee with milk."] },
+          "explicacao": "I would like (I'd like) = eu gostaria. A forma contraída I'd like também vale."
+        }
+      ]
+    }
+  ]
+}
