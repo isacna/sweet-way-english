@@ -123,6 +123,12 @@ export default function ProfessorConteudoPage() {
         <p className="text-ink-soft mt-1">
           Revise e publique as lições do curso autoguiado. O conteúdo é o mesmo para todas as turmas.
         </p>
+        <Link
+          href="/professor/conteudo/modalidades"
+          className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-accent underline underline-offset-2"
+        >
+          Teste de nível, prática livre e simulados →
+        </Link>
       </div>
 
       <div className="rounded-[var(--radius-card)] border border-grape-soft bg-grape-mist px-5 py-4 text-sm text-ink space-y-1">

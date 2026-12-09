@@ -1,0 +1,147 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { apiFetch } from "@/lib/api";
+import { rotuloStatus, type StatusConteudo } from "@/lib/curso";
+import { classeBotaoLink, classeBotaoPrimario, classeBotaoSecundario } from "@/components/conteudo/ui";
+import {
+  ordemTiposConjunto,
+  rotuloHabilidadePratica,
+  rotuloTipoConjunto,
+  type ConjuntoResumo,
+} from "@/components/conteudo/modalidades";
+
+const corStatus: Record<StatusConteudo, string> = {
+  rascunho: "bg-gray-100 text-ink-soft",
+  revisao: "bg-sun-soft text-sun-ink",
+  publicado: "bg-success-soft text-success-ink",
+};
+
+const explicacaoTipo = {
+  nivelamento: "Público, sem login: indica em que módulo o aluno deve começar. Não aprova módulo nem dá certificado.",
+  pratica: "Atividades curtas fora da trilha, filtradas por habilidade, nível e tempo. Dão um pouco de XP.",
+  simulado: "Prova com tempo, no formato de exame. Não mexe na trilha; o aluno vê a correção completa no fim.",
+} as const;
+
+export default function ModalidadesConteudoPage() {
+  const router = useRouter();
+  const [conjuntos, setConjuntos] = useState<ConjuntoResumo[] | null>(null);
+  const [erro, setErro] = useState("");
+  const [alterando, setAlterando] = useState<number | null>(null);
+
+  const carregar = useCallback(async () => {
+    const res = await apiFetch("/conteudo/conjuntos").catch(() => null);
+    if (!res) return setErro("Sem conexão com o servidor.");
+    if (res.status === 401 || res.status === 403) return router.replace("/login?tipo=professor");
+    if (!res.ok) return setErro("Não foi possível carregar as modalidades.");
+    setConjuntos((await res.json()) as ConjuntoResumo[]);
+  }, [router]);
+
+  useEffect(() => {
+    queueMicrotask(() => void carregar());
+  }, [carregar]);
+
+  async function alterarStatus(c: ConjuntoResumo, status: StatusConteudo) {
+    setAlterando(c.id);
+    setErro("");
+    const res = await apiFetch(`/conteudo/conjuntos/${c.id}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    }).catch(() => null);
+    setAlterando(null);
+    if (!res?.ok) {
+      const data = res ? await res.json().catch(() => ({})) : {};
+      setErro(data.error ?? "Não foi possível alterar o status.");
+      return;
+    }
+    void carregar();
+  }
+
+  return (
+    <div className="max-w-6xl mx-auto space-y-8">
+      <div>
+        <Link href="/professor/conteudo" className="inline-flex items-center gap-2 text-sm text-ink-soft hover:text-ink mb-2">
+          ← Voltar ao conteúdo do curso
+        </Link>
+        <h1 className="text-2xl font-semibold tracking-[-0.02em] text-ink">Teste de nível, prática e simulados</h1>
+        <p className="text-ink-soft mt-1">
+          Outras formas de estudar além da trilha. Confira o gabarito de cada conjunto e publique quando estiver certo. O
+          texto é editado nos arquivos de conteúdo (prisma/conteudo/modalidades).
+        </p>
+      </div>
+
+      {erro && <p className="text-sm text-danger-ink bg-danger-soft px-4 py-3 rounded-2xl font-medium">{erro}</p>}
+
+      {!conjuntos ? (
+        !erro && <p className="p-8 rounded-xl bg-card border border-line text-ink-soft">Carregando…</p>
+      ) : conjuntos.length === 0 ? (
+        <p className="p-8 rounded-xl bg-card border border-line text-ink-soft">
+          Nenhum conjunto importado ainda. Rode <code>npm run conteudo:importar</code> no backend.
+        </p>
+      ) : (
+        ordemTiposConjunto.map((tipo) => {
+          const doTipo = conjuntos.filter((c) => c.tipo === tipo);
+          if (!doTipo.length) return null;
+          return (
+            <section key={tipo} className="space-y-3" aria-labelledby={`tipo-${tipo}`}>
+              <div>
+                <h2 id={`tipo-${tipo}`} className="text-lg font-semibold text-ink">
+                  {rotuloTipoConjunto[tipo]}
+                </h2>
+                <p className="text-sm text-ink-soft">{explicacaoTipo[tipo]}</p>
+              </div>
+              <ul className="space-y-2">
+                {doTipo.map((c) => (
+                  <li key={c.id} className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${corStatus[c.status]}`}>
+                          {rotuloStatus[c.status]}
+                        </span>
+                        {c.nivel && <span className="text-xs font-semibold text-grape">{c.nivel}</span>}
+                        {c.habilidade && (
+                          <span className="text-xs text-ink-soft">{rotuloHabilidadePratica[c.habilidade] ?? c.habilidade}</span>
+                        )}
+                      </div>
+                      <p className="mt-1 break-words font-semibold text-ink">{c.titulo}</p>
+                      <p className="text-xs text-ink-soft">
+                        {c.totalItens} itens · {c.tempoLimiteMin ? `${c.tempoLimiteMin} min de prova` : `~${c.minutos} min`} ·{" "}
+                        {c.totalTentativas} {c.totalTentativas === 1 ? "tentativa" : "tentativas"} de alunos
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Link href={`/professor/conteudo/modalidades/${c.id}`} className={classeBotaoLink}>
+                        Ver gabarito
+                      </Link>
+                      {c.status === "publicado" ? (
+                        <button
+                          type="button"
+                          className={classeBotaoSecundario}
+                          disabled={alterando === c.id}
+                          onClick={() => alterarStatus(c, "revisao")}
+                        >
+                          {alterando === c.id ? "Salvando…" : "Despublicar"}
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className={classeBotaoPrimario}
+                          disabled={alterando === c.id}
+                          onClick={() => alterarStatus(c, "publicado")}
+                        >
+                          {alterando === c.id ? "Publicando…" : "Publicar"}
+                        </button>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })
+      )}
+    </div>
+  );
+}
