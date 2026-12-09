@@ -186,9 +186,17 @@ export async function alterarStatusLicao(req: AuthRequest, res: Response) {
   if (!corpo.success) return erroZod(res, corpo.error);
   const { status } = corpo.data;
 
-  const existe = await prisma.licao.findUnique({ where: { id }, select: { id: true } });
+  const existe = await prisma.licao.findUnique({
+    where: { id },
+    select: { id: true, _count: { select: { exercicios: { where: { etapa: 'quiz' } } } } },
+  });
   if (!existe) {
     res.status(404).json({ error: 'Lição não encontrada' });
+    return;
+  }
+  // Sem mini-quiz o aluno nunca concluiria a lição (e a trilha travaria nela)
+  if (status === 'publicado' && existe._count.exercicios === 0) {
+    res.status(409).json({ error: 'Esta lição ainda não tem mini-quiz: inclua os itens no editor antes de publicar' });
     return;
   }
   const licao = await prisma.licao.update({
@@ -209,10 +217,29 @@ export async function alterarStatusModulo(req: AuthRequest, res: Response) {
   if (!corpo.success) return erroZod(res, corpo.error);
   const { status, incluirLicoes } = corpo.data;
 
-  const existe = await prisma.modulo.findUnique({ where: { id }, select: { id: true } });
+  const existe = await prisma.modulo.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      _count: { select: { itensTeste: true } },
+      licoes: { select: { titulo: true, _count: { select: { exercicios: { where: { etapa: 'quiz' } } } } } },
+    },
+  });
   if (!existe) {
     res.status(404).json({ error: 'Módulo não encontrado' });
     return;
+  }
+  if (status === 'publicado') {
+    // O teste libera o módulo seguinte: publicado sem teste, a trilha de todos os alunos pararia nele
+    if (existe._count.itensTeste === 0) {
+      res.status(409).json({ error: 'Este módulo ainda não tem teste: sem ele os alunos não conseguem passar para o próximo' });
+      return;
+    }
+    const semQuiz = incluirLicoes ? existe.licoes.filter((l) => l._count.exercicios === 0) : [];
+    if (semQuiz.length) {
+      res.status(409).json({ error: `Lições sem mini-quiz: ${semQuiz.map((l) => l.titulo).join(', ')}. Complete-as antes de publicar o módulo inteiro` });
+      return;
+    }
   }
 
   const resultado = await prisma.$transaction(async (tx) => {

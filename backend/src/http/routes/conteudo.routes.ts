@@ -12,6 +12,14 @@ import {
 import { progressoAlunos } from '../controllers/ProgressoController.js';
 import { alterarStatusConjunto, getConjunto, listarConjuntos } from '../controllers/ConteudoModalidadesController.js';
 import { alterarStatusProposta, listarPropostasConteudo } from '../controllers/RedacaoController.js';
+import {
+  criarLicao,
+  criarModulo,
+  editarModulo,
+  excluirLicao,
+  excluirModulo,
+  getModuloConteudo,
+} from '../controllers/ConteudoEdicaoController.js';
 import { h } from '../asyncHandler.js';
 
 // Curso autoguiado — professora (revisão/publicação do conteúdo e progresso dos alunos).
@@ -23,6 +31,13 @@ conteudoRouter.put('/licoes/:id', h(salvarLicao));
 conteudoRouter.patch('/licoes/:id/status', h(alterarStatusLicao));
 conteudoRouter.patch('/modulos/:id/status', h(alterarStatusModulo));
 conteudoRouter.get('/modulos/:id/teste', h(getTesteModulo));
+// Criar, editar e excluir módulos e lições (ConteudoEdicaoController)
+conteudoRouter.post('/modulos', h(criarModulo));
+conteudoRouter.get('/modulos/:id', h(getModuloConteudo));
+conteudoRouter.put('/modulos/:id', h(editarModulo));
+conteudoRouter.delete('/modulos/:id', h(excluirModulo));
+conteudoRouter.post('/modulos/:id/licoes', h(criarLicao));
+conteudoRouter.delete('/licoes/:id', h(excluirLicao));
 conteudoRouter.post('/exercicios/verificar', h(verificarItem));
 // Modalidades (teste de nível, prática livre, simulados)
 conteudoRouter.get('/conjuntos', h(listarConjuntos));
