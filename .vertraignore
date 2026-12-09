@@ -1,0 +1,19 @@
+# Fora do pacote enviado ao Vertra Cloud (deploy/vertra/LEIA-ME.md)
+node_modules
+.next
+dist
+certs
+.env
+.env.*
+!.env.example
+.claude
+.agents
+.github
+docs
+frontend/e2e
+frontend/test-results
+frontend/playwright-report
+backend/uploads
+backend/coverage
+deploy/backup
+deploy/rclone

@@ -1,0 +1,13 @@
+{
+  "name": "sweet-way-english",
+  "private": true,
+  "description": "Raiz só para o deploy no Vertra Cloud (um container com backend + frontend). Dev local: use backend/ e frontend/ separados. Ver deploy/vertra/LEIA-ME.md",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "postinstall": "npm ci --prefix backend --include=dev --no-audit --no-fund && npm ci --prefix frontend --include=dev --no-audit --no-fund",
+    "build": "npm run build --prefix backend && node deploy/vertra/preparar.mjs",
+    "start": "node deploy/vertra/iniciar.mjs"
+  }
+}
