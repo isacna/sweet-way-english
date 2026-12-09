@@ -7,15 +7,26 @@ import { iconesNav } from "./navIcons";
 export const itensNavAluno: { href: string; label: string; icon: string }[] = [
   { href: "/aluno", label: "Painel", icon: "painel" },
   { href: "/aluno/curso", label: "Curso", icon: "curso" },
+  { href: "/aluno/praticar", label: "Praticar", icon: "praticar" },
   { href: "/aluno/turmas", label: "Turmas", icon: "turmas" },
   { href: "/aluno/feedbacks", label: "Feedbacks", icon: "feedbacks" },
   { href: "/aluno/materiais", label: "Materiais", icon: "materiais" },
 ];
 const navItems = itensNavAluno;
 
-/** Telas de foco (lição, revisão, teste): sem barra inferior, para a barra de ação ficar livre. */
+/** Telas de foco (lição, revisão, teste, prática, simulado, redação): sem barra inferior, para a barra de ação ficar livre. */
 export function emModoFoco(pathname: string) {
-  return /^\/aluno\/curso\/(licao|revisao|modulo)/.test(pathname);
+  return /^\/aluno\/curso\/(licao|revisao|modulo)/.test(pathname) || /^\/aluno\/(praticar|simulados|redacao)\/\d+\/?$/.test(pathname);
+}
+
+/** Simulados e redação ficam dentro de "Praticar" na navegação. */
+const prefixosPraticar = ["/aluno/praticar", "/aluno/simulados", "/aluno/redacao"];
+
+/** Item da navegação do aluno ativo para o caminho atual. */
+export function itemAlunoAtivo(href: string, pathname: string) {
+  if (href === "/aluno") return pathname === "/aluno";
+  if (href === "/aluno/praticar") return prefixosPraticar.some((p) => pathname.startsWith(p));
+  return pathname.startsWith(href);
 }
 
 /** horizontal = cabeçalho no desktop; vertical = menu do perfil; bottom = barra inferior no mobile. */
@@ -27,7 +38,7 @@ export function StudentNav({
   variant?: StudentNavVariant;
 }) {
   const pathname = usePathname() ?? "";
-  const ativo = (href: string) => (href === "/aluno" ? pathname === "/aluno" : pathname.startsWith(href));
+  const ativo = (href: string) => itemAlunoAtivo(href, pathname);
 
   if (variant === "bottom") {
     if (emModoFoco(pathname)) return null;
@@ -36,7 +47,7 @@ export function StudentNav({
         aria-label="Navegação do aluno"
         className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card/90 px-2 pt-1.5 backdrop-blur-xl backdrop-saturate-150 md:hidden"
       >
-        <ul className="mx-auto grid max-w-md grid-cols-5">
+        <ul className="mx-auto grid max-w-md grid-cols-6">
           {navItems.map((item) => {
             const Icone = iconesNav[item.icon];
             const isActive = ativo(item.href);

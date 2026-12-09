@@ -11,6 +11,7 @@ import {
   rotuloHabilidadePratica,
   rotuloTipoConjunto,
   type ConjuntoResumo,
+  type PropostaRedacaoResumo,
 } from "@/components/conteudo/modalidades";
 
 const corStatus: Record<StatusConteudo, string> = {
@@ -30,6 +31,9 @@ export default function ModalidadesConteudoPage() {
   const [conjuntos, setConjuntos] = useState<ConjuntoResumo[] | null>(null);
   const [erro, setErro] = useState("");
   const [alterando, setAlterando] = useState<number | null>(null);
+  const [propostas, setPropostas] = useState<PropostaRedacaoResumo[] | null>(null);
+  const [erroPropostas, setErroPropostas] = useState("");
+  const [alterandoProposta, setAlterandoProposta] = useState<number | null>(null);
 
   const carregar = useCallback(async () => {
     const res = await apiFetch("/conteudo/conjuntos").catch(() => null);
@@ -39,9 +43,36 @@ export default function ModalidadesConteudoPage() {
     setConjuntos((await res.json()) as ConjuntoResumo[]);
   }, [router]);
 
+  const carregarPropostas = useCallback(async () => {
+    const res = await apiFetch("/conteudo/redacoes").catch(() => null);
+    if (!res) return setErroPropostas("Sem conexão com o servidor.");
+    if (res.status === 401 || res.status === 403) return router.replace("/login?tipo=professor");
+    if (!res.ok) return setErroPropostas("Não foi possível carregar as propostas de redação.");
+    setPropostas((await res.json()) as PropostaRedacaoResumo[]);
+  }, [router]);
+
   useEffect(() => {
-    queueMicrotask(() => void carregar());
-  }, [carregar]);
+    queueMicrotask(() => {
+      void carregar();
+      void carregarPropostas();
+    });
+  }, [carregar, carregarPropostas]);
+
+  async function alterarStatusProposta(p: PropostaRedacaoResumo, status: StatusConteudo) {
+    setAlterandoProposta(p.id);
+    setErroPropostas("");
+    const res = await apiFetch(`/conteudo/redacoes/${p.id}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    }).catch(() => null);
+    setAlterandoProposta(null);
+    if (!res?.ok) {
+      const data = res ? await res.json().catch(() => ({})) : {};
+      setErroPropostas(data.error ?? "Não foi possível alterar o status.");
+      return;
+    }
+    void carregarPropostas();
+  }
 
   async function alterarStatus(c: ConjuntoResumo, status: StatusConteudo) {
     setAlterando(c.id);
@@ -142,6 +173,72 @@ export default function ModalidadesConteudoPage() {
           );
         })
       )}
+
+      <section className="space-y-3" aria-labelledby="tipo-redacao">
+        <div>
+          <h2 id="tipo-redacao" className="text-lg font-semibold text-ink">
+            Propostas de redação
+          </h2>
+          <p className="text-sm text-ink-soft">
+            O aluno escreve um texto curto e a professora corrige pela rubrica em{" "}
+            <Link href="/professor/redacoes" className="font-semibold text-accent hover:underline">
+              Redações
+            </Link>
+            . Só as propostas publicadas aparecem para os alunos.
+          </p>
+        </div>
+        {erroPropostas && (
+          <p className="text-sm text-danger-ink bg-danger-soft px-4 py-3 rounded-2xl font-medium">{erroPropostas}</p>
+        )}
+        {!propostas ? (
+          !erroPropostas && <p className="p-8 rounded-xl bg-card border border-line text-ink-soft">Carregando…</p>
+        ) : propostas.length === 0 ? (
+          <p className="p-8 rounded-xl bg-card border border-line text-ink-soft">
+            Nenhuma proposta importada ainda. Rode <code>npm run conteudo:importar</code> no backend.
+          </p>
+        ) : (
+          <ul className="space-y-2">
+            {propostas.map((p) => (
+              <li key={p.id} className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${corStatus[p.status]}`}>
+                      {rotuloStatus[p.status]}
+                    </span>
+                    <span className="text-xs font-semibold text-grape">{p.nivel}</span>
+                  </div>
+                  <p className="mt-1 break-words font-semibold text-ink">{p.titulo}</p>
+                  <p className="text-xs text-ink-soft">
+                    {p.minPalavras}–{p.maxPalavras} palavras · {p.totalRedacoes}{" "}
+                    {p.totalRedacoes === 1 ? "redação de aluno" : "redações de alunos"}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {p.status === "publicado" ? (
+                    <button
+                      type="button"
+                      className={classeBotaoSecundario}
+                      disabled={alterandoProposta === p.id}
+                      onClick={() => alterarStatusProposta(p, "revisao")}
+                    >
+                      {alterandoProposta === p.id ? "Salvando…" : "Despublicar"}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className={classeBotaoPrimario}
+                      disabled={alterandoProposta === p.id}
+                      onClick={() => alterarStatusProposta(p, "publicado")}
+                    >
+                      {alterandoProposta === p.id ? "Publicando…" : "Publicar"}
+                    </button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

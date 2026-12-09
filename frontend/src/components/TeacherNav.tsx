@@ -9,6 +9,7 @@ export const itensNavProfessor: { href: string; label: string; icon: string }[] 
   { href: "/professor", label: "Painel", icon: "painel" },
   { href: "/professor/turmas", label: "Turmas", icon: "turmas" },
   { href: "/professor/alunos", label: "Alunos", icon: "alunos" },
+  { href: "/professor/redacoes", label: "Redações", icon: "redacoes" },
   { href: "/professor/materiais", label: "Materiais", icon: "materiais" },
   { href: "/professor/conteudo", label: "Conteúdo", icon: "conteudo" },
   { href: "/professor/progresso", label: "Progresso", icon: "progresso" },

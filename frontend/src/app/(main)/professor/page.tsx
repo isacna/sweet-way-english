@@ -9,6 +9,7 @@ import {
   ChevronRight,
   ClipboardCheck,
   Inbox,
+  PenLine,
   Plus,
   UsersRound,
 } from "lucide-react";
@@ -60,11 +61,14 @@ export default function ProfessorDashboardPage() {
   const [turmas, setTurmas] = useState<TurmaResumo[]>([]);
   const [fila, setFila] = useState<ParaCorrigir[]>([]);
   const [resumo, setResumo] = useState<ResumoEntregas | null>(null);
+  /** Redações esperando correção (null = não carregou). */
+  const [redacoesPendentes, setRedacoesPendentes] = useState<number | null>(null);
 
   const carregar = useCallback(async () => {
-    const [resTurmas, resProgresso] = await Promise.all([
+    const [resTurmas, resProgresso, resRedacoes] = await Promise.all([
       apiFetch("/turmas").catch(() => null),
       apiFetch("/professor/progresso").catch(() => null),
+      apiFetch("/professor/redacoes?status=enviada").catch(() => null),
     ]);
     if (resTurmas?.status === 401 || resTurmas?.status === 403) {
       router.replace("/login?tipo=professor");
@@ -111,6 +115,11 @@ export default function ProfessorDashboardPage() {
     setFila(pendentes);
     setEntregasSemana(recentes);
     setResumo(resumirEntregas(todas, new Date()));
+
+    if (resRedacoes?.ok) {
+      const redacoes: unknown = await resRedacoes.json().catch(() => null);
+      if (Array.isArray(redacoes)) setRedacoesPendentes(redacoes.length);
+    }
 
     // Quem está parado no curso: nunca estudou primeiro, depois quem está há mais tempo sem estudar
     if (resProgresso?.ok) {
@@ -328,6 +337,30 @@ export default function ProfessorDashboardPage() {
                   <span className="block font-medium text-ink">Conteúdo</span>
                   <span className="block text-xs text-ink-soft">Revisar e publicar lições</span>
                 </span>
+                <ChevronRight aria-hidden className="h-5 w-5 text-ink-faint" />
+              </Link>
+              <Link
+                href="/professor/redacoes"
+                className="group flex items-center gap-3 rounded-xl border border-line p-3 hover:border-line-strong hover:bg-gray-50"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sun-soft text-sun-ink" aria-hidden>
+                  <PenLine className="h-5 w-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium text-ink">Redações</span>
+                  <span className="block text-xs text-ink-soft">
+                    {redacoesPendentes === null
+                      ? "Corrigir os textos dos alunos"
+                      : redacoesPendentes === 0
+                        ? "Nenhuma para corrigir"
+                        : `${redacoesPendentes} ${redacoesPendentes === 1 ? "redação" : "redações"} para corrigir`}
+                  </span>
+                </span>
+                {!!redacoesPendentes && (
+                  <span aria-hidden>
+                    <Selo tom="sol">{redacoesPendentes}</Selo>
+                  </span>
+                )}
                 <ChevronRight aria-hidden className="h-5 w-5 text-ink-faint" />
               </Link>
               <Link
