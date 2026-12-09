@@ -7,7 +7,7 @@ const prismaMock = vi.hoisted(() => ({
   exercicio: { findUnique: vi.fn(), findMany: vi.fn() },
   itemTeste: { findMany: vi.fn() },
   progressoLicao: { findMany: vi.fn(), findUnique: vi.fn(), upsert: vi.fn() },
-  perfilAprendiz: { createMany: vi.fn(), findUniqueOrThrow: vi.fn(), upsert: vi.fn(), update: vi.fn() },
+  perfilAprendiz: { createMany: vi.fn(), findUniqueOrThrow: vi.fn(), findUnique: vi.fn(), upsert: vi.fn(), update: vi.fn() },
   revisaoItem: { count: vi.fn(), findMany: vi.fn(), findUnique: vi.fn(), findFirst: vi.fn(), create: vi.fn(), update: vi.fn() },
   tentativaTeste: {
     findMany: vi.fn(),

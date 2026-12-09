@@ -10,6 +10,7 @@ import {
   verificarItem,
 } from '../controllers/ConteudoController.js';
 import { progressoAlunos } from '../controllers/ProgressoController.js';
+import { alterarStatusConjunto, getConjunto, listarConjuntos } from '../controllers/ConteudoModalidadesController.js';
 import { h } from '../asyncHandler.js';
 
 // Curso autoguiado — professora (revisão/publicação do conteúdo e progresso dos alunos).
@@ -22,6 +23,10 @@ conteudoRouter.patch('/licoes/:id/status', h(alterarStatusLicao));
 conteudoRouter.patch('/modulos/:id/status', h(alterarStatusModulo));
 conteudoRouter.get('/modulos/:id/teste', h(getTesteModulo));
 conteudoRouter.post('/exercicios/verificar', h(verificarItem));
+// Modalidades (teste de nível, prática livre, simulados)
+conteudoRouter.get('/conjuntos', h(listarConjuntos));
+conteudoRouter.get('/conjuntos/:id', h(getConjunto));
+conteudoRouter.patch('/conjuntos/:id/status', h(alterarStatusConjunto));
 
 const progressoRouter = Router();
 progressoRouter.get('/', authenticateToken, requireRole('professor'), h(progressoAlunos));

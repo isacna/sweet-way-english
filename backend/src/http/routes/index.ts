@@ -16,6 +16,7 @@ import { conteudoRouter, progressoRouter } from './conteudo.routes.js';
 import { arquivoRouter } from './arquivo.routes.js';
 import { lembreteRouter } from './lembrete.routes.js';
 import { certificadoRouter } from './certificado.routes.js';
+import { nivelamentoRouter } from './nivelamento.routes.js';
 
 const router = Router();
 
@@ -50,6 +51,7 @@ router.use('/professor/progresso', progressoRouter);
 router.use('/arquivos', arquivoRouter);
 router.use('/lembretes', lembreteRouter);
 router.use('/certificados', certificadoRouter); // público: conferência de certificado pelo código
+router.use('/nivelamento', nivelamentoRouter); // público: teste de nível para visitantes
 router.use('/', adminRouter);
 
 export { router };

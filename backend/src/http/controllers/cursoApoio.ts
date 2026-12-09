@@ -89,7 +89,7 @@ const PUBLICADO = 'publicado' as const;
 
 /** Carrega a trilha publicada (níveis → módulos → lições) e o estado de desbloqueio do aluno. */
 export async function carregarTrilha(usuarioId: number, agora = new Date(), db: Db = prisma) {
-  const [niveis, progressos, tentativas] = await Promise.all([
+  const [niveis, progressos, tentativas, perfil] = await Promise.all([
     db.nivel.findMany({
       orderBy: { ordem: 'asc' },
       include: {
@@ -111,14 +111,16 @@ export async function carregarTrilha(usuarioId: number, agora = new Date(), db: 
       where: { usuarioId, finalizadaEm: { not: null } },
       select: { moduloId: true, aprovado: true, percentual: true, finalizadaEm: true },
     }),
+    db.perfilAprendiz.findUnique({ where: { usuarioId }, select: { pontoPartidaModuloId: true } }),
   ]);
 
   const modulos = niveis.flatMap((n) => n.modulos);
   const concluidas = new Set(progressos.filter((p) => p.concluida).map((p) => p.licaoId));
-  const estados = calcularTrilha(modulos, concluidas, tentativas, agora);
+  const pontoPartidaId = perfil?.pontoPartidaModuloId ?? null;
+  const estados = calcularTrilha(modulos, concluidas, tentativas, agora, pontoPartidaId);
   const progressoPorLicao = new Map(progressos.map((p) => [p.licaoId, p]));
 
-  return { niveis, modulos, estados, progressoPorLicao };
+  return { niveis, modulos, estados, progressoPorLicao, pontoPartidaId };
 }
 
 export type Trilha = Awaited<ReturnType<typeof carregarTrilha>>;

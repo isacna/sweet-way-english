@@ -14,6 +14,7 @@ import {
   atualizarPerfil,
 } from '../controllers/CursoController.js';
 import { getConquistas, getCertificados } from '../controllers/ConquistasController.js';
+import { aplicarTesteNivel, enviarTesteNivel, getMeuTesteNivel } from '../controllers/NivelamentoController.js';
 import { h } from '../asyncHandler.js';
 
 // Curso autoguiado — aluno. Contrato em docs/api-curso.md.
@@ -33,5 +34,9 @@ router.post('/tentativas/:id', h(finalizarTentativa));
 router.patch('/perfil', h(atualizarPerfil));
 router.get('/conquistas', h(getConquistas));
 router.get('/certificados', h(getCertificados));
+// Modalidades além da trilha (docs/plano-modalidades.md)
+router.get('/nivelamento', h(getMeuTesteNivel));
+router.post('/nivelamento', h(enviarTesteNivel));
+router.post('/nivelamento/aplicar', h(aplicarTesteNivel));
 
 export { router as cursoRouter };

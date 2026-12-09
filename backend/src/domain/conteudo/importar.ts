@@ -1,5 +1,7 @@
 import type { PrismaClient } from '../../database/generated/prisma/client.js';
+import path from 'path';
 import { DIRETORIO_CONTEUDO, lerModulos, lerNiveis } from './arquivos.js';
+import { importarConjuntos } from './modalidades.js';
 import type { ExercicioConteudo, ItemTesteConteudo } from './schema.js';
 
 export interface OpcoesImportacao {
@@ -118,5 +120,13 @@ export async function importarConteudo(prisma: PrismaClient, opcoes: OpcoesImpor
     }
   }
 
-  return resumo;
+  // Teste de nível, prática livre e simulados (prisma/conteudo/modalidades)
+  const modalidades = await importarConjuntos(prisma, {
+    publicar: opcoes.publicar,
+    sobrescrever: opcoes.sobrescrever,
+    dir: path.join(dir, 'modalidades'),
+    modulosExistentes: new Set(arquivos.flatMap((a) => (a.modulo ? [a.modulo.slug] : []))),
+  });
+
+  return { ...resumo, ...modalidades };
 }
