@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { rotuloEtapa, type Etapa, type TipoExercicio } from "@/lib/curso";
 import {
   MARCADOR_LACUNA,
@@ -27,15 +27,40 @@ type Props = {
   onRemover: () => void;
   onSubir?: () => void;
   onDescer?: () => void;
+  /** Esconde o campo "Etapa" (itens de teste de módulo não têm etapa). */
+  ocultarEtapa?: boolean;
+  /** Esconde o campo "Tags de erro" (itens de teste de módulo não têm tags). */
+  ocultarTags?: boolean;
+  /** Tipos oferecidos no select (padrão: todos). O tipo atual sempre aparece. */
+  tiposPermitidos?: TipoExercicio[];
+  /** Campos extras mostrados junto do tipo (ex.: forma e habilidade no teste de módulo). */
+  camposExtras?: ReactNode;
+  /** Complemento da confirmação de remoção (padrão: "a lição"). */
+  salvarOQue?: string;
 };
 
-export function EditorExercicio({ numero, valor, onChange, onRemover, onSubir, onDescer }: Props) {
+export function EditorExercicio({
+  numero,
+  valor,
+  onChange,
+  onRemover,
+  onSubir,
+  onDescer,
+  ocultarEtapa,
+  ocultarTags,
+  tiposPermitidos,
+  camposExtras,
+  salvarOQue = "a lição",
+}: Props) {
   const [testando, setTestando] = useState(false);
   const [aberto, setAberto] = useState(!valor.id);
   const set = <K extends keyof ExercicioForm>(k: K, v: ExercicioForm[K]) => onChange({ ...valor, [k]: v });
   const payload = useMemo(() => exercicioParaPayload(valor), [valor]);
   const avisos = useMemo(() => avisosExercicio(valor), [valor]);
   const idBase = `ex-${valor.chave}`;
+  const tipos = tiposPermitidos
+    ? TIPOS.filter((t) => t === valor.tipo || tiposPermitidos.includes(t))
+    : TIPOS;
 
   return (
     <article className="rounded-2xl border border-line bg-card shadow-sm">
@@ -88,7 +113,7 @@ export function EditorExercicio({ numero, valor, onChange, onRemover, onSubir, o
           <button
             type="button"
             onClick={() => {
-              if (window.confirm("Remover este exercício? A remoção vale ao salvar a lição.")) onRemover();
+              if (window.confirm(`Remover este exercício? A remoção vale ao salvar ${salvarOQue}.`)) onRemover();
             }}
             className="px-2 py-1 rounded text-xs font-medium text-danger-ink hover:bg-danger-soft"
           >
@@ -100,6 +125,8 @@ export function EditorExercicio({ numero, valor, onChange, onRemover, onSubir, o
       {aberto && (
         <div className="p-4 space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">
+            {camposExtras}
+            {!ocultarEtapa && (
             <Campo rotulo="Etapa" htmlFor={`${idBase}-etapa`}>
               <select
                 id={`${idBase}-etapa`}
@@ -114,6 +141,7 @@ export function EditorExercicio({ numero, valor, onChange, onRemover, onSubir, o
                 ))}
               </select>
             </Campo>
+            )}
             <Campo rotulo="Tipo" htmlFor={`${idBase}-tipo`}>
               <select
                 id={`${idBase}-tipo`}
@@ -121,7 +149,7 @@ export function EditorExercicio({ numero, valor, onChange, onRemover, onSubir, o
                 onChange={(e) => set("tipo", e.target.value as TipoExercicio)}
                 className={classeInput}
               >
-                {TIPOS.map((t) => (
+                {tipos.map((t) => (
                   <option key={t} value={t}>
                     {rotuloTipo[t]}
                   </option>
@@ -160,6 +188,7 @@ export function EditorExercicio({ numero, valor, onChange, onRemover, onSubir, o
             />
           </Campo>
 
+          {!ocultarTags && (
           <Campo
             rotulo="Tags de erro (opcional)"
             htmlFor={`${idBase}-tags`}
@@ -172,6 +201,7 @@ export function EditorExercicio({ numero, valor, onChange, onRemover, onSubir, o
               className={classeInput}
             />
           </Campo>
+          )}
 
           {avisos.length > 0 && (
             <ul className="text-xs text-sun-ink bg-sun-soft border border-sun/40 rounded-lg px-3 py-2 list-disc list-inside">
