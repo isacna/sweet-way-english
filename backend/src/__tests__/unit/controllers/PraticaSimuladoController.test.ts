@@ -96,6 +96,16 @@ describe('PraticaController', () => {
     expect(prismaMock.tentativaConjunto.create.mock.calls[0][0].data).toMatchObject({ usuarioId: 10, conjuntoId: 3, percentual: 80 });
   });
 
+  it('leaves a skipped dictation out of the score', async () => {
+    const ditado = { ...item(6), tipo: 'dictation', conteudo: { frase: 'I like tea' }, gabarito: { aceitas: ['I like tea'] } };
+    prismaMock.conjunto.findFirst.mockResolvedValue({ ...pratica, itens: [...pratica.itens, ditado] });
+    prismaMock.tentativaConjunto.count.mockResolvedValue(0);
+    const res = mockRes();
+    await executar(concluirPratica, studentReq({ params: { id: '3' } as any, body: { respostas: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } } }), res);
+    expect(corpo(res)).toMatchObject({ percentual: 100, concluida: true });
+    expect(corpo(res).resultados).toHaveLength(5);
+  });
+
   it('gives no XP when it was already completed, or below 80%', async () => {
     prismaMock.conjunto.findFirst.mockResolvedValue(pratica);
     prismaMock.tentativaConjunto.count.mockResolvedValue(1);

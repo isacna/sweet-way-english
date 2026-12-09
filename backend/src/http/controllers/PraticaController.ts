@@ -91,7 +91,10 @@ export async function concluirPratica(req: AuthRequest, res: Response) {
   const { id: conjuntoId } = validar(paramsId, req.params);
   const { respostas } = validar(respostasSchema, req.body);
   const c = await praticaPublicada(conjuntoId);
-  const resultados = corrigirItens(c.itens, respostas);
+  // Ditado sem resposta = pulado (navegador sem voz em inglês): fica fora da nota, como nas lições, onde o
+  // ditado nem entra no mini-quiz. Os outros itens sem resposta contam como errados.
+  const itens = c.itens.filter((i) => i.tipo !== 'dictation' || respostas[String(i.id)] !== undefined);
+  const resultados = corrigirItens(itens, respostas);
   const { percentual } = avaliarPorSecao(resultados, [{ chave: c.itens[0]?.secao ?? 'pratica', titulo: '' }]);
   const concluida = percentual >= PERCENTUAL_DOMINIO_MODALIDADE;
   const usuarioId = req.user.id;

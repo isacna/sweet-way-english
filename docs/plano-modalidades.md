@@ -79,7 +79,7 @@ Fora do escopo: fala/pronúncia e correção automática de redação (dependem 
   nota de 0 a 5 em **conteúdo**, **organização** e **linguagem** + comentário.
 - Aluno vê a correção em `/aluno/redacao`.
 
-## 4. Entregas (um PR por modalidade, nesta ordem)
+## 4. Entregas (um branch, `feat/modalidades`, com um commit por etapa, nesta ordem)
 
 1. Base (`Conjunto`/`ItemConjunto`/`TentativaConjunto`, `pontoPartidaModuloId`, importação, tela da
    professora) + **teste de nível**.
@@ -89,3 +89,21 @@ Fora do escopo: fala/pronúncia e correção automática de redação (dependem 
 
 Cada PR: migração aditiva, testes de unidade (domínio + controllers), `conteudo:validar` passando,
 docs (`docs/api-curso.md`, `CLAUDE.md`s) atualizadas.
+
+## 5. Também entregue no mesmo branch (pedidos do dono em 09/12/2026)
+
+- **Conteúdo da trilha pela tela da professora** (`/professor/conteudo`): busca, filtros por nível e status, módulos
+  recolhíveis, criar/editar/excluir módulos e criar/excluir lições. Excluir só o que não está publicado e não tem
+  histórico de aluno. Publicar recusa lição sem mini-quiz e módulo com teste incompleto.
+- **Editor do teste de módulo** (`/professor/conteudo/modulo/:id/teste`): formas, itens por habilidade, mesma regra de
+  completude dos arquivos (2 formas × 15 itens × 3 habilidades).
+- Ainda não: criar/editar pela tela os conjuntos das modalidades e as propostas de redação (hoje só publicar; o texto
+  vem dos arquivos JSON).
+
+## 6. Para pôr no ar
+
+1. Rodar as migrações (o deploy roda `prisma migrate deploy`).
+2. `npm run conteudo:importar` (entra como `revisao`) e a professora revisa e publica em
+   `/professor/conteudo/modalidades`. Os gabaritos foram escritos com ajuda de IA: revisar antes de publicar.
+3. Conferir `TRUST_PROXY` em produção: o limite por IP de `POST /api/nivelamento/corrigir` (20/15 min) precisa do IP
+   real do visitante; sem isso todos dividem o mesmo limite.

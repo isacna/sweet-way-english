@@ -160,15 +160,17 @@ describe('content files in prisma/conteudo/modalidades', () => {
 
   it('never reuse a sentence from the module tests (they unlock the trail and the certificate)', () => {
     const norm = (s: unknown) => String(s ?? '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
-    const deTeste = new Set(
-      lerModulos(path.resolve('prisma/conteudo')).flatMap((a) =>
-        (a.modulo?.teste.itens ?? []).map((i) => norm((i.conteudo as { texto?: string }).texto)).filter(Boolean),
-      ),
-    );
+    // Texto de apoio, frase de tradução/correção e respostas aceitas (ordenar palavras, tradução, correção)
+    const frases = (i: { conteudo: unknown; gabarito: unknown }) => {
+      const c = i.conteudo as { texto?: string; frase?: string };
+      const g = i.gabarito as { aceitas?: string[] };
+      return [c.texto, c.frase, ...(g.aceitas ?? [])].map(norm).filter((t) => t.split(' ').length >= 3);
+    };
+    const deTeste = new Set(lerModulos(path.resolve('prisma/conteudo')).flatMap((a) => (a.modulo?.teste.itens ?? []).flatMap(frases)));
     const repetidas = lerConjuntos(DIRETORIO_MODALIDADES)
       .flatMap((a) => a.conjunto?.secoes.flatMap((s) => s.itens) ?? [])
-      .map((i) => (i.conteudo as { texto?: string }).texto)
-      .filter((t) => t && deTeste.has(norm(t)));
+      .flatMap(frases)
+      .filter((t) => deTeste.has(t));
     expect(repetidas).toEqual([]);
   });
 });

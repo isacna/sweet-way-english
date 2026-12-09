@@ -189,7 +189,14 @@ Controllers: `ConteudoController.ts`, `ProgressoController.ts`. Content is globa
 | `PUT` | `/api/conteudo/licoes/:id` | Save lesson (`licaoEdicaoSchema`); exercises with `id` updated, without created, missing deleted |
 | `PATCH` | `/api/conteudo/licoes/:id/status` | `{ status }`; publishing records `revisadoPorId`/`revisadoEm` |
 | `PATCH` | `/api/conteudo/modulos/:id/status` | `{ status, incluirLicoes? }` |
-| `GET` | `/api/conteudo/modulos/:id/teste` | Test items grouped by form (read-only) |
+| `GET` | `/api/conteudo/modulos/:id/teste` | Test items grouped by form + `modulo.status`, `problemas` (what is missing to publish: `problemasDoTeste` in `domain/testeModulo.ts`, 2 forms × ≥15 items × 3 skills) and `tentativasAbertas` |
+| `PUT` | `/api/conteudo/modulos/:id/teste` | `{ itens: [{ id?, forma, habilidade, …item }] }` saves the whole test (with `id` updated, without created, missing deleted; order per form = array order; no `dictation`). Incomplete tests save on unpublished modules; a published module's test must stay complete (409) |
+| `POST` | `/api/conteudo/modulos` | Create a module (`rascunho`, end of the level, next free slug `a1-mNN`) — `ConteudoEdicaoController` |
+| `GET/PUT/DELETE` | `/api/conteudo/modulos/:id` | Module data for the edit form / edit (not status or order) / delete (409 when published or any student history: progress, notes, review items, test attempts) |
+| `POST` | `/api/conteudo/modulos/:id/licoes` | Create a draft lesson at the end (placeholder presentation, no exercises; filled in the editor) |
+| `DELETE` | `/api/conteudo/licoes/:id` | Delete a lesson (same 409 rules) |
+
+Publishing guards (409): a lesson without `quiz` items; a module whose test is incomplete (`problemasDoTeste`); "publish whole module" with lessons lacking a quiz.
 | `POST` | `/api/conteudo/exercicios/verificar` | Editor preview: `{ item, resposta }` → `corrigir()` |
 | `GET` | `/api/professor/progresso?turmaId=` | Course progress of the professor's students; `?turmaId=sem-turma` = students with no Matricula (any professor, pilot) |
 

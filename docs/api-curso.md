@@ -315,3 +315,10 @@ o último bloco. `PerfilAprendiz.pontoPartidaModuloId` libera os módulos até e
 ### Conteúdo das modalidades — professora (`/conteudo`)
 - `GET /conteudo/conjuntos`, `GET /conteudo/conjuntos/:id` (com gabarito), `PATCH /conteudo/conjuntos/:id/status`.
 - `GET /conteudo/redacoes`, `PATCH /conteudo/redacoes/:id/status`.
+
+### Edição do conteúdo da trilha — professora (`/conteudo`)
+- `POST /conteudo/modulos` `{ nivelId, titulo, tema, descricao, canDos[1–10], gramatica, vocabulario, funcao, pronuncia? }` → 201 (rascunho, no fim do nível). `GET`/`PUT`/`DELETE /conteudo/modulos/:id` (o PUT não muda status nem ordem).
+- `POST /conteudo/modulos/:id/licoes` `{ titulo, objetivo, minutosEstimados }` → 201 lição em rascunho, sem exercícios. `DELETE /conteudo/licoes/:id`.
+- Excluir: 409 se publicado ou se algum aluno tem progresso, nota, revisão ou tentativa de teste ligada a ele.
+- `GET /conteudo/modulos/:id/teste` agora traz `modulo.status`, `problemas` (o que falta para publicar) e `tentativasAbertas`. `PUT /conteudo/modulos/:id/teste` `{ itens }` salva o teste inteiro (com `id` atualiza, sem cria, o que faltar apaga; sem `dictation`); 409 se o módulo está publicado e o teste ficaria incompleto.
+- Publicar (`PATCH .../status`): 409 para lição sem item de mini-quiz e para módulo com teste incompleto (2 formas × 15 itens × 3 habilidades) ou, com `incluirLicoes`, lições sem mini-quiz.

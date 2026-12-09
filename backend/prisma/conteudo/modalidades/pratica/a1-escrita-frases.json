@@ -57,8 +57,8 @@
         {
           "tipo": "error_correction",
           "enunciado": "A frase tem um erro. Reescreva a frase corrigida.",
-          "conteudo": { "frase": "She don't work on Sundays." },
-          "gabarito": { "aceitas": ["She doesn't work on Sundays.", "She doesn't work on Sunday."] },
+          "conteudo": { "frase": "My aunt don't eat meat on Fridays." },
+          "gabarito": { "aceitas": ["My aunt doesn't eat meat on Fridays.", "My aunt doesn't eat meat on Friday.", "My aunt does not eat meat on Fridays."] },
           "explicacao": "Com he/she/it a negativa é doesn't, não don't."
         },
         {
