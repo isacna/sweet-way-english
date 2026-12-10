@@ -126,6 +126,24 @@ Pelo menos um campo (400 se o corpo vier vazio). Devolve o perfil.
   vez (lição, revisão ou teste) também encerra.
 - `lembretesEmail`: `true` liga e `false` desliga os lembretes de estudo por e-mail (opt-in; 400 se não for booleano).
 
+### Lembrete diário por notificação (Web Push)
+
+O aluno escolhe uma hora (6–23, fuso de Brasília) e recebe uma notificação por dia, a partir dessa hora, só se ainda
+não estudou no dia (até 3 h de atraso se o servidor estava fora do ar). Precisa de `VAPID_PUBLIC_KEY` e
+`VAPID_PRIVATE_KEY` no backend; sem elas, `disponivel: false` e o painel não mostra o cartão. O servidor confere a
+cada 5 min (`LEMBRETES_PUSH_AGENDADOR=0` desliga; `npm run lembretes:push` roda uma vez). Separado do lembrete por
+e-mail (`lembretesEmail`).
+
+- `GET /curso/notificacoes` → `{ disponivel, chavePublica: string | null, hora: number | null, aparelhos }`
+- `PATCH /curso/notificacoes` — `{ hora: 6..23 | null }` (`null` desliga). 409 sem as chaves VAPID.
+- `PUT /curso/notificacoes/inscricao` — `{ inscricao: PushSubscription.toJSON() }`. O `endpoint` precisa ser de um
+  serviço de push conhecido (FCM, Mozilla, Apple, WNS; https), senão 400. Se o navegador já estava inscrito para
+  outro usuário, a inscrição passa para quem pediu. 204.
+- `DELETE /curso/notificacoes/inscricao` — `{ endpoint }`: apaga a inscrição deste navegador (desligar ou sair). 204.
+- `POST /curso/notificacoes/teste` → `{ entregues, falhas }`; 409 sem aparelho inscrito; até 5 por 10 min.
+
+Inscrições que o serviço de push responde com 404/410 são apagadas no envio.
+
 ### `GET /curso/conquistas`
 Conquistas derivadas do progresso (nada é gravado; regras em `backend/src/domain/conquistas.ts`). Só conteúdo publicado conta.
 `{ conquistas: [{ id, titulo, descricao, obtida: boolean, progresso?: { atual: number; alvo: number } }] }`

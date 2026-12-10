@@ -32,6 +32,9 @@ services:
       # Link do e-mail de nova senha; sem RESEND_API_KEY nenhum e-mail sai (em produção nem o log mostra o link)
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
       EMAIL_FROM: ${EMAIL_FROM:-Sweet Way English <onboarding@resend.dev>}
       COOKIE_SECURE: ${COOKIE_SECURE:-}
       # production por padrão: o seed não cria as contas de demonstração (senha123) sem SEED_DEMO=1

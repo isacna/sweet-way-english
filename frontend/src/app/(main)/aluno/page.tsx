@@ -19,6 +19,7 @@ import { ResumoConquistas } from "@/components/conquistas/ResumoConquistas";
 import { BoasVindas } from "@/components/curso/BoasVindas";
 import { ContinuarCursoCard } from "@/components/curso/ContinuarCursoCard";
 import { CartaoMeta } from "@/components/curso/MetaDiaria";
+import { LembreteDiario } from "@/components/curso/LembreteDiario";
 import { CartaoTesteNivel } from "@/components/nivelamento/CartaoTesteNivel";
 import {
   Cabecalho,
@@ -175,6 +176,9 @@ export default function AlunoDashboardPage() {
           />
         </div>
       )}
+
+      {/* Some sozinho quando as notificações não estão configuradas no servidor */}
+      {!falhou && <LembreteDiario />}
 
       <ResumoConquistas />
 

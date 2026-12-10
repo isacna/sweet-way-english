@@ -90,6 +90,13 @@ export async function validarSessao(): Promise<UsuarioSessao | null> {
 
 /** Apaga o cookie no servidor e o cache local. */
 export async function sair() {
+  // Aparelho compartilhado: quem entrar depois não deve receber o lembrete diário de quem saiu
+  try {
+    const { desativarNesteAparelho } = await import("./notificacoes");
+    await desativarNesteAparelho();
+  } catch {
+    // Sem notificações neste navegador: nada a desfazer
+  }
   try {
     await apiFetch("/auth/logout", { method: "POST" });
   } catch {

@@ -40,6 +40,7 @@ Endereço: `https://sweetway.ny2.vertraweb.app`.
 | `SEED_DEMO` | `0` |
 | `ADMIN_EMAIL`, `ADMIN_SENHA` (mín. 10), `ADMIN_NOME` | admin inicial, criado só se não existir |
 | `RESEND_API_KEY`, `EMAIL_FROM` | e-mail (sem eles, redefinição de senha e lembretes não saem) |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | lembrete diário por notificação (gere com `npx web-push generate-vapid-keys`; o servidor confere a cada 5 min) |
 
 ### Certificados do banco
 
@@ -72,6 +73,7 @@ O código usa `https://sweetwayenglish.com.br` como URL canônica (sitemap, robo
 
 ## Pendências em relação à VPS
 
-- Lembretes de estudo: não há o serviço `lembretes`; falta um agendador para `npm run lembretes:enviar` (dentro do
-  `backend/`).
+- Lembretes de estudo por e-mail: não há o serviço `lembretes`; falta um agendador para `npm run lembretes:enviar`
+  (dentro do `backend/`). O lembrete diário por **notificação** não precisa disso: o próprio backend confere a cada
+  5 min (com as chaves VAPID definidas).
 - Backup: o serviço `backup` não existe aqui; usar snapshots do Vertra (banco e app, que inclui `/app/dados/uploads`).
