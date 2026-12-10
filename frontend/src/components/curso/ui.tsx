@@ -120,12 +120,17 @@ export function BarraAcao({ children, tom = "neutro" }: { children: React.ReactN
       : tom === "errado"
         ? "border-danger-bright/40 bg-danger-soft/95"
         : "border-line bg-card/90";
+  // Celular: fixa no rodapé da tela (sticky só funciona dentro do pai, e com exercício curto a barra subia junto com
+  // a rolagem). O espaço reservado evita que ela cubra o fim do conteúdo. Do sm em diante, continua sticky no fluxo.
   return (
-    <div className="sticky bottom-0 z-30 -mx-4 mt-2 sm:mx-0">
-      <div className={`pb-safe border-t-2 px-4 pt-3 backdrop-blur-xl backdrop-saturate-150 sm:rounded-2xl sm:border-2 sm:pb-3 ${fundo}`}>
-        {children}
+    <>
+      <div aria-hidden className="h-28 sm:hidden" />
+      <div className="fixed inset-x-0 bottom-0 z-30 sm:sticky sm:inset-x-auto sm:mt-2">
+        <div className={`pb-safe border-t-2 px-4 pt-3 backdrop-blur-xl backdrop-saturate-150 sm:rounded-2xl sm:border-2 sm:pb-3 ${fundo}`}>
+          {children}
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 

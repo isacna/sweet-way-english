@@ -45,7 +45,7 @@ export function StudentNav({
     return (
       <nav
         aria-label="Navegação do aluno"
-        className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card/90 px-2 pt-1.5 backdrop-blur-xl backdrop-saturate-150 md:hidden"
+        className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card/90 px-1 pt-1.5 backdrop-blur-xl backdrop-saturate-150 md:hidden"
       >
         <ul className="mx-auto grid max-w-md grid-cols-6">
           {navItems.map((item) => {
@@ -56,18 +56,19 @@ export function StudentNav({
                 <Link
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
-                  className={`group flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-semibold transition-colors ${
+                  className={`group flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 text-[10.5px] font-semibold leading-tight tracking-[-0.01em] transition-colors ${
                     isActive ? "text-grape" : "text-ink-faint hover:text-ink"
                   }`}
                 >
                   <span
-                    className={`flex h-8 w-12 items-center justify-center rounded-full transition-colors ${
+                    className={`flex h-8 w-10 items-center justify-center rounded-full transition-colors ${
                       isActive ? "bg-grape-soft" : "group-hover:bg-gray-100"
                     }`}
                   >
                     <Icone className="h-5 w-5" strokeWidth={isActive ? 2.4 : 2} aria-hidden />
                   </span>
-                  {item.label}
+                  {/* 6 itens em telas de 320 a 390 px: o texto corta com reticências em vez de vazar */}
+                  <span className="block max-w-full truncate">{item.label}</span>
                 </Link>
               </li>
             );
