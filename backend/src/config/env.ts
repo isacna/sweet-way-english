@@ -35,7 +35,7 @@ const envSchema = z.object({
   // Gere o par uma vez com `npx web-push generate-vapid-keys`; trocar as chaves derruba todas as inscrições.
   VAPID_PUBLIC_KEY: z.string().optional(),
   VAPID_PRIVATE_KEY: z.string().optional(),
-  // Contato do remetente exigido pelos serviços de push (mailto: ou https:). Padrão: FRONTEND_URL.
+  // Contato do remetente exigido pelos serviços de push (mailto: ou https:). Padrão: FRONTEND_URL se for https.
   VAPID_SUBJECT: z.string().optional(),
   // 0 = não roda o agendador do lembrete diário dentro do servidor (outro processo ou cron chama `lembretes:push`)
   LEMBRETES_PUSH_AGENDADOR: z.enum(['0', '1']).default('1'),

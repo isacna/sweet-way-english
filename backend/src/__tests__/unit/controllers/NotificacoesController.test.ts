@@ -29,7 +29,7 @@ import {
   salvarInscricaoPush,
   testarNotificacao,
 } from '../../../http/controllers/NotificacoesController.js';
-import { enviarLembretesPush } from '../../../services/lembretesPush.js';
+import { assuntoVapid, enviarLembretesPush } from '../../../services/lembretesPush.js';
 import { executar, mockRes, studentReq } from '../../helpers/mockReqRes.js';
 
 const inscricao = {
@@ -126,6 +126,13 @@ describe('NotificacoesController', () => {
   });
 });
 
+describe('assuntoVapid', () => {
+  it('never uses an http address (the push services refuse it)', () => {
+    // Nos testes FRONTEND_URL é http://localhost:3000
+    expect(assuntoVapid()).toMatch(/^(https:|mailto:)/);
+  });
+});
+
 describe('enviarLembretesPush', () => {
   // 19:05 em Brasília
   const agora = new Date('2026-12-10T22:05:00Z');
@@ -183,6 +190,16 @@ describe('enviarLembretesPush', () => {
     prismaMock.perfilAprendiz.findMany.mockResolvedValue([perfil({ ultimoEstudoEm: new Date('2026-12-10T12:00:00Z') })]);
     const r = await enviarLembretesPush(agora);
     expect(r.enviados).toBe(0);
+    expect(prismaMock.perfilAprendiz.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('stamps nobody when the VAPID keys are invalid', async () => {
+    chaves.VAPID_PUBLIC_KEY = 'chave-cortada-ao-colar';
+    webpushMock.setVapidDetails.mockImplementation(() => {
+      throw new Error('Vapid public key should be 65 bytes long when decoded.');
+    });
+    prismaMock.perfilAprendiz.findMany.mockResolvedValue([perfil()]);
+    await expect(enviarLembretesPush(agora)).rejects.toThrow(/65 bytes/);
     expect(prismaMock.perfilAprendiz.updateMany).not.toHaveBeenCalled();
   });
 

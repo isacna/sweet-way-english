@@ -115,7 +115,7 @@ export function LembreteDiario() {
 
   const seletorHora = (
     <label className="flex flex-wrap items-center gap-2 text-sm text-ink">
-      <span className="font-medium">Horário</span>
+      <span className="font-medium">Horário (Brasília)</span>
       <select
         id="lembrete-hora"
         value={hora}
@@ -190,7 +190,8 @@ export function LembreteDiario() {
           </div>
         ) : (
           <>
-            {cfg.hora !== null && (
+            {/* Hora salva mas nenhum aparelho inscrito (ex.: saiu da conta neste celular): é só ativar de novo */}
+            {cfg.hora !== null && cfg.aparelhos > 0 && (
               <p className="text-sm text-ink-soft">
                 Seu lembrete está ligado às {cfg.hora}h em outro aparelho. Ative também neste para receber aqui.
               </p>

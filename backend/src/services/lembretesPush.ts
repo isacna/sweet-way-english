@@ -16,14 +16,33 @@ import { ErroConflito, ErroValidacao } from './erros.js';
 
 /** As notificações só existem com o par de chaves VAPID configurado. */
 export function pushConfigurado(): boolean {
-  return Boolean(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY);
+  return Boolean(env.VAPID_PUBLIC_KEY?.trim() && env.VAPID_PRIVATE_KEY?.trim());
 }
 
-let chavesAplicadas = false;
+/**
+ * Contato do remetente que os serviços de push exigem: só aceitam `mailto:` ou `https:` (o web-push recusa `http:`).
+ * Sem VAPID_SUBJECT, usa o FRONTEND_URL quando é https; em desenvolvimento (http://localhost) cai no site público.
+ */
+export function assuntoVapid(): string {
+  const definido = env.VAPID_SUBJECT?.trim();
+  if (definido) return definido;
+  return env.frontendUrl.startsWith('https://') ? env.frontendUrl : 'https://sweetwayenglish.com.br';
+}
+
+/** Chaves já passadas ao web-push (refaz se mudarem). */
+let chavesAplicadas = '';
+/**
+ * Passa as chaves ao web-push. Lança erro se forem inválidas (chave cortada ao colar, por exemplo): por isso é chamada
+ * antes de qualquer marca de envio, senão o aluno ficaria marcado como lembrado sem ter recebido nada.
+ */
 function prepararWebPush() {
-  if (chavesAplicadas) return;
-  webpush.setVapidDetails(env.VAPID_SUBJECT || env.frontendUrl, env.VAPID_PUBLIC_KEY!, env.VAPID_PRIVATE_KEY!);
-  chavesAplicadas = true;
+  const assunto = assuntoVapid();
+  const publica = env.VAPID_PUBLIC_KEY!.trim();
+  const privada = env.VAPID_PRIVATE_KEY!.trim();
+  const id = `${assunto}|${publica}|${privada}`;
+  if (chavesAplicadas === id) return;
+  webpush.setVapidDetails(assunto, publica, privada);
+  chavesAplicadas = id;
 }
 
 // ─── Inscrições ─────────────────────────────────────────────────────────────
@@ -122,6 +141,7 @@ export interface ResultadoLembretesPush {
 export async function enviarLembretesPush(agora = new Date()): Promise<ResultadoLembretesPush> {
   const resultado: ResultadoLembretesPush = { candidatos: 0, enviados: 0, falhas: 0 };
   if (!pushConfigurado()) return resultado;
+  prepararWebPush();
 
   // Corte no banco: hora já chegou (ou passou há pouco) e há aparelho inscrito; o resto decide lembretePushDevido
   const hora = horaLocal(agora);
