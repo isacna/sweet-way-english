@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const prismaMock = vi.hoisted(() => ({
-  nivel: { findUnique: vi.fn() },
+  nivel: { findUnique: vi.fn(), findFirst: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
   modulo: { findUnique: vi.fn(), findFirst: vi.fn(), count: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
   licao: { findUnique: vi.fn(), findFirst: vi.fn(), count: vi.fn(), create: vi.fn(), delete: vi.fn(), update: vi.fn() },
   progressoLicao: { count: vi.fn() },
@@ -15,6 +15,8 @@ vi.mock('../../../database/client.js', () => ({ prisma: prismaMock }));
 import {
   criarLicao,
   criarModulo,
+  criarNivel,
+  excluirNivel,
   editarModulo,
   excluirLicao,
   excluirModulo,
@@ -160,5 +162,44 @@ describe('publishing guards', () => {
     expect(res2.status).toHaveBeenCalledWith(409);
     expect((res2.json as any).mock.calls[0][0].error).toMatch(/Vazia/);
     expect(prismaMock.modulo.update).not.toHaveBeenCalled();
+  });
+});
+
+describe('níveis (seções da trilha)', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('cria um nível no fim da trilha, com o código em maiúsculas', async () => {
+    prismaMock.nivel.findUnique.mockResolvedValue(null);
+    prismaMock.nivel.findFirst.mockResolvedValue({ ordem: 2 });
+    prismaMock.nivel.create.mockImplementation(async ({ data }: any) => ({ id: 3, ...data }));
+    const res = mockRes();
+    await executar(criarNivel, mockReq({ body: { codigo: 'a3', nome: 'Intermediário' } }), res);
+    expect(res.status).toHaveBeenCalledWith(201);
+    expect(prismaMock.nivel.create).toHaveBeenCalledWith({
+      data: { codigo: 'A3', nome: 'Intermediário', descricao: null, ordem: 3 },
+    });
+  });
+
+  it('recusa código repetido (409) e código inválido (400)', async () => {
+    prismaMock.nivel.findUnique.mockResolvedValue({ id: 1 });
+    const repetido = mockRes();
+    await executar(criarNivel, mockReq({ body: { codigo: 'A1', nome: 'X' } }), repetido);
+    expect(repetido.status).toHaveBeenCalledWith(409);
+    const invalido = mockRes();
+    await executar(criarNivel, mockReq({ body: { codigo: 'A 3', nome: 'X' } }), invalido);
+    expect(invalido.status).toHaveBeenCalledWith(400);
+    expect(prismaMock.nivel.create).not.toHaveBeenCalled();
+  });
+
+  it('só exclui nível vazio', async () => {
+    prismaMock.nivel.findUnique.mockResolvedValue({ id: 3, _count: { modulos: 2, certificados: 0 } });
+    const cheio = mockRes();
+    await executar(excluirNivel, mockReq({ params: { id: '3' } as any }), cheio);
+    expect(cheio.status).toHaveBeenCalledWith(409);
+    prismaMock.nivel.findUnique.mockResolvedValue({ id: 3, _count: { modulos: 0, certificados: 0 } });
+    const vazio = mockRes();
+    await executar(excluirNivel, mockReq({ params: { id: '3' } as any }), vazio);
+    expect(vazio.status).toHaveBeenCalledWith(204);
+    expect(prismaMock.nivel.delete).toHaveBeenCalledWith({ where: { id: 3 } });
   });
 });

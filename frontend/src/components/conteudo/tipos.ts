@@ -26,7 +26,7 @@ export type ModuloPainel = {
 };
 
 export type PainelConteudo = {
-  niveis: { id: number; codigo: string; nome: string; modulos: ModuloPainel[] }[];
+  niveis: { id: number; codigo: string; nome: string; descricao?: string | null; modulos: ModuloPainel[] }[];
 };
 
 export type ItemTesteCompleto = {

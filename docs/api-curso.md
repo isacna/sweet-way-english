@@ -229,6 +229,12 @@ Publica/despublica o módulo; com `incluirLicoes`, aplica o mesmo status (e revi
 ### `GET /conteudo/modulos/:id/teste`
 `{ modulo: { id, slug, titulo }, formas: [{ forma: number, itens: ItemTeste completo[] }] }` (só leitura na v1).
 
+### `POST /conteudo/niveis` — `{ codigo, nome, descricao? }` · `PUT /conteudo/niveis/:id` — `{ nome, descricao? }` · `DELETE /conteudo/niveis/:id`
+Níveis (seções) da trilha, ex.: A3 · Intermediário. O código (letras e números, até 6, gravado em maiúsculas) é único
+(409 se repetido) e não muda depois: vira o prefixo dos slugs (`a3-m01`) e aparece nas regras de níveis de turma/aluno.
+Um nível novo entra no fim da trilha (`ordem` = maior + 1) e só aparece ao aluno com módulo publicado. `DELETE` só apaga
+um nível sem módulos nem certificados (409). `GET /conteudo` devolve também `descricao` de cada nível.
+
 ### `POST /conteudo/exercicios/verificar` — `{ item, resposta }`
 Pré-visualização no editor: valida `item` com `itemSchema` e devolve `corrigir(item, resposta)`.
 

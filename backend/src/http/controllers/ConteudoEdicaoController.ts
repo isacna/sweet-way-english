@@ -178,3 +178,64 @@ export async function excluirLicao(req: AuthRequest, res: Response) {
   await prisma.licao.delete({ where: { id: licaoId } });
   res.status(204).send();
 }
+
+// ─── Níveis (seções da trilha: A1, A2, B1…) ─────────────────────────────────
+// Um nível novo entra no fim da trilha e só aparece para o aluno quando tiver módulo publicado.
+const dadosNivelSchema = z.object({
+  nome: campo('o nome', 80),
+  descricao: z.string().trim().max(500, 'A descrição está longa demais').optional().nullable(),
+});
+const novoNivelSchema = dadosNivelSchema.extend({
+  codigo: z
+    .string({ error: 'Preencha o código' })
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z][A-Z0-9]{0,5}$/, 'Código: letras e números, sem espaço, até 6 (ex.: A3, B1)'),
+});
+
+const nivelEdicao = (n: { id: number; codigo: string; nome: string; descricao: string | null; ordem: number }) => ({
+  id: n.id,
+  codigo: n.codigo,
+  nome: n.nome,
+  descricao: n.descricao,
+  ordem: n.ordem,
+});
+
+/** POST /professor/conteudo/niveis */
+export async function criarNivel(req: AuthRequest, res: Response) {
+  const { codigo, nome, descricao } = validar(novoNivelSchema, req.body);
+  if (await prisma.nivel.findUnique({ where: { codigo }, select: { id: true } })) {
+    throw new ErroConflito(`Já existe um nível com o código ${codigo}`);
+  }
+  const ultimo = await prisma.nivel.findFirst({ orderBy: { ordem: 'desc' }, select: { ordem: true } });
+  const n = await prisma.nivel.create({
+    data: { codigo, nome, descricao: descricao || null, ordem: (ultimo?.ordem ?? 0) + 1 },
+  });
+  res.status(201).json(nivelEdicao(n));
+}
+
+/** PUT /professor/conteudo/niveis/:id — nome e descrição (o código fica: está nos slugs dos módulos e nas regras de turma). */
+export async function editarNivel(req: AuthRequest, res: Response) {
+  const { id: nivelId } = validar(paramsId, req.params);
+  const { nome, descricao } = validar(dadosNivelSchema, req.body);
+  if (!(await prisma.nivel.findUnique({ where: { id: nivelId }, select: { id: true } }))) {
+    throw new ErroNaoEncontrado('Nível não encontrado');
+  }
+  const n = await prisma.nivel.update({ where: { id: nivelId }, data: { nome, descricao: descricao || null } });
+  res.json(nivelEdicao(n));
+}
+
+/** DELETE /professor/conteudo/niveis/:id — só um nível vazio (sem módulos nem certificados). */
+export async function excluirNivel(req: AuthRequest, res: Response) {
+  const { id: nivelId } = validar(paramsId, req.params);
+  const n = await prisma.nivel.findUnique({
+    where: { id: nivelId },
+    select: { id: true, _count: { select: { modulos: true, certificados: true } } },
+  });
+  if (!n) throw new ErroNaoEncontrado('Nível não encontrado');
+  if (n._count.modulos > 0 || n._count.certificados > 0) {
+    throw new ErroConflito('Só dá para excluir um nível sem módulos. Exclua ou mova os módulos antes.');
+  }
+  await prisma.nivel.delete({ where: { id: nivelId } });
+  res.status(204).end();
+}

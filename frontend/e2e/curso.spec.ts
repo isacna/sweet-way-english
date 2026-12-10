@@ -330,7 +330,7 @@ test("professora: conteúdo, editor de lição e progresso", async ({ page }) =>
   await expect(page.getByText("Não foi salvo:")).toHaveCount(0);
 
   await page.goto("/professor/conteudo");
-  await page.locator('a[href*="/teste"]').first().click();
+  await page.locator('a[href*="/modulo/"][href$="/teste"]').first().click();
   await page.waitForURL(/\/professor\/conteudo\/modulo\/\d+\/teste/);
   await expect(page.getByText(/Forma 1|Versão 1/).first()).toBeVisible();
 

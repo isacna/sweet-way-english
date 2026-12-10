@@ -37,8 +37,17 @@ function Conjunto({ id }: { id: string }) {
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       <div>
-        <Link href="/professor/conteudo/modalidades" className="inline-flex items-center gap-2 text-sm text-ink-soft hover:text-ink mb-2">
-          ← Voltar às modalidades
+        <Link
+          href={
+            conjunto?.tipo === "pratica"
+              ? "/professor/conteudo/pratica"
+              : conjunto?.tipo === "simulado"
+                ? "/professor/conteudo/simulados"
+                : "/professor/conteudo/teste-de-nivel"
+          }
+          className="inline-flex items-center gap-2 text-sm text-ink-soft hover:text-ink mb-2"
+        >
+          ← Voltar
         </Link>
         {conjunto && (
           <>
