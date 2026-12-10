@@ -7,7 +7,7 @@
   },
   "scripts": {
     "postinstall": "npm ci --prefix backend --include=dev --no-audit --no-fund && npm ci --prefix frontend --include=dev --no-audit --no-fund",
-    "build": "npm run build --prefix backend && node deploy/vertra/preparar.mjs",
+    "build": "node deploy/vertra/garantir-dependencias.mjs && npm run build --prefix backend && node deploy/vertra/preparar.mjs",
     "start": "node deploy/vertra/iniciar.mjs"
   }
 }
