@@ -51,6 +51,7 @@ model Usuario {
   tokensSenha                TokenSenha[]
   arquivos                   Arquivo[]
   certificados               Certificado[]
+  inscricoesPush             InscricaoPush[]
   tentativasConjunto         TentativaConjunto[]
   redacoes                   Redacao[]           @relation("RedacaoAluno")
   redacoesCorrigidas         Redacao[]           @relation("RedacaoCorretora")
@@ -393,6 +394,10 @@ model PerfilAprendiz {
   lembretesEmail       Boolean     @default(false)
   /// Último lembrete de estudo enviado (no máximo um por dia)
   ultimoLembreteEm     DateTime?
+  /// Lembrete diário por notificação: hora escolhida pelo aluno (0–23, fuso de Brasília). null = desligado
+  lembretePushHora     Int?
+  /// Último lembrete por notificação (no máximo um por dia; separado do e-mail)
+  ultimoLembretePushEm DateTime?
   /// Ponto de partida escolhido a partir do teste de nível (docs/plano-modalidades.md): os módulos até
   /// ele ficam liberados, sem contar como aprovados. null = começa do primeiro módulo.
   pontoPartidaModuloId Int?
@@ -620,4 +625,18 @@ model Redacao {
   @@index([propostaId])
   @@index([corretoraId])
   @@index([status, enviadaEm])
+}
+
+/// Inscrição de um aparelho/navegador para receber notificações (Web Push). Um aluno pode ter várias (celular,
+/// computador). `endpoint` é único: se outro usuário ativar no mesmo navegador, a inscrição passa para ele.
+model InscricaoPush {
+  id        Int      @id @default(autoincrement())
+  usuarioId Int
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  criadaEm  DateTime @default(now())
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
 }

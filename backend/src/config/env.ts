@@ -31,6 +31,14 @@ const envSchema = z.object({
   // Postgres. O client do Prisma (database/client.ts) lê direto do process.env, porque os scripts também o usam;
   // aqui só para o servidor avisar na subida se faltar.
   DATABASE_URL: z.string().optional(),
+  // Notificações (Web Push) do lembrete diário. Sem as duas chaves, a função fica desligada (o painel nem oferece).
+  // Gere o par uma vez com `npx web-push generate-vapid-keys`; trocar as chaves derruba todas as inscrições.
+  VAPID_PUBLIC_KEY: z.string().optional(),
+  VAPID_PRIVATE_KEY: z.string().optional(),
+  // Contato do remetente exigido pelos serviços de push (mailto: ou https:). Padrão: FRONTEND_URL se for https.
+  VAPID_SUBJECT: z.string().optional(),
+  // 0 = não roda o agendador do lembrete diário dentro do servidor (outro processo ou cron chama `lembretes:push`)
+  LEMBRETES_PUSH_AGENDADOR: z.enum(['0', '1']).default('1'),
   // Nível dos logs (pino). Nos testes (NODE_ENV=test) os logs ficam desligados.
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
