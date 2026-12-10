@@ -34,10 +34,10 @@ São 6 segredos em GitHub → repositório → Settings → Secrets and variable
 No seu computador, com o rclone instalado (`winget install Rclone.Rclone`), rode:
 
 ```bash
-rclone authorize "drive" "eyJzY29wZSI6ImRyaXZlLmZpbGUifQ=="
+rclone authorize "drive" "eyJzY29wZSI6ImRyaXZlLmZpbGUifQ"
 ```
 
-(o texto no fim é `{"scope":"drive.file"}` em base64: pede acesso só aos arquivos criados pelo rclone)
+(o texto no fim é `{"scope":"drive.file"}` em base64, sem o `==` final, que o rclone recusa: pede acesso só aos arquivos criados pelo rclone)
 
 O navegador abre: entre com a conta Google onde os backups devem ficar e permita. O terminal mostra um bloco
 `{"access_token":...}`: copie **o JSON inteiro** (de `{` até `}`) para o segredo `BACKUP_DRIVE_TOKEN`. O rclone
