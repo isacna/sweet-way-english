@@ -1,10 +1,12 @@
 import {
   BookOpenCheck,
   ChartNoAxesColumnIncreasing,
+  Dumbbell,
   FolderOpen,
   GraduationCap,
   LayoutGrid,
   MessageSquareText,
+  PenLine,
   UserRound,
   UsersRound,
   type LucideIcon,
@@ -14,10 +16,12 @@ import {
 export const iconesNav: Record<string, LucideIcon> = {
   painel: LayoutGrid,
   curso: GraduationCap,
+  praticar: Dumbbell,
   turmas: UsersRound,
   alunos: UserRound,
   feedbacks: MessageSquareText,
   materiais: FolderOpen,
   conteudo: BookOpenCheck,
+  redacoes: PenLine,
   progresso: ChartNoAxesColumnIncreasing,
 };

@@ -176,6 +176,11 @@ function CartaoModulo({
               Módulo concluído pelo teste. As lições continuam abertas para estudar quando quiser.
             </p>
           )}
+          {!bloqueado && modulo.dispensado && (
+            <p className="mt-2 text-xs text-ink-faint">
+              Liberado pelo teste de nível. Faça o teste do módulo quando quiser: ele conta para o certificado.
+            </p>
+          )}
         </div>
         <ChevronDown
           className={`mt-1 h-5 w-5 shrink-0 text-ink-faint transition-transform ${aberto ? "rotate-180" : ""}`}

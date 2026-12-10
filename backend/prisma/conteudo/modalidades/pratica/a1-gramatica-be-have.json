@@ -1,0 +1,80 @@
+{
+  "slug": "a1-gramatica-be-have",
+  "tipo": "pratica",
+  "ordem": 1,
+  "titulo": "Verbo be e have/has",
+  "descricao": "Você pratica am/is/are e have/has em frases afirmativas, negativas e perguntas do dia a dia.",
+  "nivel": "A1",
+  "habilidade": "gramatica",
+  "minutos": 6,
+  "secoes": [
+    {
+      "chave": "pratica",
+      "titulo": "Prática",
+      "itens": [
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a palavra que completa a frase.",
+          "conteudo": { "texto": "Fernanda ___ from Belém.", "opcoes": ["are", "is", "am"] },
+          "gabarito": { "correta": 1 },
+          "explicacao": "Fernanda = she, e com he/she/it o verbo be é is."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a palavra que completa a frase.",
+          "conteudo": { "texto": "We ___ two cats and a dog at home.", "opcoes": ["has", "are", "have"] },
+          "gabarito": { "correta": 2 },
+          "explicacao": "Para dizer que alguém tem algo, usamos have com I/you/we/they."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a palavra que completa a frase.",
+          "conteudo": { "texto": "My cousin Davi ___ a red bike.", "opcoes": ["has", "have", "is"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "Com he/she/it (Davi = he), have vira has."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a palavra que começa a pergunta.",
+          "conteudo": { "texto": "___ your sister twelve? — Yes, she is.", "opcoes": ["Does", "Is", "Are"] },
+          "gabarito": { "correta": 1 },
+          "explicacao": "Idade em inglês usa o verbo be. Na pergunta, o be vem antes do sujeito: Is your sister…?"
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma negativa correta.",
+          "conteudo": { "texto": "The kitchen ___ very big, but it is nice.", "opcoes": ["aren't", "doesn't", "isn't"] },
+          "gabarito": { "correta": 2 },
+          "explicacao": "The kitchen = it, então a negativa do be é isn't (is not)."
+        },
+        {
+          "tipo": "cloze",
+          "enunciado": "Complete com a forma certa de be ou have.",
+          "conteudo": {
+            "texto": "Tiago and I ___ in the same class. We ___ an English test today.",
+            "opcoesPorLacuna": [["am", "are", "is"], ["has", "are", "have"]]
+          },
+          "gabarito": { "respostas": [["are"], ["have"]] },
+          "explicacao": "Tiago and I = we: we are (be) e we have (ter)."
+        },
+        {
+          "tipo": "match",
+          "enunciado": "Ligue cada frase ao verbo que a completa.",
+          "conteudo": {
+            "esquerda": ["I ___ hungry.", "Rafael ___ a new phone.", "They ___ at school now.", "We ___ a big garden."],
+            "direita": ["has", "are", "am", "have"]
+          },
+          "gabarito": { "pares": [2, 0, 1, 3] },
+          "explicacao": "I am, they are (be); Rafael has, we have (ter)."
+        },
+        {
+          "tipo": "error_correction",
+          "enunciado": "A frase tem um erro. Reescreva a frase corrigida.",
+          "conteudo": { "frase": "My father have a small shop in Natal." },
+          "gabarito": { "aceitas": ["My father has a small shop in Natal."] },
+          "explicacao": "My father = he, então o certo é has, não have."
+        }
+      ]
+    }
+  ]
+}

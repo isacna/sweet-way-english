@@ -1,0 +1,80 @@
+{
+  "slug": "a2-vocabulario-viagem",
+  "tipo": "pratica",
+  "ordem": 2,
+  "titulo": "Vocabulário de viagem",
+  "descricao": "Você pratica palavras e expressões de aeroporto, hotel e passagens para usar numa viagem.",
+  "nivel": "A2",
+  "habilidade": "vocabulario",
+  "minutos": 6,
+  "secoes": [
+    {
+      "chave": "pratica",
+      "titulo": "Prática",
+      "itens": [
+        {
+          "tipo": "match",
+          "enunciado": "Ligue cada palavra ao seu significado.",
+          "conteudo": {
+            "esquerda": ["boarding pass", "luggage", "departure", "delayed"],
+            "direita": ["atrasado", "bagagem", "cartão de embarque", "partida"]
+          },
+          "gabarito": { "pares": [2, 1, 3, 0] },
+          "explicacao": "Boarding pass = cartão de embarque; luggage = bagagem; departure = partida; delayed = atrasado."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a palavra certa.",
+          "conteudo": { "texto": "At immigration, the officer asked to see my ___.", "opcoes": ["luggage", "passport", "gate"] },
+          "gabarito": { "correta": 1 },
+          "explicacao": "Na imigração o agente pede o passaporte (passport)."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a palavra certa.",
+          "conteudo": { "texto": "Our flight to Lisbon leaves from ___ 14.", "opcoes": ["gate", "platform", "seat"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "No aeroporto, o portão de embarque é gate. Platform é a plataforma do trem."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha o verbo certo.",
+          "conteudo": { "texto": "I always ___ my suitcase the night before a trip.", "opcoes": ["board", "check", "pack"] },
+          "gabarito": { "correta": 2 },
+          "explicacao": "Pack a suitcase = fazer a mala."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha o verbo certo.",
+          "conteudo": { "texto": "We ___ in at the hotel at 3 p.m. and left our bags in the room.", "opcoes": ["checked", "booked", "packed"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "Check in = fazer o check-in (registrar a chegada) no hotel ou no aeroporto."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a palavra certa.",
+          "conteudo": { "texto": "Is this a one-way ticket? — No, it's a ___ ticket. I'm coming back on Friday.", "opcoes": ["delayed", "round-trip", "single"] },
+          "gabarito": { "correta": 1 },
+          "explicacao": "No inglês americano, passagem de ida e volta é round-trip ticket; one-way é só ida."
+        },
+        {
+          "tipo": "cloze",
+          "enunciado": "Complete com as palavras certas.",
+          "conteudo": {
+            "texto": "The train was late, so we ___ our connection and had to ___ two hours for the next one.",
+            "opcoesPorLacuna": [["lost", "missed", "lose"], ["hope", "expect", "wait"]]
+          },
+          "gabarito": { "respostas": [["missed"], ["wait"]] },
+          "explicacao": "Perder um trem, voo ou conexão = miss (lose é perder um objeto). Esperar = wait."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a profissão certa.",
+          "conteudo": { "texto": "A ___ is a person who shows tourists around a city.", "opcoes": ["flight attendant", "receptionist", "tour guide"] },
+          "gabarito": { "correta": 2 },
+          "explicacao": "Tour guide = guia turístico. Flight attendant é comissário de bordo; receptionist, recepcionista."
+        }
+      ]
+    }
+  ]
+}

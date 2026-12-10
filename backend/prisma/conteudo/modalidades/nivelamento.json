@@ -1,0 +1,282 @@
+{
+  "slug": "nivelamento-geral",
+  "tipo": "nivelamento",
+  "titulo": "Teste de nível",
+  "descricao": "30 perguntas rápidas, das mais fáceis às mais difíceis, para descobrir em que ponto do curso (A1 ou A2) você deve começar. Não vale nota nem certificado.",
+  "minutos": 15,
+  "secoes": [
+    {
+      "chave": "a1-m01",
+      "titulo": "A1 · Módulos 1 e 2: verbo be, a/an, possessivos",
+      "itens": [
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a palavra que completa a frase.",
+          "conteudo": { "texto": "My mother ___ a nurse.", "opcoes": ["is", "am", "are"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "Com he/she/it (my mother = she), o verbo be é is."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a palavra que completa a frase.",
+          "conteudo": { "texto": "I have ___ orange in my bag.", "opcoes": ["a", "an"] },
+          "gabarito": { "correta": 1 },
+          "explicacao": "Orange começa com som de vogal, então usamos an."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "\"Lucas é o irmão dela.\" Escolha a palavra certa.",
+          "conteudo": { "texto": "Lucas is ___ brother.", "opcoes": ["his", "her", "she"] },
+          "gabarito": { "correta": 1 },
+          "explicacao": "\"Dela\" = her. His é \"dele\", e she é pronome sujeito, não possessivo."
+        }
+      ]
+    },
+    {
+      "chave": "a1-m03",
+      "titulo": "A1 · Módulos 3 e 4: perguntas com be, presente simples",
+      "itens": [
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a palavra que completa a pergunta.",
+          "conteudo": { "texto": "___ your parents from Recife? — Yes, they are.", "opcoes": ["Are", "Is", "Do"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "Pergunta com be no plural (your parents = they): Are…?"
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma correta do verbo.",
+          "conteudo": { "texto": "My uncle ___ in a hospital.", "opcoes": ["work", "works", "working"] },
+          "gabarito": { "correta": 1 },
+          "explicacao": "No presente simples, he/she/it leva -s: he works."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a preposição certa.",
+          "conteudo": { "texto": "I have English classes ___ Tuesdays.", "opcoes": ["at", "on", "in"] },
+          "gabarito": { "correta": 1 },
+          "explicacao": "Com dias da semana usamos on: on Tuesdays."
+        }
+      ]
+    },
+    {
+      "chave": "a1-m05",
+      "titulo": "A1 · Módulos 5 e 6: do/does, frequência, some/any, much/many",
+      "itens": [
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a palavra que completa a pergunta.",
+          "conteudo": { "texto": "___ your sister play the guitar?", "opcoes": ["Do", "Does", "Is"] },
+          "gabarito": { "correta": 1 },
+          "explicacao": "Pergunta no presente simples com he/she/it: Does…?"
+        },
+        {
+          "tipo": "cloze",
+          "enunciado": "Complete com a forma negativa (use don't ou doesn't).",
+          "conteudo": { "texto": "Paulo ___ drink coffee at night." },
+          "gabarito": { "respostas": [["doesn't", "does not"]] },
+          "explicacao": "Paulo = he, então a negativa é doesn't (does not)."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a palavra certa.",
+          "conteudo": { "texto": "How ___ milk do we need?", "opcoes": ["much", "many"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "Milk é incontável: how much."
+        }
+      ]
+    },
+    {
+      "chave": "a1-m07",
+      "titulo": "A1 · Módulos 7 e 8: there is/are, can, like + -ing",
+      "itens": [
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a palavra que completa a frase.",
+          "conteudo": { "texto": "There ___ three supermarkets near my house.", "opcoes": ["is", "are", "be"] },
+          "gabarito": { "correta": 1 },
+          "explicacao": "Com plural (three supermarkets) usamos there are."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma correta.",
+          "conteudo": { "texto": "My grandfather can ___ three languages.", "opcoes": ["speak", "speaks", "speaking"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "Depois de can o verbo fica na forma base, sem -s: can speak."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma correta.",
+          "conteudo": { "texto": "We enjoy ___ in the park on Sundays.", "opcoes": ["walk", "walking", "walks"] },
+          "gabarito": { "correta": 1 },
+          "explicacao": "Depois de enjoy (e de like, love, hate) usamos o verbo com -ing."
+        }
+      ]
+    },
+    {
+      "chave": "a1-m09",
+      "titulo": "A1 · Módulos 9 e 10: present continuous, passado, going to",
+      "itens": [
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma correta.",
+          "conteudo": { "texto": "Shh! Grandma ___ on the sofa.", "opcoes": ["sleeps", "is sleeping", "sleep"] },
+          "gabarito": { "correta": 1 },
+          "explicacao": "Ação acontecendo agora: present continuous (is sleeping)."
+        },
+        {
+          "tipo": "cloze",
+          "enunciado": "Complete com o passado do verbo entre parênteses.",
+          "conteudo": { "texto": "Last month we ___ (buy) a new sofa." },
+          "gabarito": { "respostas": [["bought"]] },
+          "explicacao": "Buy é irregular: o passado é bought."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma correta para um plano.",
+          "conteudo": { "texto": "Next summer they ___ travel to Chile.", "opcoes": ["are going to", "going to", "goes to"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "Plano: be going to + verbo. Não esqueça o be (they are going to)."
+        }
+      ]
+    },
+    {
+      "chave": "a2-m01",
+      "titulo": "A2 · Módulos 1 e 2: presente simples × contínuo, passado e perguntas",
+      "itens": [
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma correta.",
+          "conteudo": { "texto": "This soup ___ delicious!", "opcoes": ["tastes", "is tasting"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "Taste com o sentido de \"ter gosto\" é verbo de estado: não vai para o contínuo."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a pergunta correta para \"Quem quebrou a janela?\".",
+          "conteudo": { "opcoes": ["Who broke the window?", "Who did break the window?", "Who did broke the window?"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "Quando who é o sujeito, a pergunta não usa did: Who broke…?"
+        },
+        {
+          "tipo": "cloze",
+          "enunciado": "Complete com o passado do verbo entre parênteses.",
+          "conteudo": { "texto": "After that, we ___ (fly) to Salvador." },
+          "gabarito": { "respostas": [["flew"]] },
+          "explicacao": "Fly é irregular: o passado é flew."
+        }
+      ]
+    },
+    {
+      "chave": "a2-m03",
+      "titulo": "A2 · Módulos 3 e 4: passado contínuo, planos e convites",
+      "itens": [
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma correta.",
+          "conteudo": { "texto": "She ___ to work when she saw the accident.", "opcoes": ["was driving", "drove", "is driving"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "Ação em andamento interrompida por outra: passado contínuo (was driving) + passado simples (saw)."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a palavra que completa o convite.",
+          "conteudo": { "texto": "___ you like to come to my barbecue on Sunday?", "opcoes": ["Would", "Do", "Are"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "Convite educado: Would you like to…?"
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma correta.",
+          "conteudo": { "texto": "It's raining. Why don't we ___ a taxi?", "opcoes": ["take", "taking", "to take"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "Why don't we + verbo na forma base. (Com How about… usaríamos -ing.)"
+        }
+      ]
+    },
+    {
+      "chave": "a2-m05",
+      "titulo": "A2 · Módulos 5 e 6: comparações, conselhos e obrigações",
+      "itens": [
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma correta.",
+          "conteudo": { "texto": "The train is ___ than the bus.", "opcoes": ["faster", "more fast", "fastest"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "Fast é curto: comparativo com -er (faster than)."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma correta.",
+          "conteudo": { "texto": "It was the ___ day of my life.", "opcoes": ["worst", "worse", "baddest"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "Superlativo irregular de bad: the worst."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "\"Não é preciso trazer comida; a festa tem lanche.\" Escolha a forma certa.",
+          "conteudo": { "texto": "You ___ bring food. There are snacks at the party.", "opcoes": ["don't have to", "mustn't", "have to"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "Falta de obrigação = don't have to. Mustn't é proibição."
+        }
+      ]
+    },
+    {
+      "chave": "a2-m07",
+      "titulo": "A2 · Módulos 7 e 8: will, pedidos educados, present perfect",
+      "itens": [
+        {
+          "tipo": "mcq",
+          "enunciado": "Alguém bate à porta. Escolha a melhor resposta (decisão na hora).",
+          "conteudo": { "texto": "Someone's at the door. — I ___ open it.", "opcoes": ["'ll", "am going to", "would"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "Decisão tomada na hora da fala: will (I'll)."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma correta.",
+          "conteudo": { "texto": "Have you ever ___ a camel?", "opcoes": ["ridden", "rode", "ride"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "Present perfect: have + particípio. O particípio de ride é ridden."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma correta.",
+          "conteudo": { "texto": "We ___ the report yet.", "opcoes": ["haven't sent", "didn't send", "don't send"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "Com yet no fim da frase usamos o present perfect: haven't sent… yet."
+        }
+      ]
+    },
+    {
+      "chave": "a2-m09",
+      "titulo": "A2 · Módulos 9 e 10: condicionais e revisão",
+      "itens": [
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma correta.",
+          "conteudo": { "texto": "If you ___ now, you'll catch the bus.", "opcoes": ["leave", "will leave", "left"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "Primeira condicional: if + presente, will no outro lado. Nunca will depois de if."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma correta (fato que sempre acontece).",
+          "conteudo": { "texto": "If you heat water to 100 degrees, it ___.", "opcoes": ["boils", "will boiled", "boiled"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "Condicional zero (verdade geral): presente nos dois lados."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Leia a mensagem. Quando Rita provavelmente vai estar livre?",
+          "conteudo": {
+            "texto": "Hi Paula! I can't meet you on Friday because I have to work late. Unless my boss changes the schedule again, I'll be free on Saturday afternoon. Call me if you want to see a movie. — Rita",
+            "opcoes": ["Na sexta à noite.", "No sábado à tarde.", "No domingo de manhã."]
+          },
+          "gabarito": { "correta": 1 },
+          "explicacao": "\"I'll be free on Saturday afternoon\", a não ser que (unless) o chefe mude a escala."
+        }
+      ]
+    }
+  ]
+}

@@ -6,7 +6,7 @@ import { Flame, Settings, Zap, type LucideIcon } from "lucide-react";
 import { BrandMark, LogoSwirl } from "./BrandMark";
 import { NavbarUser } from "./NavbarUser";
 import { iconesNav } from "./navIcons";
-import { emModoFoco, itensNavAluno } from "./StudentNav";
+import { emModoFoco, itemAlunoAtivo, itensNavAluno } from "./StudentNav";
 import { itensNavProfessor } from "./TeacherNav";
 import { totaisDaTrilha, useTrilha } from "@/lib/trilha";
 
@@ -21,7 +21,8 @@ export function BarraLateral({ area, logoUrl }: { area: "aluno" | "professor"; l
   const inicio = aluno ? "/aluno" : "/professor";
   const itens = aluno ? itensNavAluno : itensNavProfessor;
   const compacta = aluno && emModoFoco(pathname);
-  const ativo = (href: string) => (href === inicio ? pathname === inicio : pathname.startsWith(href));
+  const ativo = (href: string) =>
+    aluno ? itemAlunoAtivo(href, pathname) : href === inicio ? pathname === inicio : pathname.startsWith(href);
 
   return (
     <aside

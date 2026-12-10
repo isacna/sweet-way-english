@@ -19,6 +19,7 @@ import { ResumoConquistas } from "@/components/conquistas/ResumoConquistas";
 import { BoasVindas } from "@/components/curso/BoasVindas";
 import { ContinuarCursoCard } from "@/components/curso/ContinuarCursoCard";
 import { CartaoMeta } from "@/components/curso/MetaDiaria";
+import { CartaoTesteNivel } from "@/components/nivelamento/CartaoTesteNivel";
 import {
   Cabecalho,
   Carregando,
@@ -135,6 +136,8 @@ export default function AlunoDashboardPage() {
       />
 
       <ContinuarCursoCard trilha={trilha} falhou={falhou} />
+
+      <CartaoTesteNivel trilha={trilha} />
 
       {!falhou && (
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">

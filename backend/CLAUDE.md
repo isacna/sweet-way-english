@@ -189,11 +189,40 @@ Controllers: `ConteudoController.ts`, `ProgressoController.ts`. Content is globa
 | `PUT` | `/api/conteudo/licoes/:id` | Save lesson (`licaoEdicaoSchema`); exercises with `id` updated, without created, missing deleted |
 | `PATCH` | `/api/conteudo/licoes/:id/status` | `{ status }`; publishing records `revisadoPorId`/`revisadoEm` |
 | `PATCH` | `/api/conteudo/modulos/:id/status` | `{ status, incluirLicoes? }` |
-| `GET` | `/api/conteudo/modulos/:id/teste` | Test items grouped by form (read-only) |
+| `GET` | `/api/conteudo/modulos/:id/teste` | Test items grouped by form + `modulo.status`, `problemas` (what is missing to publish: `problemasDoTeste` in `domain/testeModulo.ts`, 2 forms × ≥15 items × 3 skills) and `tentativasAbertas` |
+| `PUT` | `/api/conteudo/modulos/:id/teste` | `{ itens: [{ id?, forma, habilidade, …item }] }` saves the whole test (with `id` updated, without created, missing deleted; order per form = array order; no `dictation`). Incomplete tests save on unpublished modules; a published module's test must stay complete (409) |
+| `POST` | `/api/conteudo/modulos` | Create a module (`rascunho`, end of the level, next free slug `a1-mNN`) — `ConteudoEdicaoController` |
+| `GET/PUT/DELETE` | `/api/conteudo/modulos/:id` | Module data for the edit form / edit (not status or order) / delete (409 when published or any student history: progress, notes, review items, test attempts) |
+| `POST` | `/api/conteudo/modulos/:id/licoes` | Create a draft lesson at the end (placeholder presentation, no exercises; filled in the editor) |
+| `DELETE` | `/api/conteudo/licoes/:id` | Delete a lesson (same 409 rules) |
+
+Publishing guards (409): a lesson without `quiz` items; a module whose test is incomplete (`problemasDoTeste`); "publish whole module" with lessons lacking a quiz.
 | `POST` | `/api/conteudo/exercicios/verificar` | Editor preview: `{ item, resposta }` → `corrigir()` |
 | `GET` | `/api/professor/progresso?turmaId=` | Course progress of the professor's students; `?turmaId=sem-turma` = students with no Matricula (any professor, pilot) |
 
 Course code layout: pure rules in `src/domain/` (`correcao.ts` grading, `progresso.ts` thresholds/XP/Leitner/streak, `desbloqueio.ts` unlock rules and form rotation); Prisma helpers shared by the course controllers in `src/http/controllers/cursoApoio.ts` (`carregarTrilha`, `registrarEstudo`, `colocarNaRevisao`, `exercicioPublico`…). Answers (`resposta`, each value of `respostas`) are capped at 2000 chars of JSON (`respostaLimitada`) and a submission at 200 answers, because grading normalizes with regexes. Test-out ("adiantar"): `calcularTrilha` sets `podeAdiantar` (unlocked, not passed, lessons missing, not in the wait) and opens every lesson of an unlocked module whose test is passed; `licoesPermitemTeste` decides the 409 in `iniciarTeste`. Lessons are never marked completed by a test. `dictation` items are spoken by the browser, so `conteudo.frase` is public by design: `exercicioSchema` refuses the type in the `quiz` stage and `itemTesteSchema` refuses it in module tests, and grading returns the spoken sentence as `respostaEsperada`. `scripts/atualizar-pilotos.ts` (dry run by default, `--aplicar` to write) appends the pilot items tagged `piloto_multimidia_v1` / `piloto_ditado_v1` (`MODULOS_PILOTO` in `domain/conteudo/pilotos.ts`: a1-m01, a1-m02, a1-m04, a1-m06, a2-m02) to lessons already in the database without replacing the teacher's edits. Never send `gabarito`/`explicacao`/`tagsErro` to a student before they answer — build responses with `exercicioPublico`/`itemTestePublico`. The course routers wrap controllers so async errors reach `errorHandler` (Express 4 does not catch rejected promises).
+
+#### Study modalities — `nivelamento.routes.ts` (public), `curso.routes.ts`, `redacao.routes.ts`, `conteudo.routes.ts`
+Plan: `docs/plano-modalidades.md`; contract: `docs/api-curso.md` ("Modalidades além da trilha"). Controllers: `NivelamentoController`, `PraticaController`, `SimuladoController`, `RedacaoController`, `ConteudoModalidadesController`, helpers in `modalidadesApoio.ts` (`corrigirItens` turns `RespostaInvalida` into a 400, `avaliarPorSecao`, `itemConjuntoPublico`). Pure rules: `domain/nivelamento.ts` (start = first block with < 2 of 3), `domain/redacao.ts` (word count, length limits, rubric %), `calcularTrilha(…, pontoPartidaId)` (modules before the start are `dispensado`).
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/api/nivelamento` | Public placement test items (no keys); 404 when unpublished |
+| `POST` | `/api/nivelamento/corrigir` | Public grading → start module and per-block result only; 20 req / 15 min per IP (skipped in tests) |
+| `GET/POST` | `/api/curso/nivelamento` | Student: last attempt + current start / grade again and store the attempt |
+| `POST` | `/api/curso/nivelamento/aplicar` | `{ tentativaId }` (own placement attempt) or `{ reiniciar: true }` |
+| `GET` | `/api/curso/pratica[/:id]` | Published free-practice activities (best %) / one activity |
+| `POST` | `/api/curso/pratica/itens/:id/verificar` | Check one practice item (no XP, counts as study) |
+| `POST` | `/api/curso/pratica/:id/concluir` | Store the attempt; `XP.praticaConcluida` the first time ≥ 80% |
+| `GET` | `/api/curso/simulados` | Mock exams + the student's history and open attempt |
+| `POST` | `/api/curso/simulados/:id/iniciar` | Start (201) or resume (200); an expired open attempt is closed without a grade |
+| `POST/GET` | `/api/curso/simulados/tentativas/:id` | Finish (full review; `noTempo` with 2 min tolerance; `XP.simuladoConcluido` once) / review a finished one |
+| `GET` | `/api/curso/redacoes[/:id]` | Essay prompts with the student's state / one prompt + the student's essays |
+| `PUT` | `/api/curso/redacoes/:id/rascunho` | Save the draft (409 while one waits for correction) |
+| `POST` | `/api/curso/redacoes/:id/enviar` | Send (400 outside the word limits, 409 if one is waiting) |
+| `GET` | `/api/professor/redacoes?status=` | Teacher queue (`enviada` oldest first, or `corrigida`) |
+| `GET` | `/api/professor/redacoes/:id` | One sent essay (drafts → 404) |
+| `POST` | `/api/professor/redacoes/:id/correcao` | Rubric 0–5 ×3 + comment; repeatable |
+| `GET/PATCH` | `/api/conteudo/conjuntos[/:id[/status]]`, `/api/conteudo/redacoes[/:id/status]` | Teacher review and publishing |
 
 #### Files — `arquivo.routes.ts`
 | Method | Path | Description |

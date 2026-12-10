@@ -10,7 +10,13 @@ export const XP = {
   licaoMelhorada: 5, // refez e superou a melhor nota
   revisaoCorreta: 2,
   testeAprovado: 100,
+  // Modalidades além da trilha (docs/plano-modalidades.md): só na primeira vez que atinge o domínio
+  praticaConcluida: 10,
+  simuladoConcluido: 20,
 } as const;
+
+/** Percentual para a prática livre e o simulado contarem como "concluídos" (e darem XP). */
+export const PERCENTUAL_DOMINIO_MODALIDADE = 80;
 
 // ─── Revisão espaçada (Leitner, caixas 1–5) ─────────────────────────────────
 

@@ -14,6 +14,15 @@ import {
   atualizarPerfil,
 } from '../controllers/CursoController.js';
 import { getConquistas, getCertificados } from '../controllers/ConquistasController.js';
+import { aplicarTesteNivel, enviarTesteNivel, getMeuTesteNivel } from '../controllers/NivelamentoController.js';
+import { concluirPratica, getPratica, listarPraticas, verificarItemPratica } from '../controllers/PraticaController.js';
+import {
+  finalizarSimulado,
+  getTentativaSimulado,
+  iniciarSimulado,
+  listarSimulados,
+} from '../controllers/SimuladoController.js';
+import { enviarRedacao, getProposta, listarPropostas, salvarRascunho } from '../controllers/RedacaoController.js';
 import { h } from '../asyncHandler.js';
 
 // Curso autoguiado — aluno. Contrato em docs/api-curso.md.
@@ -33,5 +42,21 @@ router.post('/tentativas/:id', h(finalizarTentativa));
 router.patch('/perfil', h(atualizarPerfil));
 router.get('/conquistas', h(getConquistas));
 router.get('/certificados', h(getCertificados));
+// Modalidades além da trilha (docs/plano-modalidades.md)
+router.get('/nivelamento', h(getMeuTesteNivel));
+router.post('/nivelamento', h(enviarTesteNivel));
+router.post('/nivelamento/aplicar', h(aplicarTesteNivel));
+router.get('/pratica', h(listarPraticas));
+router.get('/pratica/:id', h(getPratica));
+router.post('/pratica/itens/:id/verificar', h(verificarItemPratica));
+router.post('/pratica/:id/concluir', h(concluirPratica));
+router.get('/simulados', h(listarSimulados));
+router.post('/simulados/:id/iniciar', h(iniciarSimulado));
+router.post('/simulados/tentativas/:id', h(finalizarSimulado));
+router.get('/simulados/tentativas/:id', h(getTentativaSimulado));
+router.get('/redacoes', h(listarPropostas));
+router.get('/redacoes/:id', h(getProposta));
+router.put('/redacoes/:id/rascunho', h(salvarRascunho));
+router.post('/redacoes/:id/enviar', h(enviarRedacao));
 
 export { router as cursoRouter };

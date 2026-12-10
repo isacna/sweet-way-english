@@ -72,6 +72,12 @@ export async function salvarPerfil(dados: {
   return perfil;
 }
 
+/** Faz todas as peças que mostram a trilha buscarem de novo (ex.: depois de mudar o ponto de partida). */
+export function recarregarTrilha() {
+  emVoo = null;
+  window.dispatchEvent(new Event(EVENTO));
+}
+
 /** Lições concluídas e total do curso inteiro. */
 export function totaisDaTrilha(trilha: Trilha) {
   const modulos = trilha.niveis.flatMap((n) => n.modulos);

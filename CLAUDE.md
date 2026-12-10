@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Roadmap
 
-The platform is evolving into a self-paced A1→B1 English course. The research and phased plan live in `docs/plano-plataforma-cursos.md`; section 1.3.1 holds the owner's decisions, which override the rest of the doc (v1 has no AI/speech, structured-grammar methodology first, American English, local hosting on SQLite). For production, `docs/plano-producao.md` replaces the SQLite decision: VPS with Docker Compose and PostgreSQL (phase F1 moved the backend to Postgres).
+The platform is evolving into a self-paced A1→B1 English course. The research and phased plan live in `docs/plano-plataforma-cursos.md`; section 1.3.1 holds the owner's decisions, which override the rest of the doc (v1 has no AI/speech, structured-grammar methodology first, American English, local hosting on SQLite). For production, `docs/plano-producao.md` replaces the SQLite decision: VPS with Docker Compose and PostgreSQL (phase F1 moved the backend to Postgres). Study modalities beyond the trail (placement test, free practice, timed mock exams, teacher-graded essays, modelled on Cambridge English's learner offer) are planned in `docs/plano-modalidades.md`.
 
 ## Overview
 
@@ -124,6 +124,16 @@ Self-paced A1 and A2 course using the Structured Grammar (PPP) method. It has no
   - Student: `/aluno/curso` (the trail), `/aluno/curso/licao/[id]`, `/aluno/curso/revisao`, `/aluno/curso/modulo/[id]/teste`, and public signup at `/cadastro`.
   - Teacher: `/professor/conteudo` (review and publish), `/professor/conteudo/licao/[id]` (editor), `/professor/conteudo/modulo/[id]/teste`, `/professor/progresso`.
 - **Code:** rules live in `backend/src/domain/` (`correcao.ts`, `progresso.ts`, `desbloqueio.ts`). Controllers are `CursoController.ts`, `ConteudoController.ts` and `ProgressoController.ts`. Frontend components are in `frontend/src/components/curso/` (student) and `frontend/src/components/conteudo/` (teacher).
+
+## Study modalities beyond the trail
+
+Plan: `docs/plano-modalidades.md`. Contract: `docs/api-curso.md` ("Modalidades além da trilha").
+
+- **Own item bank.** The placement test, free practice and mock exams are `Conjunto` rows (`tipo: nivelamento | pratica | simulado`) with `ItemConjunto` items and `TentativaConjunto` attempts. They use the lesson item format and `corrigir()`, but **never** `ItemTeste`: module tests unlock the trail and the certificate, so their items must not leak. A unit test fails if a modality sentence repeats a module-test sentence.
+- **Content** in `backend/prisma/conteudo/modalidades/`: `nivelamento.json`, `pratica/*.json`, `simulados/*.json` (schema in `src/domain/conteudo/modalidades.ts`) and `redacoes.json` (essay prompts, `src/domain/conteudo/redacoes.ts`). `conteudo:validar` and `conteudo:importar`/seed handle them like the trail (status `revisao` unless published). `dictation` is allowed only in free practice. The teacher publishes them at `/professor/conteudo/modalidades`.
+- **Placement test**: public page `/teste-de-nivel` (indexed, in the sitemap) and `POST /api/nivelamento/corrigir` (rate-limited, no answer keys). A visitor's answers stay in `localStorage` (`sw-teste-nivel`) and the student dashboard re-sends them to `POST /api/curso/nivelamento`, which grades again. Applying it sets `PerfilAprendiz.pontoPartidaModuloId`: earlier modules become `dispensado` (open, not passed); the certificate still needs every module test.
+- **Essays** (`PropostaRedacao`, `Redacao`): students write and send; any teacher grades at `/professor/redacoes` with a 0–5 rubric (content, organisation, language). They do not use `Atividade`/`Submissao`, which need a class.
+- Migrations `20261209000000_modalidades` and `20261209010000_redacao` are additive.
 
 ## Architecture Cross-Cutting Concerns
 

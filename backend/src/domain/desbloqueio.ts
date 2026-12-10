@@ -7,6 +7,9 @@
 //  - Adiantar o teste (nivelamento): em um módulo liberado e ainda não aprovado, quem já sabe o conteúdo pode
 //    fazer o teste sem concluir as lições. Aprovado: o módulo conta como aprovado e o próximo é liberado, como
 //    sempre; as lições continuam "não concluídas" (é a verdade), só que abertas. Reprovado: a mesma espera.
+//  - Ponto de partida (teste de nível, docs/plano-modalidades.md): os módulos antes dele ficam liberados e
+//    "dispensados" (todas as lições abertas) e o próprio ponto de partida fica liberado. Nada disso conta como
+//    aprovado: o módulo seguinte ao ponto de partida ainda exige o teste dele, e o certificado exige todos.
 import { ESPERA_REPROVACAO_HORAS } from './progresso.js';
 
 const HORA_MS = 60 * 60 * 1000;
@@ -43,6 +46,8 @@ export interface EstadoModulo {
   testeDisponivel: boolean;
   /** Pode fazer o teste sem ter concluído as lições: liberado, não aprovado, lições faltando, fora da espera. */
   podeAdiantar: boolean;
+  /** Antes do ponto de partida do teste de nível e ainda não aprovado: liberado com as lições abertas. */
+  dispensado: boolean;
   proximoModuloId: number | null;
 }
 
@@ -61,22 +66,26 @@ export function calcularTrilha(
   licoesConcluidas: Set<number>,
   tentativas: TentativaFinalizada[],
   agora = new Date(),
+  pontoPartidaId: number | null = null,
 ): Map<number, EstadoModulo> {
   const estados = new Map<number, EstadoModulo>();
   let anteriorAprovado = true; // o primeiro módulo da trilha está sempre liberado
+  // Ponto de partida não publicado (ou de outra trilha): ignorado
+  const idxPartida = pontoPartidaId === null ? -1 : modulos.findIndex((m) => m.id === pontoPartidaId);
 
   modulos.forEach((m, idx) => {
-    const desbloqueado = anteriorAprovado;
+    const desbloqueado = anteriorAprovado || idx <= idxPartida;
     const doModulo = tentativas.filter((t) => t.moduloId === m.id && t.finalizadaEm);
     const aprovado = doModulo.some((t) => t.aprovado === true);
+    const dispensado = idx < idxPartida && !aprovado;
     const percentuais = doModulo.map((t) => t.percentual).filter((p): p is number => typeof p === 'number');
 
     const licoes = new Map<number, EstadoLicao>();
     let anteriorConcluida = true;
     for (const l of m.licoes) {
       const concluida = licoesConcluidas.has(l.id);
-      // Módulo aprovado (ex.: teste adiantado): todas as lições abertas, mesmo sem a anterior concluída
-      licoes.set(l.id, { desbloqueada: desbloqueado && (anteriorConcluida || aprovado), concluida });
+      // Módulo aprovado (ex.: teste adiantado) ou dispensado: todas as lições abertas
+      licoes.set(l.id, { desbloqueada: desbloqueado && (anteriorConcluida || aprovado || dispensado), concluida });
       anteriorConcluida = concluida;
     }
     const concluidas = m.licoes.filter((l) => licoesConcluidas.has(l.id)).length;
@@ -95,6 +104,7 @@ export function calcularTrilha(
       bloqueadoAte: espera,
       testeDisponivel: desbloqueado && todasConcluidas && !espera,
       podeAdiantar: podeAdiantarTeste({ desbloqueado, aprovado, todasConcluidas, emEspera: espera !== null }),
+      dispensado,
       proximoModuloId: modulos[idx + 1]?.id ?? null,
     });
     anteriorAprovado = desbloqueado && aprovado;

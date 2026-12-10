@@ -9,6 +9,7 @@ import { VIDEO_FUNDO, VideoFundo } from "./VideoFundo";
 
 const links = [
   { href: "/cadastro", rotulo: "Curso A1" },
+  { href: "/teste-de-nivel", rotulo: "Teste de nível" },
   { href: "/login?tipo=professor", rotulo: "Professoras" },
   { href: "/login?tipo=aluno", rotulo: "Entrar" },
 ];

@@ -96,6 +96,8 @@ export type ModuloTrilha = {
   vocabulario: string;
   funcao: string;
   desbloqueado: boolean;
+  /** Antes do ponto de partida do teste de nível e ainda não aprovado: liberado, lições abertas. */
+  dispensado?: boolean;
   licoesConcluidas: number;
   totalLicoes: number;
   teste: {
@@ -314,10 +316,12 @@ export function proximoPasso(trilha: Trilha): ProximoPasso {
   for (const m of modulos) {
     if (!m.desbloqueado) continue;
     const licao = m.licoes.find((l) => l.desbloqueada && !l.concluida);
-    if (licao && m.teste.aprovado) {
+    // Módulo dispensado pelo teste de nível: aberto para revisar, mas o caminho começa no ponto de partida
+    if (licao && (m.teste.aprovado || m.dispensado)) {
       pendenteEmAprovado ??= { tipo: "licao", modulo: m, licao };
       continue;
     }
+    if (m.dispensado) continue;
     if (licao) return { tipo: "licao", modulo: m, licao };
     if (!m.teste.aprovado) {
       if (m.teste.bloqueadoAte && new Date(m.teste.bloqueadoAte) > new Date()) {

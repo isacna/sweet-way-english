@@ -93,6 +93,7 @@ export async function getTrilha(req: AuthRequest, res: Response) {
           vocabulario: m.vocabulario,
           funcao: m.funcao,
           desbloqueado: estado.desbloqueado,
+          dispensado: estado.dispensado,
           licoesConcluidas: estado.licoesConcluidas,
           totalLicoes: estado.totalLicoes,
           teste: {
@@ -120,7 +121,7 @@ export async function getTrilha(req: AuthRequest, res: Response) {
       }),
     }));
 
-  res.json({ perfil, niveis });
+  res.json({ perfil, niveis, pontoPartidaModuloId: trilha.pontoPartidaId });
 }
 
 // ─── Lição ──────────────────────────────────────────────────────────────────

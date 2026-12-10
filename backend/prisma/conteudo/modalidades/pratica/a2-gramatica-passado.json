@@ -1,0 +1,77 @@
+{
+  "slug": "a2-gramatica-passado",
+  "tipo": "pratica",
+  "ordem": 1,
+  "titulo": "Passado simples × passado contínuo",
+  "descricao": "Você pratica quando usar o passado simples (ação completa) e o passado contínuo (ação em andamento), com when e while.",
+  "nivel": "A2",
+  "habilidade": "gramatica",
+  "minutos": 7,
+  "secoes": [
+    {
+      "chave": "pratica",
+      "titulo": "Prática",
+      "itens": [
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma que completa a frase.",
+          "conteudo": { "texto": "I ___ a shower when the lights went out.", "opcoes": ["took", "was taking", "am taking"] },
+          "gabarito": { "correta": 1 },
+          "explicacao": "O banho estava em andamento (was taking) quando outra ação curta aconteceu (the lights went out)."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma que completa a frase.",
+          "conteudo": { "texto": "While Bianca was cooking, her phone ___.", "opcoes": ["rang", "ringed", "rings"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "A ação curta que interrompe vai no passado simples. Ring é irregular: ring → rang."
+        },
+        {
+          "tipo": "cloze",
+          "enunciado": "Complete com a forma certa dos verbos.",
+          "conteudo": {
+            "texto": "We ___ in the park with the dog. Suddenly, it ___ to rain.",
+            "opcoesPorLacuna": [["are walking", "was walking", "were walking"], ["was start", "started", "starts"]]
+          },
+          "gabarito": { "respostas": [["were walking"], ["started"]] },
+          "explicacao": "We + were walking (ação em andamento, cenário). Suddenly marca a ação curta, no passado simples: started."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a palavra que completa a pergunta.",
+          "conteudo": { "texto": "What ___ you doing at nine o'clock last night?", "opcoes": ["did", "were", "was"] },
+          "gabarito": { "correta": 1 },
+          "explicacao": "Pergunta no passado contínuo: was/were + sujeito + -ing. Com you, usamos were."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma que completa a frase.",
+          "conteudo": { "texto": "Gustavo ___ his keys yesterday, so he called his wife.", "opcoes": ["was losing", "loses", "lost"] },
+          "gabarito": { "correta": 2 },
+          "explicacao": "Ação completa e pontual no passado (yesterday): passado simples, lose → lost."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Escolha a forma que completa a frase.",
+          "conteudo": { "texto": "I didn't hear the doorbell because I ___ to music with headphones.", "opcoes": ["was listening", "listen", "am listening"] },
+          "gabarito": { "correta": 0 },
+          "explicacao": "A música estava em andamento no momento em que a campainha tocou: was listening."
+        },
+        {
+          "tipo": "mcq",
+          "enunciado": "Qual frase está correta?",
+          "conteudo": { "opcoes": ["She was knowing the answer.", "She is knowing the answer.", "She knew the answer."] },
+          "gabarito": { "correta": 2 },
+          "explicacao": "Know é verbo de estado e não vai para o -ing. O certo é She knew the answer."
+        },
+        {
+          "tipo": "error_correction",
+          "enunciado": "A frase tem um erro. Reescreva a frase corrigida.",
+          "conteudo": { "frase": "When I arrived, my friends was waiting for me." },
+          "gabarito": { "aceitas": ["When I arrived, my friends were waiting for me.", "When I arrived my friends were waiting for me."] },
+          "explicacao": "My friends = they, então o passado contínuo é were waiting, não was."
+        }
+      ]
+    }
+  ]
+}

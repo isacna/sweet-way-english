@@ -269,3 +269,56 @@ Validação de interface: `BASE_URL=http://localhost:3000 npx playwright test e2
   `PATCH /conteudo/modulos/:id/status` devolve `{ id, slug, status, licoesAtualizadas }`.
 - `GET /curso`: níveis sem nenhum módulo publicado não aparecem. Um módulo publicado sem lições publicadas tem o teste
   disponível direto (todas as 0 lições estão concluídas).
+
+## Modalidades além da trilha (docs/plano-modalidades.md)
+
+Teste de nível, prática livre e simulados usam um banco de itens próprio (`Conjunto` → `ItemConjunto`, tentativas em
+`TentativaConjunto`), com o mesmo formato de item e a mesma correção das lições. Nunca usam `ItemTeste`. Conteúdo em
+`backend/prisma/conteudo/modalidades/` (formato em `src/domain/conteudo/modalidades.ts` e `redacoes.ts`); só o que está
+`publicado` aparece. Itens nunca vão ao navegador com `gabarito`/`explicacao` antes da resposta.
+
+### Teste de nível — público (`/nivelamento`) e aluno (`/curso/nivelamento`)
+- `GET /nivelamento` (sem login) → `{ titulo, descricao, minutos, secoes: [{ chave, titulo }], itens: [{ id, ordem, secao, tipo, enunciado, conteudo }] }`; 404 sem teste publicado.
+- `POST /nivelamento/corrigir` (sem login, 20 req/15 min por IP) — `{ respostas }` → `{ percentual, blocos: [{ chave, titulo, dominado }], pontoPartida, nivel, blocosDominados, totalBlocos, todosDominados, modulo: { id, slug, titulo, nivel, nomeNivel } | null }`. Sem gabarito nem resultado por item.
+- `POST /curso/nivelamento` — `{ respostas }` → 201, o mesmo resultado + `tentativaId` (corrige de novo no servidor e grava a tentativa). O frontend reenvia aqui as respostas que o visitante guardou no navegador.
+- `GET /curso/nivelamento` → `{ ultima: { tentativaId, percentual, finalizadaEm, modulo } | null, pontoPartida: { id, slug, titulo } | null }`.
+- `POST /curso/nivelamento/aplicar` — `{ tentativaId }` (tentativa de nível do próprio aluno; 404 caso contrário, 409 se o módulo indicado não existe) ou `{ reiniciar: true }` → `{ pontoPartida }`.
+
+Regra (`domain/nivelamento.ts`): blocos em ordem crescente, um por par de módulos, 3 itens cada, chave = slug do primeiro
+módulo do bloco. O ponto de partida é o primeiro bloco com menos de 2 acertos (crédito parcial somado); todos dominados →
+o último bloco. `PerfilAprendiz.pontoPartidaModuloId` libera os módulos até ele (`calcularTrilha`): os anteriores ficam
+`dispensado: true` (lições abertas), nada conta como aprovado, e o certificado continua exigindo todos os testes.
+`GET /curso` devolve `dispensado` em cada módulo e `pontoPartidaModuloId`.
+
+### Prática livre — `/curso/pratica`
+- `GET /curso/pratica` → `[{ id, slug, titulo, descricao, nivel, habilidade, minutos, totalItens, melhorPercentual, concluida }]`. Habilidades: `gramatica`, `vocabulario`, `leitura`, `escrita`, `escuta`.
+- `GET /curso/pratica/:id` → `{ id, titulo, descricao, nivel, habilidade, minutos, itens }` (404 se não publicada).
+- `POST /curso/pratica/itens/:id/verificar` — `{ resposta }` → `{ correto, pontuacao, respostaEsperada, explicacao }`. Sem XP; conta como estudo do dia. 404 para itens de simulado ou de teste de nível.
+- `POST /curso/pratica/:id/concluir` — `{ respostas }` → `{ percentual, concluida, xpGanho, resultados }`. `XP.praticaConcluida` (10) só na primeira tentativa com ≥ 80%.
+
+### Simulados — `/curso/simulados`
+- `GET /curso/simulados` → `[{ id, slug, titulo, descricao, nivel, tempoLimiteMin, totalItens, secoes, melhorPercentual, tentativas: [{ id, percentual, noTempo, finalizadaEm }], emAndamento: { tentativaId, prazoEm } | null }]`.
+- `POST /curso/simulados/:id/iniciar` → 201 (nova) ou 200 (retoma a aberta dentro do prazo) `{ tentativaId, titulo, tempoLimiteMin, prazoEm, secoes, itens }`. Uma tentativa aberta com o prazo vencido é fechada sem nota.
+- `POST /curso/simulados/tentativas/:id` — `{ respostas }` → `{ tentativaId, titulo, noTempo, xpGanho, respostas, percentual, porSecao, secoes: [{ chave, titulo, percentual }], itens, resultados }`. Entrega até 2 min depois do prazo conta como no tempo; depois disso é corrigida com `noTempo: false` e sem XP. `XP.simuladoConcluido` (20) só na primeira vez no tempo com ≥ 80%. Finalização atômica (a segunda chamada → 409). 404 para tentativa de outro aluno.
+- `GET /curso/simulados/tentativas/:id` → a mesma revisão de uma tentativa finalizada (409 se ainda aberta).
+- Sem efeito na trilha. Seções = `HABILIDADES_TESTE`. `dictation` não é aceito em simulado nem no teste de nível.
+
+### Redação — aluno (`/curso/redacoes`), professora (`/professor/redacoes`)
+- `GET /curso/redacoes` → `[{ id, slug, nivel, titulo, enunciado, instrucoes, minPalavras, maxPalavras, situacao: 'rascunho'|'enviada'|'corrigida'|null, ultimaNota }]`.
+- `GET /curso/redacoes/:propostaId` → `{ proposta, redacoes: [{ id, texto, palavras, status, enviadaEm, atualizadoEm, correcao: { notaConteudo, notaOrganizacao, notaLinguagem, percentual, comentario, corrigidaEm, corretora } | null }] }`.
+- `PUT /curso/redacoes/:propostaId/rascunho` — `{ texto }` (até 5000 caracteres). 409 se há uma enviada aguardando correção.
+- `POST /curso/redacoes/:propostaId/enviar` — `{ texto }` → 201. 400 abaixo de `minPalavras` ou acima de `ceil(maxPalavras × 1,5)`; 409 se já há uma aguardando. Palavras contadas por `contarPalavras` (`domain/redacao.ts`).
+- `GET /professor/redacoes?status=enviada|corrigida` (padrão `enviada`, mais antigas primeiro; até 200) → `[{ id, status, palavras, enviadaEm, corrigidaEm, aluno, proposta, corretora }]`. Qualquer professora vê todas.
+- `GET /professor/redacoes/:id` → redação + `aluno` + `proposta` (rascunho → 404).
+- `POST /professor/redacoes/:id/correcao` — `{ notaConteudo, notaOrganizacao, notaLinguagem (0–5), comentario }` → status `corrigida`; pode ser repetido para ajustar a nota.
+
+### Conteúdo das modalidades — professora (`/conteudo`)
+- `GET /conteudo/conjuntos`, `GET /conteudo/conjuntos/:id` (com gabarito), `PATCH /conteudo/conjuntos/:id/status`.
+- `GET /conteudo/redacoes`, `PATCH /conteudo/redacoes/:id/status`.
+
+### Edição do conteúdo da trilha — professora (`/conteudo`)
+- `POST /conteudo/modulos` `{ nivelId, titulo, tema, descricao, canDos[1–10], gramatica, vocabulario, funcao, pronuncia? }` → 201 (rascunho, no fim do nível). `GET`/`PUT`/`DELETE /conteudo/modulos/:id` (o PUT não muda status nem ordem).
+- `POST /conteudo/modulos/:id/licoes` `{ titulo, objetivo, minutosEstimados }` → 201 lição em rascunho, sem exercícios. `DELETE /conteudo/licoes/:id`.
+- Excluir: 409 se publicado ou se algum aluno tem progresso, nota, revisão ou tentativa de teste ligada a ele.
+- `GET /conteudo/modulos/:id/teste` agora traz `modulo.status`, `problemas` (o que falta para publicar) e `tentativasAbertas`. `PUT /conteudo/modulos/:id/teste` `{ itens }` salva o teste inteiro (com `id` atualiza, sem cria, o que faltar apaga; sem `dictation`); 409 se o módulo está publicado e o teste ficaria incompleto.
+- Publicar (`PATCH .../status`): 409 para lição sem item de mini-quiz e para módulo com teste incompleto (2 formas × 15 itens × 3 habilidades) ou, com `incluirLicoes`, lições sem mini-quiz.

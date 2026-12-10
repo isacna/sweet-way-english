@@ -1,0 +1,74 @@
+{
+  "slug": "a1-escrita-frases",
+  "tipo": "pratica",
+  "ordem": 4,
+  "titulo": "Escrita: montar e corrigir frases",
+  "descricao": "Você monta frases na ordem certa, traduz frases simples do português e corrige erros comuns.",
+  "nivel": "A1",
+  "habilidade": "escrita",
+  "minutos": 8,
+  "secoes": [
+    {
+      "chave": "pratica",
+      "titulo": "Prática",
+      "itens": [
+        {
+          "tipo": "word_order",
+          "enunciado": "Coloque as palavras na ordem certa para formar uma frase.",
+          "conteudo": { "palavras": ["every", "Pedro", "football", "plays", "Saturday"] },
+          "gabarito": { "aceitas": ["Pedro plays football every Saturday.", "Every Saturday Pedro plays football."] },
+          "explicacao": "Ordem básica: sujeito + verbo + complemento + expressão de tempo (Pedro plays football every Saturday)."
+        },
+        {
+          "tipo": "word_order",
+          "enunciado": "Coloque as palavras na ordem certa para formar uma pergunta.",
+          "conteudo": { "palavras": ["work", "your", "does", "Where", "sister"] },
+          "gabarito": { "aceitas": ["Where does your sister work?"] },
+          "explicacao": "Pergunta no presente simples: Wh- + does + sujeito + verbo base."
+        },
+        {
+          "tipo": "word_order",
+          "enunciado": "Coloque as palavras na ordem certa para formar uma frase.",
+          "conteudo": { "palavras": ["near", "a", "There", "house", "is", "park", "my"] },
+          "gabarito": { "aceitas": ["There is a park near my house.", "Near my house there is a park."] },
+          "explicacao": "There is + a + substantivo + lugar: There is a park near my house."
+        },
+        {
+          "tipo": "translate",
+          "enunciado": "Traduza a frase para o inglês.",
+          "conteudo": { "frase": "Eu não gosto de café.", "direcao": "pt-en" },
+          "gabarito": { "aceitas": ["I don't like coffee."] },
+          "explicacao": "Negativa no presente simples: I don't (do not) + verbo. \"Gostar de\" é só like, sem preposição."
+        },
+        {
+          "tipo": "translate",
+          "enunciado": "Traduza a frase para o inglês.",
+          "conteudo": { "frase": "Minha mãe é professora.", "direcao": "pt-en" },
+          "gabarito": { "aceitas": ["My mother is a teacher.", "My mom is a teacher."] },
+          "explicacao": "Com profissões o inglês usa a/an: is a teacher. Mãe pode ser mother ou mom."
+        },
+        {
+          "tipo": "translate",
+          "enunciado": "Traduza a frase para o inglês.",
+          "conteudo": { "frase": "Nós moramos em Curitiba.", "direcao": "pt-en" },
+          "gabarito": { "aceitas": ["We live in Curitiba."] },
+          "explicacao": "Morar = live, e com cidades usamos in."
+        },
+        {
+          "tipo": "error_correction",
+          "enunciado": "A frase tem um erro. Reescreva a frase corrigida.",
+          "conteudo": { "frase": "My aunt don't eat meat on Fridays." },
+          "gabarito": { "aceitas": ["My aunt doesn't eat meat on Fridays.", "My aunt doesn't eat meat on Friday.", "My aunt does not eat meat on Fridays."] },
+          "explicacao": "Com he/she/it a negativa é doesn't, não don't."
+        },
+        {
+          "tipo": "error_correction",
+          "enunciado": "A frase tem um erro. Reescreva a frase corrigida.",
+          "conteudo": { "frase": "I am have two brothers." },
+          "gabarito": { "aceitas": ["I have two brothers.", "I have got two brothers."] },
+          "explicacao": "Não se usa am junto com have: para dizer que tem algo, basta I have."
+        }
+      ]
+    }
+  ]
+}
