@@ -179,7 +179,7 @@ export default function RevisaoPage() {
         const res = await apiFetch("/curso/revisao");
         if (cancelled) return;
         if (res.status === 401) {
-          router.replace("/login?tipo=aluno");
+          router.replace("/login");
           return;
         }
         if (!res.ok) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { SecaoCadastro } from "@/components/configuracoes/SecaoCadastro";
 import { SecaoConta } from "@/components/configuracoes/SecaoConta";
 import { SecaoLogo } from "@/components/configuracoes/SecaoLogo";
 import { SecaoProfessores } from "@/components/configuracoes/SecaoProfessores";
@@ -20,10 +21,11 @@ export default function ConfiguracoesPage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <Cabecalho
         titulo="Configurações"
-        descricao={admin ? "Sua conta, o logo da escola e os professores da plataforma." : "Seus dados de acesso."}
+        descricao={admin ? "Sua conta, o logo da escola, o cadastro de alunos e os professores da plataforma." : "Seus dados de acesso."}
       />
       <SecaoConta />
       {admin && <SecaoLogo />}
+      {admin && <SecaoCadastro />}
       {admin && <SecaoProfessores />}
     </div>
   );

@@ -20,7 +20,7 @@ export default function AlunoFeedbacksPage() {
       const res = await apiFetch(apiPaths.alunoMeFeedbacks).catch(() => null);
       if (cancelled) return;
       if (res?.status === 401) {
-        router.replace("/login?tipo=aluno");
+        router.replace("/login");
         return;
       }
       if (!res?.ok) {

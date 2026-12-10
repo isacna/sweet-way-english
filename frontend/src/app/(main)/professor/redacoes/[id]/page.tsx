@@ -66,7 +66,7 @@ function CorrecaoRedacao({ id }: { id: string }) {
     (async () => {
       const res = await apiFetch(`/professor/redacoes/${id}`).catch(() => null);
       if (cancelado) return;
-      if (res?.status === 401 || res?.status === 403) return router.replace("/login?tipo=professor");
+      if (res?.status === 401 || res?.status === 403) return router.replace("/login");
       if (res?.status === 404) return setErroCarregar("Redação não encontrada.");
       if (!res?.ok) return setErroCarregar(await erroDaApi(res, "Não foi possível carregar a redação."));
       const dados = (await res.json()) as RedacaoDetalhe;
@@ -103,7 +103,7 @@ function CorrecaoRedacao({ id }: { id: string }) {
     }).catch(() => null);
     if (res?.status === 401 || res?.status === 403) {
       setEnviando(false);
-      return router.replace("/login?tipo=professor");
+      return router.replace("/login");
     }
     if (!res?.ok) {
       setEnviando(false);

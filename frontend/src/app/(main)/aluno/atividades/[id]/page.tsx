@@ -74,7 +74,7 @@ function AtividadeEntregaConteudo() {
   const buscar = useCallback(async (): Promise<AtividadeComEntregas | null | "erro"> => {
     const res = await apiFetch(`/turmas/${turmaId}/atividades`).catch(() => null);
     if (res?.status === 401) {
-      router.replace("/login?tipo=aluno");
+      router.replace("/login");
       return null;
     }
     if (!res?.ok) {

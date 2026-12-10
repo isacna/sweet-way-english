@@ -27,7 +27,7 @@ export default function NovaTurmaPage() {
       body: JSON.stringify({ nome: nome.trim(), descricao: descricao.trim() || undefined }),
     }).catch(() => null);
     if (res?.status === 401 || res?.status === 403) {
-      router.replace("/login?tipo=professor");
+      router.replace("/login");
       return;
     }
     if (!res?.ok) {

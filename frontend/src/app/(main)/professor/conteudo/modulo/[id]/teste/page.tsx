@@ -87,7 +87,7 @@ export default function TesteModuloPage() {
       return;
     }
     if (res.status === 401 || res.status === 403) {
-      router.replace("/login?tipo=professor");
+      router.replace("/login");
       return;
     }
     if (!res.ok) {
@@ -203,7 +203,7 @@ export default function TesteModuloPage() {
       return;
     }
     if (res.status === 401 || res.status === 403) {
-      router.replace("/login?tipo=professor");
+      router.replace("/login");
       return;
     }
     const data = await res.json().catch(() => ({}));

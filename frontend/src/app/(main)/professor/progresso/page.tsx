@@ -73,7 +73,7 @@ export default function ProfessorProgressoPage() {
       return;
     }
     if (res.status === 401 || res.status === 403) {
-      router.replace("/login?tipo=professor");
+      router.replace("/login");
       return;
     }
     if (!res.ok) {

@@ -1,4 +1,4 @@
-// Configuração da escola (hoje só a logo, o único upload público).
+// Configuração da escola: a logo (o único upload público) e se o cadastro público de alunos está aberto.
 import { prisma } from '../database/client.js';
 import { env } from '../config/env.js';
 import { caminhoAbsoluto, gravarNoDisco, removerDoDisco } from '../storage/arquivos.js';
@@ -15,7 +15,24 @@ function urlDaLogo(config: { logoCaminho: string | null; atualizadoEm: Date }) {
 }
 
 export async function configuracaoPublica() {
-  return { logoUrl: urlDaLogo(await obterOuCriar()) };
+  const config = await obterOuCriar();
+  return { logoUrl: urlDaLogo(config), cadastroAberto: config.cadastroAberto };
+}
+
+/** O cadastro público (/cadastro) aceita novas contas? Sem a linha de configuração, aceita (o padrão). */
+export async function cadastroAberto() {
+  const config = await prisma.configuracaoApp.findUnique({ where: { id: 1 }, select: { cadastroAberto: true } });
+  return config?.cadastroAberto ?? true;
+}
+
+/** Abre ou fecha o cadastro público. Quem já tem conta continua entrando; o admin segue criando alunos e professores. */
+export async function definirCadastroAberto(aberto: boolean) {
+  const config = await prisma.configuracaoApp.upsert({
+    where: { id: 1 },
+    update: { cadastroAberto: aberto },
+    create: { id: 1, cadastroAberto: aberto },
+  });
+  return { logoUrl: urlDaLogo(config), cadastroAberto: config.cadastroAberto };
 }
 
 /** Nome do arquivo da logo dentro da pasta de uploads (validado). 404 se não há logo. */

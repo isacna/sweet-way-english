@@ -24,7 +24,7 @@ export default function RedacoesProfessorPage() {
     async (status: StatusRedacao) => {
       setErro("");
       const res = await apiFetch(`/professor/redacoes?status=${status}`).catch(() => null);
-      if (res?.status === 401 || res?.status === 403) return router.replace("/login?tipo=professor");
+      if (res?.status === 401 || res?.status === 403) return router.replace("/login");
       if (!res?.ok) return setErro(await erroDaApi(res, "Não foi possível carregar as redações."));
       const lista = (await res.json()) as RedacaoFila[];
       setListas((atual) => ({ ...atual, [status]: lista }));

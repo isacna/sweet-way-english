@@ -60,7 +60,7 @@ function CancelarLembretesContent() {
           Este endereço não tem o código do e-mail. Abra o link do lembrete de novo, ou entre na sua conta e desligue
           os lembretes no painel, em &quot;Meta de hoje&quot;.
         </p>
-        <Link href="/login?tipo=aluno" className={`${classeBotaoAcao} w-full`}>
+        <Link href="/login" className={`${classeBotaoAcao} w-full`}>
           Entrar na minha conta
         </Link>
       </>
@@ -120,7 +120,7 @@ function CancelarLembretesContent() {
         </button>
       )}
       <p className="mt-6 text-center text-sm text-ink-soft">
-        <Link href="/login?tipo=aluno" className={classeLinkSuave}>
+        <Link href="/login" className={classeLinkSuave}>
           Ir para o login
         </Link>
       </p>
@@ -130,7 +130,7 @@ function CancelarLembretesContent() {
 
 export default function CancelarLembretesPage() {
   return (
-    <AuthShell link={{ href: "/login?tipo=aluno", rotulo: "Entrar" }}>
+    <AuthShell link={{ href: "/login", rotulo: "Entrar" }}>
       <Suspense fallback={null}>
         <CancelarLembretesContent />
       </Suspense>

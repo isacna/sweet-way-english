@@ -57,7 +57,7 @@ export default function ProfessorAlunosPage() {
       apiFetch("/turmas").catch(() => null),
     ]);
     if (resAlunos?.status === 401 || resAlunos?.status === 403) {
-      router.replace("/login?tipo=professor");
+      router.replace("/login");
       return;
     }
     if (!resAlunos?.ok || !resTurmas?.ok) {

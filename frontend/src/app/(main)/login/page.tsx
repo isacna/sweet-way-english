@@ -14,16 +14,18 @@ import {
   classeRotulo,
 } from "@/components/formStyles";
 import { apiFetch, limparUsuario, salvarUsuario } from "@/lib/api";
+import { useCadastroAberto } from "@/lib/configuracao";
 
 function LoginPageContent() {
   const searchParams = useSearchParams();
-  const tipo = searchParams.get("tipo") ?? "aluno";
   const cadastroOk = searchParams.get("cadastro") === "ok";
 
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
+  // Um só login para alunos e professores: o backend diz o papel e a tela leva cada um para a sua área.
+  const cadastroAberto = useCadastroAberto() === true;
 
   // Quem chega ao login vai entrar de novo (ou foi mandado para cá pelo proxy.ts por estar sem sessão):
   // o usuário em cache é descartado para nenhuma tela mostrar um nome antigo.
@@ -53,13 +55,7 @@ function LoginPageContent() {
 
       salvarUsuario(data.user);
 
-      if (data.user.role === "professor") {
-        window.location.href = "/professor";
-      } 
-
-      if(data.user.role === "aluno") {
-        window.location.href = "/aluno";
-      }
+      window.location.href = data.user.role === "professor" ? "/professor" : "/aluno";
     } catch {
       setErro("Não foi possível conectar ao servidor.");
       setCarregando(false);
@@ -67,36 +63,9 @@ function LoginPageContent() {
   }
 
   return (
-    <AuthShell
-      link={tipo === "professor" ? { href: "/", rotulo: "Início" } : { href: "/cadastro", rotulo: "Criar conta" }}
-    >
-      <div
-        className="mb-7 grid grid-cols-2 gap-1 rounded-[14px] bg-black/30 p-1 text-sm font-medium shadow-[inset_0_0_0_1px_rgba(214,228,255,0.1)]"
-        aria-label="Tipo de conta"
-      >
-        {(["aluno", "professor"] as const).map((t) => {
-          const ativo = (tipo === "professor" ? "professor" : "aluno") === t;
-          return (
-            <Link
-              key={t}
-              href={`/login?tipo=${t}`}
-              aria-current={ativo ? "page" : undefined}
-              className={`flex min-h-[44px] items-center justify-center rounded-[11px] transition-colors ${
-                ativo
-                  ? "bg-[linear-gradient(180deg,#3d3d3f_0%,#1d1d20_100%)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_10px_rgba(0,0,0,0.3)]"
-                  : "text-white/70 hover:text-white"
-              }`}
-            >
-              {t === "professor" ? "Sou professor" : "Sou aluno"}
-            </Link>
-          );
-        })}
-      </div>
-
+    <AuthShell link={cadastroAberto ? { href: "/cadastro", rotulo: "Criar conta" } : { href: "/", rotulo: "Início" }}>
       <h1 className="text-[1.9rem] font-semibold leading-tight tracking-[-0.015em] text-white">Entrar</h1>
-      <p className="mt-1.5 mb-6 text-ink-soft">
-        {tipo === "professor" ? "Acesse sua conta de professor" : "Acesse sua conta de aluno"}
-      </p>
+      <p className="mt-1.5 mb-6 text-ink-soft">Acesse sua conta com seu e-mail e senha.</p>
 
       {cadastroOk && (
         <p
@@ -163,7 +132,7 @@ function LoginPageContent() {
         </button>
       </form>
 
-      {tipo !== "professor" && (
+      {cadastroAberto && (
         <p className="mt-6 text-center text-sm text-ink-soft">
           Ainda não tem conta?{" "}
           <Link href="/cadastro" className={classeLinkSuave}>

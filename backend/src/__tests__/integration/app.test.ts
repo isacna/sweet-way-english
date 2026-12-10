@@ -20,6 +20,7 @@ const prismaMock = vi.hoisted(() => ({
   submissao: { findFirst: vi.fn(), findMany: vi.fn(), create: vi.fn(), update: vi.fn() },
   feedback: { create: vi.fn(), findMany: vi.fn(), deleteMany: vi.fn() },
   materialApoio: { create: vi.fn(), findFirst: vi.fn(), findMany: vi.fn(), delete: vi.fn() },
+  configuracaoApp: { findUnique: vi.fn(), upsert: vi.fn() },
   $transaction: vi.fn(),
   $queryRaw: vi.fn(),
 }));
@@ -81,6 +82,16 @@ describe('Integration — HTTP API', () => {
         .post('/api/auth/register/aluno')
         .send({ nome: 'Bob', email: 'dup@t.com', senha: '123456', dataNascimento: '1990-01-01' });
       expect(res.status).toBe(400);
+    });
+
+    it('returns 403 when the admin closed the signup', async () => {
+      prismaMock.configuracaoApp.findUnique.mockResolvedValueOnce({ cadastroAberto: false });
+      const res = await request(app)
+        .post('/api/auth/register/aluno')
+        .send({ nome: 'Bob', email: 'bob@t.com', senha: '123456', dataNascimento: '1990-01-01' });
+      expect(res.status).toBe(403);
+      expect(res.body.error).toMatch(/cadastro .* está fechado/);
+      expect(prismaMock.usuario.create).not.toHaveBeenCalled();
     });
 
     it('returns 400 for malformed JSON', async () => {

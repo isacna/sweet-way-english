@@ -10,6 +10,7 @@ import { IDADE_MAIORIDADE, idadeEm } from '../../domain/idade.js';
 import { normalizarEmail } from '../../domain/email.js';
 import { enviarEmail } from '../../email/index.js';
 import { emailRedefinirSenha } from '../../email/templates.js';
+import { cadastroAberto } from '../../services/configuracao.js';
 import { encerrarSessao, iniciarSessao, usuarioPublico } from '../sessao.js';
 import type { AuthRequest } from '../../types/index.js';
 
@@ -45,8 +46,14 @@ const loginSchema = z.object({
   senha: z.string().min(1),
 });
 
-/** Cadastro público: sempre cria aluno. Professores são criados pelo admin. */
+export const MSG_CADASTRO_FECHADO = 'O cadastro de novas contas está fechado. Fale com a escola para receber seu acesso.';
+
+/** Cadastro público: sempre cria aluno. Professores são criados pelo admin. O admin pode fechar o cadastro. */
 export async function registerStudent(req: Request, res: Response) {
+  if (!(await cadastroAberto())) {
+    res.status(403).json({ error: MSG_CADASTRO_FECHADO });
+    return;
+  }
   const parsed = registerSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0].message });

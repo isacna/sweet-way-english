@@ -2,11 +2,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const prismaMock = vi.hoisted(() => ({
   usuario: { update: vi.fn(), create: vi.fn() },
+  configuracaoApp: { upsert: vi.fn() },
 }));
 vi.mock('../../../database/client.js', () => ({ prisma: prismaMock }));
 vi.mock('bcryptjs', () => ({ default: { hash: vi.fn().mockResolvedValue('hashed') } }));
 
-import { updateProfessorMe, createProfessorAdmin, updateProfessorAdmin } from '../../../http/controllers/ConfigController.js';
+import { updateProfessorMe, createProfessorAdmin, updateProfessorAdmin, updateConfig } from '../../../http/controllers/ConfigController.js';
 import { mockReq, mockRes, executar } from '../../helpers/mockReqRes.js';
 
 const professor = (overrides: object = {}) =>
@@ -64,5 +65,26 @@ describe('ConfigController password and email rules', () => {
     expect(prismaMock.usuario.update.mock.calls[0][0].data.versaoToken).toEqual({ increment: 1 });
     expect(res.cookie).toHaveBeenCalledWith('sw_sessao', expect.any(String), expect.objectContaining({ httpOnly: true }));
     expect(res.json).toHaveBeenCalledWith({ id: 1, nome: 'Paula', email: 'p@t.com', criadoEm: new Date(0) });
+  });
+});
+
+describe('ConfigController public signup switch', () => {
+  let res: any;
+  beforeEach(() => {
+    vi.resetAllMocks();
+    res = mockRes();
+  });
+
+  it('closes the signup and returns the public settings', async () => {
+    prismaMock.configuracaoApp.upsert.mockResolvedValue({ id: 1, logoCaminho: null, cadastroAberto: false, atualizadoEm: new Date() });
+    await executar(updateConfig, professor({ body: { cadastroAberto: false } }), res);
+    expect(prismaMock.configuracaoApp.upsert.mock.calls[0][0].update).toEqual({ cadastroAberto: false });
+    expect(res.json).toHaveBeenCalledWith({ logoUrl: null, cadastroAberto: false });
+  });
+
+  it('rejects a body without a boolean', async () => {
+    await executar(updateConfig, professor({ body: { cadastroAberto: 'nao' } }), res);
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(prismaMock.configuracaoApp.upsert).not.toHaveBeenCalled();
   });
 });

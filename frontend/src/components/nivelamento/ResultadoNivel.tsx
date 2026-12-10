@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Check, Compass, Minus } from "lucide-react";
 import { classeBotao } from "@/components/curso/ui";
 import { apiFetch } from "@/lib/api";
+import { useCadastroAberto } from "@/lib/configuracao";
 import { lerErroApi } from "@/lib/curso";
 import { limparRespostasNivel, type ResultadoNivel as Resultado } from "@/lib/nivelamento";
 
@@ -21,6 +22,8 @@ function rotuloModulo(slug: string) {
 export function ResultadoNivel({ resultado, onRefazer }: { resultado: Resultado; onRefazer?: () => void }) {
   const router = useRouter();
   const [aplicando, setAplicando] = useState(false);
+  // Cadastro fechado pelo admin: o visitante só pode entrar com uma conta que a escola criou
+  const cadastroAberto = useCadastroAberto() !== false;
   const [erro, setErro] = useState("");
   const inicio = resultado.pontoPartida.endsWith("-m01") && resultado.blocosDominados === 0;
 
@@ -119,11 +122,13 @@ export function ResultadoNivel({ resultado, onRefazer }: { resultado: Resultado;
             </>
           ) : (
             <>
-              <Link href="/cadastro?origem=teste-de-nivel" className={classeBotao("primario")}>
-                Criar conta grátis
-              </Link>
-              <Link href="/login?tipo=aluno" className={classeBotao("secundario")}>
-                Já tenho conta
+              {cadastroAberto && (
+                <Link href="/cadastro?origem=teste-de-nivel" className={classeBotao("primario")}>
+                  Criar conta grátis
+                </Link>
+              )}
+              <Link href="/login" className={classeBotao(cadastroAberto ? "secundario" : "primario")}>
+                {cadastroAberto ? "Já tenho conta" : "Entrar"}
               </Link>
             </>
           )}

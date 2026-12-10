@@ -177,11 +177,13 @@ model Feedback {
 }
 
 model ConfiguracaoApp {
-  id           Int      @id @default(1)
+  id             Int      @id @default(1)
   // Logo da escola: nome do arquivo dentro de UPLOAD_DIR. É público (GET /api/configuracoes/logo), por isso
   // fica fora do modelo Arquivo, que é sempre privado.
-  logoCaminho  String?
-  atualizadoEm DateTime @updatedAt
+  logoCaminho    String?
+  // Cadastro público de alunos (/cadastro). O admin fecha quando a escola só aceita alunos que ela mesma cria.
+  cadastroAberto Boolean  @default(true)
+  atualizadoEm   DateTime @updatedAt
 }
 
 enum TipoMaterial {

@@ -52,7 +52,7 @@ export default function EsqueciSenhaPage() {
   }
 
   return (
-    <AuthShell link={{ href: "/login?tipo=aluno", rotulo: "Entrar" }}>
+    <AuthShell link={{ href: "/login", rotulo: "Entrar" }}>
       <h1 className="text-[1.9rem] font-semibold leading-tight tracking-[-0.015em] text-white">
         Esqueci minha senha
       </h1>
@@ -68,7 +68,7 @@ export default function EsqueciSenhaPage() {
           <p className="text-sm text-ink-soft">
             O link vale por 1 hora. Não chegou? Confira a caixa de spam ou peça de novo daqui a alguns minutos.
           </p>
-          <Link href="/login?tipo=aluno" className={`${classeBotaoAcao} w-full`}>
+          <Link href="/login" className={`${classeBotaoAcao} w-full`}>
             Voltar para o login
           </Link>
         </div>
@@ -104,7 +104,7 @@ export default function EsqueciSenhaPage() {
 
       <p className="mt-6 text-center text-sm text-ink-soft">
         Lembrou a senha?{" "}
-        <Link href="/login?tipo=aluno" className={classeLinkSuave}>
+        <Link href="/login" className={classeLinkSuave}>
           Entrar
         </Link>
       </p>

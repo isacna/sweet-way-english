@@ -24,7 +24,7 @@ function Conjunto({ id }: { id: string }) {
       const res = await apiFetch(`/conteudo/conjuntos/${id}`).catch(() => null);
       if (cancelado) return;
       if (!res) return setErro("Sem conexão com o servidor.");
-      if (res.status === 401 || res.status === 403) return router.replace("/login?tipo=professor");
+      if (res.status === 401 || res.status === 403) return router.replace("/login");
       if (!res.ok) return setErro(res.status === 404 ? "Conjunto não encontrado." : "Não foi possível carregar o conjunto.");
       setConjunto((await res.json()) as ConjuntoCompleto);
     })();
