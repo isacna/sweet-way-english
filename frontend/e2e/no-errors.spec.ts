@@ -15,6 +15,16 @@ const CONSOLE_ERROR_TYPES = ["error"];
 // Network responses that indicate a broken page
 const FAILING_STATUS_CODES = [500, 502, 503, 504];
 
+// Este spec sobe só o frontend, sem backend. Home, login e cadastro leem `GET /api/configuracoes` (logo e cadastro
+// aberto): a rota é simulada aqui para o teste olhar só os erros da própria página.
+async function simularConfiguracao(page: Page, cadastroAberto = true) {
+  await page.route("**/api/configuracoes", (route) => route.fulfill({ json: { logoUrl: null, cadastroAberto } }));
+}
+
+test.beforeEach(async ({ page }) => {
+  await simularConfiguracao(page);
+});
+
 function collectErrors(page: Page) {
   const consoleErrors: string[] = [];
   const networkErrors: string[] = [];
@@ -144,3 +154,22 @@ for (const path of ["/aluno/curso", "/aluno", "/professor/progresso"]) {
     expect(response?.request().redirectedFrom()?.url()).toContain(path);
   });
 }
+
+// Cadastro fechado pelo admin (Configurações → "Cadastro de alunos"): somem os "Criar conta" e /cadastro avisa
+test("closed signup hides every \"Criar conta\" and /cadastro shows a notice", async ({ page }) => {
+  await page.unrouteAll();
+  await simularConfiguracao(page, false);
+
+  await page.goto("/login");
+  await expect(page.getByRole("heading", { name: "Entrar" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Início" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Criar conta" })).toHaveCount(0);
+
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Fazer o teste de nível" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Criar conta|Começar o curso A1/ })).toHaveCount(0);
+
+  await page.goto("/cadastro");
+  await expect(page.getByRole("heading", { name: "Cadastro fechado" })).toBeVisible();
+  await expect(page.locator("form")).toHaveCount(0);
+});
