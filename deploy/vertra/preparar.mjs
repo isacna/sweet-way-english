@@ -18,6 +18,8 @@ execSync('npm run build', {
     // Fixado no build (rewrites vão para o routes-manifest). 127.0.0.1 e não localhost: o backend escuta em IPv4.
     BACKEND_URL: `http://127.0.0.1:${portaBackend}`,
     NEXT_TELEMETRY_DISABLED: '1',
+    // A checagem de tipos do next build estoura 1 GB; o CI já roda `tsc --noEmit` em todo PR (next.config.ts).
+    NEXT_SEM_CHECAGEM_TIPOS: '1',
   },
 });
 
