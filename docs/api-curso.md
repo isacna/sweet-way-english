@@ -249,6 +249,13 @@ No piloto qualquer professor (admin ou não) vê esse grupo, porque esses alunos
 
 ## Notas de implementação (detalhes não previstos acima)
 
+
+### `PUT /professor/progresso/alunos/:id/ponto-partida` — `{ moduloId: number | null }`
+A professora coloca o aluno direto num módulo publicado, com o mesmo efeito do teste de nível
+(`PerfilAprendiz.pontoPartidaModuloId`: os módulos anteriores ficam liberados, sem contar como aprovados). `null` volta
+ao início. Vale para alunos das turmas da professora e para os sem turma (a regra da lista de progresso); outro aluno →
+404; módulo não publicado → 400. O `GET` acima passa a devolver `pontoPartidaModuloId` de cada aluno. Na trilha
+(`/aluno/curso`), os módulos antes do ponto de partida aparecem recolhidos num grupo por nível.
 ### Pilotos multimídia (A1 M04, A1 M06, A2 M02)
 
 As 18 lições desses módulos incluem 36 atividades adicionais (18 de escuta, 9 de decisão e 9 de ordenação) e 18 missões pessoais. Os exercícios e quizzes anteriores são preservados. A escuta original usa a voz do navegador, identificada no player; não é uma gravação humana. A música do Super Simple é uma extensão infantil opcional. O áudio de café e o vídeo explicativo de passado do British Council abrem na fonte, com suas legendas/transcrições. Nenhum quiz depende da disponibilidade desses serviços.

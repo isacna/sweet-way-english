@@ -67,6 +67,9 @@ services:
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       # Lembrete diário por notificação (sem as chaves fica desligado; o backend confere a cada 5 min)
       VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      # Captcha (Cloudflare Turnstile) no login, cadastro e esqueci a senha; sem as chaves, desligado
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
       VAPID_SUBJECT: ${VAPID_SUBJECT:-}
       EMAIL_FROM: ${EMAIL_FROM:-Sweet Way English <onboarding@resend.dev>}

@@ -26,7 +26,7 @@ describe('authenticateToken', () => {
     res = { status: vi.fn().mockReturnThis(), json: vi.fn().mockReturnThis() };
     next = vi.fn();
     (jwt.verify as any).mockReturnValue(payloadValido);
-    prismaMock.usuario.findUnique.mockResolvedValue({ versaoToken: 2 });
+    prismaMock.usuario.findUnique.mockResolvedValue({ versaoToken: 2, admin: false });
   });
 
   it('returns 401 when there is neither cookie nor Authorization header', async () => {
@@ -80,7 +80,15 @@ describe('authenticateToken', () => {
     req.cookies = { sw_sessao: 'cookie.token' };
     await authenticateToken(req as Request, res as Response, next);
     expect(prismaMock.usuario.findUnique).toHaveBeenCalledTimes(1);
-    expect(prismaMock.usuario.findUnique).toHaveBeenCalledWith({ where: { id: 1 }, select: { versaoToken: true } });
+    expect(prismaMock.usuario.findUnique).toHaveBeenCalledWith({ where: { id: 1 }, select: { versaoToken: true, admin: true } });
+  });
+
+  it('takes admin from the database, not from the token (losing admin takes effect at once)', async () => {
+    req.cookies = { sw_sessao: 'cookie.token' };
+    (jwt.verify as any).mockReturnValue({ ...payloadValido, admin: true });
+    prismaMock.usuario.findUnique.mockResolvedValue({ versaoToken: 2, admin: false });
+    await authenticateToken(req as Request, res as Response, next);
+    expect((req as any).user.admin).toBe(false);
   });
 
   it('returns 401 when versaoToken changed (password changed or reset)', async () => {

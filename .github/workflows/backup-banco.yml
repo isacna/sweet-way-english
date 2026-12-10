@@ -1,0 +1,54 @@
+# Backup diário do banco de produção (Vertra Cloud) → Google Drive, criptografado. Script e passo a passo:
+# deploy/backup-drive/backup.sh e deploy/backup-drive/LEIA-ME.md. O repositório é público: o arquivo nunca fica no
+# GitHub (vai direto para o Drive) e o script não imprime credenciais. Sem os segredos, avisa e termina sem falhar.
+name: Backup do banco (Vertra → Google Drive)
+
+on:
+  schedule:
+    - cron: "30 6 * * *" # 03:30 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-banco
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+      BACKUP_DB_SSL_CA: ${{ secrets.BACKUP_DB_SSL_CA }}
+      BACKUP_DB_SSL_CERT: ${{ secrets.BACKUP_DB_SSL_CERT }}
+      BACKUP_DB_SSL_KEY: ${{ secrets.BACKUP_DB_SSL_KEY }}
+      BACKUP_SENHA: ${{ secrets.BACKUP_SENHA }}
+      BACKUP_DRIVE_TOKEN: ${{ secrets.BACKUP_DRIVE_TOKEN }}
+    steps:
+      - name: Conferir segredos
+        id: segredos
+        run: |
+          faltam=""
+          for v in BACKUP_DATABASE_URL BACKUP_DB_SSL_CA BACKUP_DB_SSL_CERT BACKUP_DB_SSL_KEY BACKUP_SENHA \
+                   BACKUP_DRIVE_TOKEN; do
+            [ -n "${!v}" ] || faltam="$faltam $v"
+          done
+          if [ -n "$faltam" ]; then
+            echo "::warning::Backup não configurado. Faltam os segredos:$faltam (ver deploy/backup-drive/LEIA-ME.md)"
+            echo "configurado=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configurado=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.segredos.outputs.configurado == 'true'
+
+      - name: Instalar o rclone
+        if: steps.segredos.outputs.configurado == 'true'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq rclone
+
+      - name: Dump, conferir, criptografar e enviar ao Google Drive
+        if: steps.segredos.outputs.configurado == 'true'
+        run: bash deploy/backup-drive/backup.sh

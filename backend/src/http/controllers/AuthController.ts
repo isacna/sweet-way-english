@@ -12,13 +12,14 @@ import { enviarEmail } from '../../email/index.js';
 import { emailRedefinirSenha } from '../../email/templates.js';
 import { cadastroAberto } from '../../services/configuracao.js';
 import { encerrarSessao, iniciarSessao, usuarioPublico } from '../sessao.js';
+import { ERRO_SENHA, SENHA_MIN } from '../validacao.js';
 import type { AuthRequest } from '../../types/index.js';
 
 const registerSchema = z
   .object({
     nome: z.string().trim().min(1, 'Nome é obrigatório'),
     email: z.string().trim().toLowerCase().pipe(z.email('Email inválido')),
-    senha: z.string().min(6, 'A senha precisa ter pelo menos 6 caracteres'),
+    senha: z.string().min(SENHA_MIN, ERRO_SENHA),
     dataNascimento: z.coerce.date({ error: 'Data de nascimento inválida' }),
     responsavelNome: z.string().trim().optional(),
     responsavelEmail: z.string().trim().toLowerCase().pipe(z.email('Email do responsável inválido')).optional(),
@@ -137,7 +138,7 @@ const esqueciSchema = z.object({
 
 const redefinirSchema = z.object({
   token: z.string().trim().min(1, 'Link inválido ou expirado'),
-  senha: z.string().min(6, 'A senha precisa ter pelo menos 6 caracteres'),
+  senha: z.string().min(SENHA_MIN, ERRO_SENHA),
 });
 
 export function hashTokenSenha(token: string) {

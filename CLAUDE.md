@@ -156,7 +156,7 @@ Uploads are private. Multer keeps the file in memory (max `UPLOAD_MAX_MB`). The 
 
 ### Users
 
-A single `Usuario` model with `papel: aluno | professor` and an `admin` boolean (admin is a privilege, not a role). bcryptjs (10 rounds). The JWT payload carries `role` (= `papel`) and `admin`. There is no public professor signup; admins create professors. Public student signup requires a birth date, plus guardian consent for minors (LGPD).
+A single `Usuario` model with `papel: aluno | professor` and an `admin` boolean (admin is a privilege, not a role). bcryptjs (10 rounds). The JWT payload carries `role` (= `papel`) and `admin`. There is no public professor signup; admins create professors and turn `admin` on/off for others (`PATCH /admin/professores/:id { admin }`; never for themselves, so one admin always remains; `/professor/me` ignores `admin`). `authenticateToken` reads `admin` from the database on every request (not from the token), so losing it takes effect at once. Classes belong to the professor who created them: a regular professor sees only theirs, an admin sees and manages every class, student, activity, submission and notice (one rule in `services/turmas.ts`: `veTodasAsTurmas` / `turmasDoProfessor` / `podeGerenciarTurma`; a grade given by an admin is signed by the admin). Public student signup requires a birth date, plus guardian consent for minors (LGPD).
 
 ### Backend layers
 

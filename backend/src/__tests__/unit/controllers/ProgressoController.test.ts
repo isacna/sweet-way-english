@@ -2,10 +2,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const prismaMock = vi.hoisted(() => ({
   turma: { findFirst: vi.fn() },
-  modulo: { findMany: vi.fn() },
+  modulo: { findMany: vi.fn(), findFirst: vi.fn() },
   matricula: { findMany: vi.fn() },
-  usuario: { findMany: vi.fn() },
-  perfilAprendiz: { findMany: vi.fn() },
+  usuario: { findMany: vi.fn(), findFirst: vi.fn() },
+  perfilAprendiz: { findMany: vi.fn(), upsert: vi.fn() },
   progressoLicao: { findMany: vi.fn() },
   tentativaTeste: { findMany: vi.fn() },
   revisaoItem: { findMany: vi.fn() },
@@ -13,8 +13,8 @@ const prismaMock = vi.hoisted(() => ({
 
 vi.mock('../../../database/client.js', () => ({ prisma: prismaMock }));
 
-import { progressoAlunos } from '../../../http/controllers/ProgressoController.js';
-import { mockReq, mockRes } from '../../helpers/mockReqRes.js';
+import { definirPontoPartida, progressoAlunos } from '../../../http/controllers/ProgressoController.js';
+import { executar, mockReq, mockRes } from '../../helpers/mockReqRes.js';
 
 describe('ProgressoController.progressoAlunos', () => {
   let res: any;
@@ -103,5 +103,60 @@ describe('ProgressoController.progressoAlunos', () => {
     expect(alunos).toHaveLength(1);
     expect(alunos[0]).toMatchObject({ id: 30, nome: 'Davi', xp: 40, turmas: [] });
     expect(alunos[0].modulos[0]).toMatchObject({ moduloId: 1, licoesConcluidas: 1 });
+  });
+});
+
+describe('ProgressoController.definirPontoPartida', () => {
+  let res: any;
+  const professor = (o: object) => mockReq({ user: { id: 1, email: 'p@t.com', role: 'professor', admin: false }, ...o });
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    res = mockRes();
+  });
+
+  it('puts the student straight into a published module', async () => {
+    prismaMock.usuario.findFirst.mockResolvedValue({ id: 9 });
+    prismaMock.modulo.findFirst.mockResolvedValue({ id: 14 });
+    await executar(definirPontoPartida, professor({ params: { id: '9' }, body: { moduloId: 14 } }), res);
+    expect(res.json).toHaveBeenCalledWith({ pontoPartidaModuloId: 14 });
+    expect(prismaMock.perfilAprendiz.upsert).toHaveBeenCalledWith({
+      where: { usuarioId: 9 },
+      create: { usuarioId: 9, pontoPartidaModuloId: 14 },
+      update: { pontoPartidaModuloId: 14 },
+    });
+    expect(prismaMock.modulo.findFirst.mock.calls[0][0].where).toEqual({ id: 14, status: 'publicado' });
+  });
+
+  it('only reaches students of the professor classes or without a class', async () => {
+    prismaMock.usuario.findFirst.mockResolvedValue(null);
+    await executar(definirPontoPartida, professor({ params: { id: '9' }, body: { moduloId: 14 } }), res);
+    expect(res.status).toHaveBeenCalledWith(404);
+    expect(prismaMock.usuario.findFirst.mock.calls[0][0].where).toEqual({
+      id: 9,
+      papel: 'aluno',
+      OR: [{ matriculas: { some: { turma: { professorId: 1 } } } }, { matriculas: { none: {} } }],
+    });
+    expect(prismaMock.perfilAprendiz.upsert).not.toHaveBeenCalled();
+  });
+
+  it('refuses a module that is not published', async () => {
+    prismaMock.usuario.findFirst.mockResolvedValue({ id: 9 });
+    prismaMock.modulo.findFirst.mockResolvedValue(null);
+    await executar(definirPontoPartida, professor({ params: { id: '9' }, body: { moduloId: 99 } }), res);
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(prismaMock.perfilAprendiz.upsert).not.toHaveBeenCalled();
+  });
+
+  it('null sends the student back to the beginning', async () => {
+    prismaMock.usuario.findFirst.mockResolvedValue({ id: 9 });
+    await executar(definirPontoPartida, professor({ params: { id: '9' }, body: { moduloId: null } }), res);
+    expect(prismaMock.modulo.findFirst).not.toHaveBeenCalled();
+    expect(prismaMock.perfilAprendiz.upsert.mock.calls[0][0].update).toEqual({ pontoPartidaModuloId: null });
+  });
+
+  it('rejects a body without moduloId', async () => {
+    await executar(definirPontoPartida, professor({ params: { id: '9' }, body: {} }), res);
+    expect(res.status).toHaveBeenCalledWith(400);
   });
 });

@@ -42,6 +42,7 @@ Endereço: `https://sweetway.ny2.vertraweb.app`.
 | `SEED_DEMO` | `0` |
 | `ADMIN_EMAIL`, `ADMIN_SENHA` (mín. 10), `ADMIN_NOME` | admin inicial, criado só se não existir |
 | `RESEND_API_KEY`, `EMAIL_FROM` | e-mail (sem eles, redefinição de senha e lembretes não saem) |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | captcha Cloudflare Turnstile no login, cadastro e "esqueci a senha" (sem elas, desligado) |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | lembrete diário por notificação (gere com `npx web-push generate-vapid-keys`; o servidor confere a cada 5 min) |
 
 ### Certificados do banco
@@ -78,4 +79,7 @@ O código usa `https://sweetwayenglish.com.br` como URL canônica (sitemap, robo
 - Lembretes de estudo por e-mail: não há o serviço `lembretes`; falta um agendador para `npm run lembretes:enviar`
   (dentro do `backend/`). O lembrete diário por **notificação** não precisa disso: o próprio backend confere a cada
   5 min (com as chaves VAPID definidas).
-- Backup: o serviço `backup` não existe aqui; usar snapshots do Vertra (banco e app, que inclui `/app/dados/uploads`).
+- Backup: o serviço `backup` não existe aqui. No plano Starter a Vertra **não** faz backup diário (só a partir do Pro,
+  para bancos). Snapshots manuais (painel ou `create_snapshot` do MCP) ficam 30 dias: tire um do banco e um do app
+  (que inclui `/app/dados/uploads`) antes de mudanças grandes.
+  Backup diário do banco: GitHub Actions → Google Drive, criptografado (`deploy/backup-drive/LEIA-ME.md`).

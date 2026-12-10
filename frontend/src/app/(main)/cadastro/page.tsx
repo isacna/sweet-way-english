@@ -14,6 +14,7 @@ import {
 } from "@/components/formStyles";
 import { apiFetch } from "@/lib/api";
 import { useCadastroAberto } from "@/lib/configuracao";
+import { Captcha, useCaptcha } from "@/components/Captcha";
 
 const IDADE_MAIORIDADE = 18;
 
@@ -43,6 +44,7 @@ export default function CadastroPage() {
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
   const cadastroAberto = useCadastroAberto();
+  const captcha = useCaptcha();
 
   const idade = dataNascimento ? idadeEm(dataNascimento) : null;
   const menor = idade !== null && idade >= 0 && idade < IDADE_MAIORIDADE;
@@ -51,8 +53,8 @@ export default function CadastroPage() {
     e.preventDefault();
     setErro("");
 
-    if (senha.length < 6) {
-      setErro("A senha precisa ter pelo menos 6 caracteres.");
+    if (senha.length < 8) {
+      setErro("A senha precisa ter pelo menos 8 caracteres.");
       return;
     }
     if (senha !== confirmacao) {
@@ -93,6 +95,7 @@ export default function CadastroPage() {
             responsavelEmail: responsavelEmail.trim(),
             consentimentoResponsavel: consentimento,
           }),
+          ...captcha.corpo,
         }),
       });
       if (!res.ok) {
@@ -105,6 +108,7 @@ export default function CadastroPage() {
               : "Não foi possível criar a conta."
         );
         setCarregando(false);
+        captcha.renovar();
         return;
       }
       router.push("/login?cadastro=ok");
@@ -189,7 +193,7 @@ export default function CadastroPage() {
                       className={classeCampo}
                     />
                     <p id="senha-dica" className="mt-1 text-xs text-ink-soft">
-                      Mínimo de 6 caracteres.
+                      Mínimo de 8 caracteres.
                     </p>
                   </div>
                   <div>
@@ -278,6 +282,10 @@ export default function CadastroPage() {
                   </fieldset>
                 )}
 
+                {captcha.siteKey && (
+                  <Captcha key={captcha.chave} siteKey={captcha.siteKey} onToken={captcha.setToken} onErro={setErro} />
+                )}
+
                 {erro && (
                   <p className={classeAvisoErro} role="alert">
                     {erro}
@@ -286,7 +294,7 @@ export default function CadastroPage() {
 
                 <button
                   type="submit"
-                  disabled={carregando}
+                  disabled={carregando || !captcha.pronto}
                   className={`${classeBotaoAcao} w-full`}
                 >
                   {carregando ? "Criando conta..." : "Criar conta"}

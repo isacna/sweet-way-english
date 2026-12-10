@@ -31,6 +31,10 @@ const envSchema = z.object({
   // Postgres. O client do Prisma (database/client.ts) lê direto do process.env, porque os scripts também o usam;
   // aqui só para o servidor avisar na subida se faltar.
   DATABASE_URL: z.string().optional(),
+  // Captcha Cloudflare Turnstile no login, cadastro e "esqueci a senha" (contra robôs). Sem a chave secreta, desligado.
+  // As duas vêm do painel da Cloudflare (Turnstile → Add site). A do site é pública (vai para o navegador).
+  TURNSTILE_SITE_KEY: z.string().optional(),
+  TURNSTILE_SECRET_KEY: z.string().optional(),
   // Notificações (Web Push) do lembrete diário. Sem as duas chaves, a função fica desligada (o painel nem oferece).
   // Gere o par uma vez com `npx web-push generate-vapid-keys`; trocar as chaves derruba todas as inscrições.
   VAPID_PUBLIC_KEY: z.string().optional(),

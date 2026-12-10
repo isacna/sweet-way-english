@@ -3,7 +3,12 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "./api";
 
-export type ConfiguracaoPublica = { logoUrl: string | null; cadastroAberto: boolean };
+export type ConfiguracaoPublica = {
+  logoUrl: string | null;
+  cadastroAberto: boolean;
+  /** Chave pública do captcha (Turnstile); null = captcha desligado no servidor. */
+  captchaSiteKey?: string | null;
+};
 
 // Uma busca por carregamento de página: login, cadastro e a home leem o mesmo valor.
 let pendente: Promise<ConfiguracaoPublica | null> | null = null;
@@ -41,4 +46,21 @@ export function useCadastroAberto(): boolean | null {
     };
   }, []);
   return aberto;
+}
+
+/**
+ * Chave pública do captcha: `undefined` enquanto carrega, `null` se o servidor não usa captcha (ou não respondeu).
+ */
+export function useCaptchaSiteKey(): string | null | undefined {
+  const [chave, setChave] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    let cancelado = false;
+    buscarConfiguracao().then((c) => {
+      if (!cancelado) setChave(c?.captchaSiteKey ?? null);
+    });
+    return () => {
+      cancelado = true;
+    };
+  }, []);
+  return chave;
 }

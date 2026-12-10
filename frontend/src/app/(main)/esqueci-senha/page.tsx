@@ -13,12 +13,14 @@ import {
   classeRotulo,
 } from "@/components/formStyles";
 import { apiFetch } from "@/lib/api";
+import { Captcha, useCaptcha } from "@/components/Captcha";
 
 export default function EsqueciSenhaPage() {
   const [email, setEmail] = useState("");
   const [erro, setErro] = useState("");
   const [enviado, setEnviado] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(false);
+  const captcha = useCaptcha();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -27,7 +29,7 @@ export default function EsqueciSenhaPage() {
     try {
       const res = await apiFetch("/auth/esqueci-senha", {
         method: "POST",
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify({ email: email.trim(), ...captcha.corpo }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -36,6 +38,7 @@ export default function EsqueciSenhaPage() {
             ? data.error
             : "Não foi possível enviar o pedido. Tente de novo em alguns minutos."
         );
+        captcha.renovar();
         return;
       }
       // A resposta é sempre a mesma, exista ou não a conta
@@ -90,13 +93,16 @@ export default function EsqueciSenhaPage() {
             />
           </div>
 
+          {captcha.siteKey && (
+            <Captcha key={captcha.chave} siteKey={captcha.siteKey} onToken={captcha.setToken} onErro={setErro} />
+          )}
           {erro && (
             <p className={classeAvisoErro} role="alert">
               {erro}
             </p>
           )}
 
-          <button type="submit" disabled={carregando} className={`${classeBotaoAcao} mt-2 w-full`}>
+          <button type="submit" disabled={carregando || !captcha.pronto} className={`${classeBotaoAcao} mt-2 w-full`}>
             {carregando ? "Enviando..." : "Enviar link"}
           </button>
         </form>

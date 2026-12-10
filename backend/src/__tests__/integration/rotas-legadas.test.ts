@@ -3,7 +3,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import request from 'supertest';
 
-// authenticateToken busca `usuario.findUnique({ select: { versaoToken } })`; as outras buscas (ex.: requireAdmin)
+// authenticateToken busca `usuario.findUnique({ select: { versaoToken, admin } })`; as outras buscas (ex.: requireAdmin)
 // vão para `usuarioFindUnique`.
 const usuarioFindUnique = vi.hoisted(() => vi.fn());
 const prismaMock = vi.hoisted(() => {
@@ -21,8 +21,8 @@ const prismaMock = vi.hoisted(() => {
     usuario: {
       ...modelo(),
       findUnique: vi.fn((args: { select?: Record<string, boolean> }) =>
-        args?.select?.versaoToken && Object.keys(args.select).length === 1
-          ? Promise.resolve({ versaoToken: 0 })
+        args?.select?.versaoToken && args.select.admin && Object.keys(args.select).length === 2
+          ? Promise.resolve({ versaoToken: 0, admin: false })
           : usuarioFindUnique(args),
       ),
     },
@@ -158,7 +158,7 @@ describe('legacy routes — role guards and validation', () => {
       ['post', '/api/submissoes/1/feedback', 'professor', { comentario: 'ok', nota: 'dez' }, 'Nota inválida'],
       ['post', '/api/professor/alunos', 'professor', { nome: 'A', email: 'a@t.com' }, 'Nome, email e senha são obrigatórios'],
       ['patch', '/api/professor/alunos/3', 'professor', { email: 'nao-e-email' }, 'Email inválido'],
-      ['patch', '/api/professor/me', 'professor', { senha: '123' }, 'A senha precisa ter pelo menos 6 caracteres'],
+      ['patch', '/api/professor/me', 'professor', { senha: '123' }, 'A senha precisa ter pelo menos 8 caracteres'],
     ])('%s %s (%s) %o → 400 "%s"', async (metodo, url, role, corpo, erro) => {
       const res = await request(app)[metodo](url).set('Authorization', como(role)).send(corpo);
       expect(res.status).toBe(400);
@@ -195,7 +195,7 @@ describe('legacy routes — role guards and validation', () => {
         .set('Authorization', como('professor'))
         .send({ nome: 'Ana', email: 'ana@t.com', senha: '  12  ' });
       expect(res.status).toBe(400);
-      expect(res.body).toEqual({ error: 'A senha precisa ter pelo menos 6 caracteres' });
+      expect(res.body).toEqual({ error: 'A senha precisa ter pelo menos 8 caracteres' });
     });
   });
 

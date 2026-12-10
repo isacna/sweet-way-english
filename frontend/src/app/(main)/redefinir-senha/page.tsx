@@ -15,7 +15,7 @@ import {
 } from "@/components/formStyles";
 import { apiFetch, limparUsuario } from "@/lib/api";
 
-const SENHA_MIN = 6; // mesma regra do cadastro
+const SENHA_MIN = 8; // mesma regra do cadastro
 
 function RedefinirSenhaContent() {
   const token = useSearchParams().get("token")?.trim() ?? "";

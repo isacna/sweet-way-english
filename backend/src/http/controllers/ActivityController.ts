@@ -40,7 +40,7 @@ const edicaoSchema = z.object({
 export async function createActivity(req: AuthRequest, res: Response) {
   const { turmaId } = validar(paramsTurma, req.params);
   const dados = validar(novaAtividadeSchema, req.body);
-  const atividade = await atividades.criarAtividade(req.user.id, turmaId, dados, anexoDaRequisicao(req, req.user.id));
+  const atividade = await atividades.criarAtividade(req.user, turmaId, dados, anexoDaRequisicao(req, req.user.id));
   res.status(201).json(comArquivo(atividade));
 }
 
@@ -50,7 +50,7 @@ export async function updateActivity(req: AuthRequest, res: Response) {
   const corpo = validar(edicaoSchema, req.body);
   // Só os campos enviados entram no update
   const edicao = Object.fromEntries(Object.entries(corpo).filter(([, v]) => v !== undefined)) as EdicaoAtividade;
-  const atividade = await atividades.atualizarAtividade(req.user.id, id, edicao, anexoDaRequisicao(req, req.user.id));
+  const atividade = await atividades.atualizarAtividade(req.user, id, edicao, anexoDaRequisicao(req, req.user.id));
   res.json(comArquivo(atividade));
 }
 

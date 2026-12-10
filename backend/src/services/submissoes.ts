@@ -3,7 +3,8 @@ import { prisma } from '../database/client.js';
 import { StatusSubmissao } from '../database/generated/prisma/client.js';
 import { arquivoResumoSelect } from '../http/arquivoPublico.js';
 import { ErroNaoEncontrado, ErroProibido, ErroValidacao } from './erros.js';
-import type { GravarAnexo } from './tipos.js';
+import type { GravarAnexo, UsuarioSessao } from './tipos.js';
+import { podeGerenciarTurma } from './turmas.js';
 
 const incluirArquivo = { arquivo: { select: arquivoResumoSelect } } as const;
 const incluirParaProfessora = { aluno: { select: { id: true, nome: true } }, feedback: true, ...incluirArquivo } as const;
@@ -39,13 +40,13 @@ export async function criarSubmissao(
     : prisma.submissao.create({ data: dados, include: incluirArquivo });
 }
 
-export async function listarSubmissoes(professorId: number, atividadeId: number) {
+export async function listarSubmissoes(ator: UsuarioSessao, atividadeId: number) {
   const atividade = await prisma.atividade.findUnique({
     where: { id: atividadeId },
     include: { turma: { select: { professorId: true } } },
   });
   if (!atividade) throw new ErroNaoEncontrado('Atividade não encontrada');
-  if (atividade.turma.professorId !== professorId) throw new ErroProibido();
+  if (!podeGerenciarTurma(ator, atividade.turma)) throw new ErroProibido();
 
   return prisma.submissao.findMany({
     where: { atividadeId },
@@ -54,8 +55,8 @@ export async function listarSubmissoes(professorId: number, atividadeId: number)
   });
 }
 
-/** Entrega com a turma, para conferir se é da professora. 404/403. */
-export async function submissaoDaProfessora(professorId: number, id: number) {
+/** Entrega com a turma, para conferir se é da professora (ou admin). 404/403. */
+export async function submissaoDaProfessora(ator: UsuarioSessao, id: number) {
   const submissao = await prisma.submissao.findUnique({
     where: { id },
     include: {
@@ -64,7 +65,7 @@ export async function submissaoDaProfessora(professorId: number, id: number) {
     },
   });
   if (!submissao) throw new ErroNaoEncontrado('Submissão não encontrada');
-  if (submissao.atividade.turma.professorId !== professorId) throw new ErroProibido();
+  if (!podeGerenciarTurma(ator, submissao.atividade.turma)) throw new ErroProibido();
   return submissao;
 }
 
@@ -72,8 +73,8 @@ export async function submissaoDaProfessora(professorId: number, id: number) {
  * Aprovar ou reprovar. Uma entrega já aprovada/reprovada não muda; uma corrigida (com nota) só pode ser reprovada,
  * e reprovar apaga o feedback (o aluno envia de novo).
  */
-export async function avaliarSubmissao(professorId: number, id: number, status: 'aprovado' | 'reprovado') {
-  const submissao = await submissaoDaProfessora(professorId, id);
+export async function avaliarSubmissao(ator: UsuarioSessao, id: number, status: 'aprovado' | 'reprovado') {
+  const submissao = await submissaoDaProfessora(ator, id);
 
   if (submissao.status === StatusSubmissao.aprovado || submissao.status === StatusSubmissao.reprovado) {
     throw new ErroValidacao('Esta entrega já foi avaliada com Aprovar ou Reprovar e não pode ser alterada.');

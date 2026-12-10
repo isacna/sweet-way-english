@@ -22,12 +22,12 @@ export async function listAvisos(req: AuthRequest, res: Response) {
 export async function createAviso(req: AuthRequest, res: Response) {
   const { turmaId } = validar(paramsTurma, req.params);
   const dados = validar(novoAvisoSchema, req.body);
-  res.status(201).json(await avisos.criarAviso(req.user.id, turmaId, dados));
+  res.status(201).json(await avisos.criarAviso(req.user, turmaId, dados));
 }
 
 /** DELETE /turmas/:turmaId/avisos/:avisoId — requireRole('professor') */
 export async function deleteAviso(req: AuthRequest, res: Response) {
   const { turmaId, avisoId } = validar(paramsAviso, req.params);
-  await avisos.apagarAviso(req.user.id, turmaId, avisoId);
+  await avisos.apagarAviso(req.user, turmaId, avisoId);
   res.status(204).send();
 }

@@ -8,7 +8,24 @@ import type { UsuarioSessao } from './tipos.js';
 const incluirArquivo = { arquivo: { select: arquivoResumoSelect } } as const;
 
 /**
- * Professora dona da turma ou aluno matriculado; os demais recebem 403. Turma inexistente: 404.
+ * Admin (professor com `admin` no banco; ver authenticateToken) vê e gerencia todas as turmas da escola; os demais
+ * professores, só as que criaram. Regra única: os serviços de turma, aluno, atividade, entrega e aviso passam por aqui.
+ */
+export function veTodasAsTurmas(usuario: UsuarioSessao): boolean {
+  return usuario.role === 'professor' && usuario.admin === true;
+}
+
+/** Filtro Prisma das turmas que este professor pode ver: `{}` para admin, `{ professorId }` para os demais. */
+export function turmasDoProfessor(usuario: UsuarioSessao): { professorId?: number } {
+  return veTodasAsTurmas(usuario) ? {} : { professorId: usuario.id };
+}
+
+export function podeGerenciarTurma(usuario: UsuarioSessao, turma: { professorId: number }): boolean {
+  return veTodasAsTurmas(usuario) || turma.professorId === usuario.id;
+}
+
+/**
+ * Professora dona da turma (ou admin) ou aluno matriculado; os demais recebem 403. Turma inexistente: 404.
  * Devolve a turma (sem relações).
  */
 export async function garantirAcessoTurma(usuario: UsuarioSessao, turmaId: number) {
@@ -20,18 +37,18 @@ export async function garantirAcessoTurma(usuario: UsuarioSessao, turmaId: numbe
 
 async function conferirAcesso(usuario: UsuarioSessao, turma: { id: number; professorId: number }) {
   if (usuario.role === 'professor') {
-    if (turma.professorId !== usuario.id) throw new ErroProibido();
+    if (!podeGerenciarTurma(usuario, turma)) throw new ErroProibido();
     return;
   }
   const matricula = await prisma.matricula.findFirst({ where: { turmaId: turma.id, alunoId: usuario.id } });
   if (!matricula) throw new ErroProibido();
 }
 
-/** Turma da professora; 404 se não existe e 403 se é de outra professora. */
-export async function turmaDaProfessora(professorId: number, turmaId: number) {
+/** Turma da professora (ou qualquer uma, para admin); 404 se não existe e 403 se é de outra professora. */
+export async function turmaDaProfessora(usuario: UsuarioSessao, turmaId: number) {
   const turma = await prisma.turma.findUnique({ where: { id: turmaId } });
   if (!turma) throw new ErroNaoEncontrado('Turma não encontrada');
-  if (turma.professorId !== professorId) throw new ErroProibido();
+  if (!podeGerenciarTurma(usuario, turma)) throw new ErroProibido();
   return turma;
 }
 
@@ -69,9 +86,10 @@ export async function criarTurma(professorId: number, dados: NovaTurma) {
 
 export async function listarTurmas(usuario: UsuarioSessao) {
   if (usuario.role === 'professor') {
+    // Admin vê as turmas de todos: o nome do professor dono vai junto para a tela mostrar de quem é cada uma
     return prisma.turma.findMany({
-      where: { professorId: usuario.id },
-      include: { _count: { select: { matriculas: true } } },
+      where: turmasDoProfessor(usuario),
+      include: { _count: { select: { matriculas: true } }, professor: { select: { id: true, nome: true } } },
     });
   }
   const matriculas = await prisma.matricula.findMany({

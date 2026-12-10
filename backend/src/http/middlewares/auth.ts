@@ -50,8 +50,10 @@ export async function authenticateToken(req: Request, res: Response, next: NextF
     return;
   }
 
+  let usuario: { versaoToken: number; admin: boolean } | null;
   try {
-    const usuario = await prisma.usuario.findUnique({ where: { id: payload.id }, select: { versaoToken: true } });
+    // `admin` vem do banco (não do token): quem perde o admin perde o acesso na hora, sem esperar o token vencer
+    usuario = await prisma.usuario.findUnique({ where: { id: payload.id }, select: { versaoToken: true, admin: true } });
     if (!usuario || usuario.versaoToken !== payload.v) {
       res.status(401).json({ error: 'Sessão expirada. Entre novamente.' });
       return;
@@ -61,7 +63,7 @@ export async function authenticateToken(req: Request, res: Response, next: NextF
     return;
   }
 
-  (req as AuthRequest).user = { id: payload.id, email: payload.email, role: payload.role, admin: payload.admin };
+  (req as AuthRequest).user = { id: payload.id, email: payload.email, role: payload.role, admin: usuario.admin };
   next();
 }
 

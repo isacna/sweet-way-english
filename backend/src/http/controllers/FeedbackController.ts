@@ -20,7 +20,7 @@ const novoFeedbackSchema = z.object({
 export async function createFeedback(req: AuthRequest, res: Response) {
   const { id: submissaoId } = validar(paramsSubmissao, req.params);
   const dados = validar(novoFeedbackSchema, req.body);
-  res.status(201).json(await feedbacks.criarFeedback(req.user.id, submissaoId, dados));
+  res.status(201).json(await feedbacks.criarFeedback(req.user, submissaoId, dados));
 }
 
 /** GET /alunos/me/feedbacks — requireRole('aluno') */

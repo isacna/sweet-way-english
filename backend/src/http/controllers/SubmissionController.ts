@@ -26,7 +26,7 @@ export async function createSubmission(req: AuthRequest, res: Response) {
 /** GET /atividades/:id/submissoes — requireRole('professor') */
 export async function listSubmissionsByActivity(req: AuthRequest, res: Response) {
   const { id: atividadeId } = validar(paramsId, req.params);
-  const lista = await submissoes.listarSubmissoes(req.user.id, atividadeId);
+  const lista = await submissoes.listarSubmissoes(req.user, atividadeId);
   res.json(lista.map(comArquivo));
 }
 
@@ -34,5 +34,5 @@ export async function listSubmissionsByActivity(req: AuthRequest, res: Response)
 export async function updateSubmissionStatus(req: AuthRequest, res: Response) {
   const { id } = validar(paramsId, req.params);
   const { status } = validar(avaliacaoSchema, req.body);
-  res.json(comArquivo(await submissoes.avaliarSubmissao(req.user.id, id, status)));
+  res.json(comArquivo(await submissoes.avaliarSubmissao(req.user, id, status)));
 }

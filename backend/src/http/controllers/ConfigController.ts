@@ -19,6 +19,9 @@ const novoProfessorSchema = z.object({
     .refine((s) => s.trim().length >= SENHA_MIN, ERRO_SENHA),
 });
 const edicaoSchema = edicaoUsuarioSchema({ aparar: true });
+// Só na rota do admin (PATCH /admin/professores/:id). O schema de edição comum ignora `admin`, então
+// PATCH /professor/me com { admin: true } não promove ninguém.
+const adminSchema = z.object({ admin: z.boolean({ error: 'admin precisa ser true ou false' }).optional() });
 const paramsId = z.object({ id: id() });
 const configSchema = z.object({ cadastroAberto: z.boolean({ error: 'Informe cadastroAberto (true ou false)' }) });
 
@@ -81,7 +84,8 @@ export async function createProfessorAdmin(req: AuthRequest, res: Response) {
 export async function updateProfessorAdmin(req: AuthRequest, res: Response) {
   const { id: alvoId } = validar(paramsId, req.params);
   const edicao = validar(edicaoSchema, req.body);
-  res.json(await professores.atualizarProfessor(req.user.id, alvoId, edicao));
+  const { admin } = validar(adminSchema, req.body);
+  res.json(await professores.atualizarProfessor(req.user.id, alvoId, edicao, admin));
 }
 
 export async function deleteProfessorAdmin(req: AuthRequest, res: Response) {

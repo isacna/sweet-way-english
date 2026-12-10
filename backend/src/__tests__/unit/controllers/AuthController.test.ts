@@ -35,7 +35,7 @@ import { logger } from '../../../config/logger.js';
 
 const sha256 = (t: string) => createHash('sha256').update(t).digest('hex');
 
-const adulto = { nome: 'Bob', email: 'bob@t.com', senha: '123456', dataNascimento: '1990-05-10' };
+const adulto = { nome: 'Bob', email: 'bob@t.com', senha: '12345678', dataNascimento: '1990-05-10' };
 
 function anosAtras(anos: number) {
   const d = new Date();
@@ -295,14 +295,14 @@ describe('AuthController', () => {
 
     it('updates the password, marks the token used and bumps versaoToken', async () => {
       prismaMock.tokenSenha.findUnique.mockResolvedValue(valido());
-      await redefinirSenha({ body: { token, senha: 'nova123' } } as any, res);
+      await redefinirSenha({ body: { token, senha: 'nova12345' } } as any, res);
 
       expect(prismaMock.tokenSenha.findUnique).toHaveBeenCalledWith({ where: { hashToken: sha256(token) } });
       expect(prismaMock.tokenSenha.updateMany).toHaveBeenCalledWith({
         where: { id: 5, usadoEm: null },
         data: { usadoEm: expect.any(Date) },
       });
-      expect(bcrypt.hash).toHaveBeenCalledWith('nova123', 10);
+      expect(bcrypt.hash).toHaveBeenCalledWith('nova12345', 10);
       expect(prismaMock.usuario.update).toHaveBeenCalledWith({
         where: { id: 7 },
         data: { senha: 'hashed', versaoToken: { increment: 1 } },
@@ -314,21 +314,21 @@ describe('AuthController', () => {
 
     it('rejects an unknown token', async () => {
       prismaMock.tokenSenha.findUnique.mockResolvedValue(null);
-      await redefinirSenha({ body: { token, senha: 'nova123' } } as any, res);
+      await redefinirSenha({ body: { token, senha: 'nova12345' } } as any, res);
       expect(res.status).toHaveBeenCalledWith(400);
       expect(prismaMock.usuario.update).not.toHaveBeenCalled();
     });
 
     it('rejects an expired token', async () => {
       prismaMock.tokenSenha.findUnique.mockResolvedValue({ ...valido(), expiraEm: new Date(Date.now() - 1000) });
-      await redefinirSenha({ body: { token, senha: 'nova123' } } as any, res);
+      await redefinirSenha({ body: { token, senha: 'nova12345' } } as any, res);
       expect(res.status).toHaveBeenCalledWith(400);
       expect(prismaMock.usuario.update).not.toHaveBeenCalled();
     });
 
     it('rejects a token that was already used', async () => {
       prismaMock.tokenSenha.findUnique.mockResolvedValue({ ...valido(), usadoEm: new Date() });
-      await redefinirSenha({ body: { token, senha: 'nova123' } } as any, res);
+      await redefinirSenha({ body: { token, senha: 'nova12345' } } as any, res);
       expect(res.status).toHaveBeenCalledWith(400);
       expect(prismaMock.usuario.update).not.toHaveBeenCalled();
     });
@@ -336,15 +336,15 @@ describe('AuthController', () => {
     it('rejects when a concurrent request used the token first', async () => {
       prismaMock.tokenSenha.findUnique.mockResolvedValue(valido());
       prismaMock.tokenSenha.updateMany.mockResolvedValue({ count: 0 });
-      await redefinirSenha({ body: { token, senha: 'nova123' } } as any, res);
+      await redefinirSenha({ body: { token, senha: 'nova12345' } } as any, res);
       expect(res.status).toHaveBeenCalledWith(400);
       expect(prismaMock.usuario.update).not.toHaveBeenCalled();
     });
 
-    it('rejects a password shorter than 6 characters', async () => {
+    it('rejects a password shorter than 8 characters', async () => {
       await redefinirSenha({ body: { token, senha: '12345' } } as any, res);
       expect(res.status).toHaveBeenCalledWith(400);
-      expect(res.json.mock.calls[0][0].error).toMatch(/pelo menos 6/);
+      expect(res.json.mock.calls[0][0].error).toMatch(/pelo menos 8/);
       expect(prismaMock.tokenSenha.findUnique).not.toHaveBeenCalled();
     });
   });
