@@ -173,3 +173,17 @@ test("closed signup hides every \"Criar conta\" and /cadastro shows a notice", a
   await expect(page.getByRole("heading", { name: "Cadastro fechado" })).toBeVisible();
   await expect(page.locator("form")).toHaveCount(0);
 });
+
+// Home em três telas, uma embaixo da outra: os pontos à direita levam a cada uma e o texto de todas está na página
+test("home has three screens and the dots scroll between them", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText([
+    "Sua primeira frase em inglês vira uma conversa.",
+    "Por que criamos o Sweet Way",
+  ]);
+  const iniciativa = page.getByRole("heading", { name: "Por que criamos o Sweet Way" });
+  await expect(iniciativa).not.toBeInViewport();
+  await page.getByRole("navigation", { name: "Telas do início" }).getByRole("button", { name: "Sobre a iniciativa" }).click();
+  await expect(iniciativa).toBeInViewport();
+  await expect(page.getByRole("button", { name: "Próxima tela" })).toHaveCount(0);
+});

@@ -29,7 +29,7 @@ export default function AlunoLayout({
         />
         {/* pb extra no mobile: espaço para a barra inferior fixa */}
         <main className="mx-auto max-w-7xl px-4 pt-5 pb-28 sm:px-6 sm:pt-8 md:pb-12 lg:px-10">
-          {/* Convite para instalar o app: só aparece no painel, no celular, quando o navegador oferece */}
+          {/* Convite para instalar o app: só no painel, no celular (Android: botão; iPhone: passo a passo) */}
           <InstalarApp />
           {children}
         </main>
