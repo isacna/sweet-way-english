@@ -1,5 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { HeroVideo } from "@/components/publico/HeroVideo";
+import { TelaIncentivo } from "@/components/publico/TelaIncentivo";
+import { TelaIniciativa } from "@/components/publico/TelaIniciativa";
+import { TelasInicio } from "@/components/publico/TelasInicio";
+import { InstalarApp } from "@/components/InstalarApp";
 import { OG_PADRAO, SITE_NOME, SITE_URL } from "@/lib/site";
 
 const TITULO = "Sweet Way English: inglês do básico ao intermediário";
@@ -50,7 +54,14 @@ export default function Home() {
         // "<" escapado: o JSON não consegue fechar a tag <script>
         dangerouslySetInnerHTML={{ __html: JSON.stringify(dadosEstruturados).replace(/</g, "\\u003c") }}
       />
-      <HeroVideo />
+      {/* Três telas, uma embaixo da outra: abertura, incentivo e sobre a iniciativa */}
+      <TelasInicio rotulos={["Início", "Um passo de cada vez", "Sobre a iniciativa"]}>
+        <HeroVideo />
+        <TelaIncentivo />
+        <TelaIniciativa />
+      </TelasInicio>
+      {/* Convite para instalar o site como app (só no celular) */}
+      <InstalarApp variante="flutuante" />
     </>
   );
 }
