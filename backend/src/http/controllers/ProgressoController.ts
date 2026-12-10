@@ -7,6 +7,7 @@ import { id, validar } from '../validacao.js';
 import { Prisma } from '../../database/generated/prisma/client.js';
 import { lerNiveis, niveisVisiveis } from '../../domain/acessoNiveis.js';
 import { turmasDoProfessor, validarCodigosNiveis } from '../../services/turmas.js';
+import { montarFichaAluno } from '../../services/fichaAluno.js';
 import type { UsuarioSessao } from '../../services/tipos.js';
 import { AuthRequest } from '../../types/index.js';
 import { ofensivaVigente } from '../../domain/progresso.js';
@@ -236,4 +237,11 @@ export async function definirNiveisAluno(req: AuthRequest, res: Response) {
     update: { niveisLiberados: lista ?? Prisma.DbNull },
   });
   res.json({ niveisLiberados: lista });
+}
+
+/** GET /professor/progresso/alunos/:id/ficha — tudo sobre o aluno numa página (mesma regra de acesso do ponto de partida). */
+export async function fichaAluno(req: AuthRequest, res: Response) {
+  const { id: alunoId } = validar(paramsAluno, req.params);
+  await garantirAlunoConfiguravel(req.user, alunoId);
+  res.json(await montarFichaAluno(req.user, alunoId));
 }

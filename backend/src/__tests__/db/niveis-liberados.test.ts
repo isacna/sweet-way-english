@@ -143,4 +143,21 @@ describe.skipIf(!temBanco)('Níveis liberados por turma e por aluno (Postgres re
     expect(aluno.status).toBe(404);
     expect(await codigosDaTrilha('aluno')).toEqual(['A1']);
   });
+
+  it("the teacher opens the student's profile (ficha); another teacher gets 404", async () => {
+    const r = await request(app).get(`/api/professor/progresso/alunos/${alunoId}/ficha`).set(como('dona'));
+    expect(r.status).toBe(200);
+    expect(r.body.aluno).toMatchObject({ id: alunoId, nome: 'Aluno Niveis', email: 'aluno.niveis@teste.com' });
+    expect(r.body.turmas.map((t: { nome: string }) => t.nome)).toEqual(['Turma A1']);
+    // A professora vê todos os níveis, marcando os que o aluno não vê
+    expect(r.body.trilha.niveis.map((n: { codigo: string; visivel: boolean }) => [n.codigo, n.visivel])).toEqual([
+      ['A1', true],
+      ['A2', false],
+    ]);
+    expect(r.body.trilha).toMatchObject({ niveisVisiveis: ['A1'], origemNiveis: 'turma' });
+    expect(r.body.resumo).toHaveProperty('xp');
+    expect(Array.isArray(r.body.recentes)).toBe(true);
+    const outra = await request(app).get(`/api/professor/progresso/alunos/${alunoId}/ficha`).set(como('outra'));
+    expect(outra.status).toBe(404);
+  });
 });
