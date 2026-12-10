@@ -56,6 +56,8 @@ export type ProgressoTurma = {
     ofensivaAtual: number;
     ultimoEstudoEm: string | null;
     revisoesPendentes: number;
+    /** Módulo onde o aluno começa (teste de nível ou escolhido pela professora); null = do início. */
+    pontoPartidaModuloId: number | null;
     turmas: { id: number; nome: string }[];
     modulos: {
       moduloId: number;

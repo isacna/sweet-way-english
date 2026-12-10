@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { tempoRelativoPt } from "@/lib/timePt";
 import type { ProgressoTurma } from "@/components/conteudo/tipos";
+import { DialogoPontoPartida, rotuloModulo } from "@/components/conteudo/DialogoPontoPartida";
 
 type Turma = { id: number; nome: string };
 type Ordenacao = "nome" | "estudo";
@@ -56,6 +57,7 @@ export default function ProfessorProgressoPage() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const [ordenacao, setOrdenacao] = useState<Ordenacao>("nome");
+  const [editandoPartida, setEditandoPartida] = useState<AlunoProgresso | null>(null);
 
   const carregarTurmas = useCallback(async () => {
     const res = await apiFetch("/turmas").catch(() => null);
@@ -218,6 +220,17 @@ export default function ProfessorProgressoPage() {
                         <p className="text-xs text-ink-soft">
                           {a.turmas.length ? a.turmas.map((t) => t.nome).join(", ") : "Sem turma"}
                         </p>
+                        <button
+                          type="button"
+                          onClick={() => setEditandoPartida(a)}
+                          className="mt-1 text-left text-xs font-medium text-accent hover:text-accent-strong"
+                          aria-label={`Ponto de partida de ${a.nome}`}
+                        >
+                          {(() => {
+                            const m = modulos.find((x) => x.id === a.pontoPartidaModuloId);
+                            return m ? `Começa em ${rotuloModulo(m)} · mudar` : "Começa do início · mudar";
+                          })()}
+                        </button>
                       </td>
                       {modulos.map((m) => (
                         <td key={m.id} className="px-4 py-3 align-top">
@@ -248,6 +261,21 @@ export default function ProfessorProgressoPage() {
           </div>
         )}
       </div>
+      {editandoPartida && (
+        <DialogoPontoPartida
+          aluno={editandoPartida}
+          modulos={modulos}
+          onFechar={() => setEditandoPartida(null)}
+          onSalvo={(moduloId) => {
+            const id = editandoPartida.id;
+            setDados((d) =>
+              d ? { ...d, alunos: d.alunos.map((x) => (x.id === id ? { ...x, pontoPartidaModuloId: moduloId } : x)) } : d,
+            );
+            setEditandoPartida(null);
+          }}
+        />
+      )}
+
       {dados && modulos.length === 0 && !carregando && (
         <p className="text-sm text-ink-soft">
           Nenhum módulo publicado ainda. Publique o conteúdo em{" "}

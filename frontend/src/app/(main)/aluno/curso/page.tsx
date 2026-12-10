@@ -9,6 +9,7 @@ import { apiFetch } from "@/lib/api";
 import {
   formatarDataHora,
   lerErroApi,
+  modulosAntesDoPontoPartida,
   proximoPasso,
   type ModuloTrilha,
   type Trilha,
@@ -178,7 +179,7 @@ function CartaoModulo({
           )}
           {!bloqueado && modulo.dispensado && (
             <p className="mt-2 text-xs text-ink-faint">
-              Liberado pelo teste de nível. Faça o teste do módulo quando quiser: ele conta para o certificado.
+              Liberado pelo seu ponto de partida. Faça o teste do módulo quando quiser: ele conta para o certificado.
             </p>
           )}
         </div>
@@ -302,6 +303,62 @@ function CartaoModulo({
   );
 }
 
+/**
+ * Módulos que o ponto de partida já liberou (teste de nível ou escolha da professora), recolhidos num grupo: quem
+ * começa mais adiante vê primeiro o que tem a fazer. Abertos, continuam disponíveis para revisar e fazer o teste.
+ */
+function GrupoLiberados({
+  id,
+  modulos,
+  aberto,
+  onToggle,
+  children,
+}: {
+  id: string;
+  modulos: ModuloTrilha[];
+  aberto: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
+  const aprovados = modulos.filter((m) => m.teste.aprovado).length;
+  return (
+    <div className="rounded-[1.4rem] border border-dashed border-line-strong">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={aberto}
+        aria-controls={id}
+        className="flex w-full items-center gap-3 rounded-[1.4rem] px-4 py-3.5 text-left hover:bg-gray-50/60 sm:px-5"
+      >
+        <span
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-success-soft text-success-ink"
+          aria-hidden
+        >
+          <Check className="h-5 w-5" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold text-ink">
+            {modulos.length === 1 ? "1 módulo liberado" : `${modulos.length} módulos liberados`} pelo seu ponto de partida
+          </span>
+          <span className="mt-0.5 block text-xs text-ink-soft">
+            Abertos para revisar quando quiser.
+            {aprovados < modulos.length && " Os testes desses módulos contam para o certificado do nível."}
+          </span>
+        </span>
+        <ChevronDown
+          className={`h-5 w-5 shrink-0 text-ink-faint transition-transform ${aberto ? "rotate-180" : ""}`}
+          aria-hidden
+        />
+      </button>
+      {aberto && (
+        <div id={id} className="space-y-3 px-2 pb-2 sm:px-3 sm:pb-3">
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Estatistica({
   icone,
   rotulo,
@@ -337,6 +394,8 @@ export default function TrilhaCursoPage() {
   const [trilha, setTrilha] = useState<Trilha | null>(null);
   const [erro, setErro] = useState("");
   const [abertos, setAbertos] = useState<Set<number>>(new Set());
+  // Grupos de módulos já liberados pelo ponto de partida, por nível (fechados por padrão)
+  const [gruposAbertos, setGruposAbertos] = useState<Set<number>>(new Set());
 
   useEffect(() => {
     let cancelled = false;
@@ -358,7 +417,13 @@ export default function TrilhaCursoPage() {
         const passo = proximoPasso(data);
         const inicial = new Set<number>();
         const hash = typeof window !== "undefined" ? window.location.hash.match(/^#modulo-(\d+)$/) : null;
-        if (hash) inicial.add(Number(hash[1]));
+        if (hash) {
+          inicial.add(Number(hash[1]));
+          // Link direto para um módulo liberado: abre o grupo dele
+          const antes = modulosAntesDoPontoPartida(data);
+          const nivel = data.niveis.find((n) => n.modulos.some((m) => m.id === Number(hash[1]) && antes.has(m.id)));
+          if (nivel) setGruposAbertos(new Set([nivel.id]));
+        }
         else if (passo.tipo === "licao" || passo.tipo === "teste" || passo.tipo === "espera") inicial.add(passo.modulo.id);
         setAbertos(inicial);
         setTrilha(data);
@@ -377,6 +442,7 @@ export default function TrilhaCursoPage() {
   const { perfil } = trilha;
   const passo = proximoPasso(trilha);
   const semConteudo = passo.tipo === "vazio";
+  const antesDoPonto = modulosAntesDoPontoPartida(trilha);
 
   function alternar(id: number) {
     setAbertos((atual) => {
@@ -567,11 +633,36 @@ export default function TrilhaCursoPage() {
                 </h2>
                 {nivel.descricao && <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{nivel.descricao}</p>}
               </div>
-              <div className="space-y-3">
-                {nivel.modulos.map((m) => (
+              {(() => {
+                const cartao = (m: ModuloTrilha) => (
                   <CartaoModulo key={m.id} modulo={m} aberto={abertos.has(m.id)} onToggle={() => alternar(m.id)} />
-                ))}
-              </div>
+                );
+                // Os módulos antes do ponto de partida são o trecho inicial da trilha: recolhe esse trecho
+                const liberados = nivel.modulos.filter((m) => antesDoPonto.has(m.id));
+                const resto = nivel.modulos.filter((m) => !antesDoPonto.has(m.id));
+                return (
+                  <div className="space-y-3">
+                    {liberados.length > 0 && (
+                      <GrupoLiberados
+                        id={`liberados-${nivel.id}`}
+                        modulos={liberados}
+                        aberto={gruposAbertos.has(nivel.id)}
+                        onToggle={() =>
+                          setGruposAbertos((atual) => {
+                            const novo = new Set(atual);
+                            if (novo.has(nivel.id)) novo.delete(nivel.id);
+                            else novo.add(nivel.id);
+                            return novo;
+                          })
+                        }
+                      >
+                        {liberados.map(cartao)}
+                      </GrupoLiberados>
+                    )}
+                    {resto.map(cartao)}
+                  </div>
+                );
+              })()}
             </section>
           ))
       )}

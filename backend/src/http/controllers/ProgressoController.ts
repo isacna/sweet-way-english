@@ -1,6 +1,9 @@
 // Progresso dos alunos no curso autoguiado, visto pela professora (requireRole('professor')).
 import { Response } from 'express';
+import { z } from 'zod';
 import { prisma } from '../../database/client.js';
+import { ErroNaoEncontrado, ErroValidacao } from '../../services/erros.js';
+import { id, validar } from '../validacao.js';
 import { AuthRequest } from '../../types/index.js';
 import { ofensivaVigente } from '../../domain/progresso.js';
 import { filtroRevisaoPendente, idParam } from './cursoApoio.js';
@@ -83,6 +86,8 @@ export async function progressoAlunos(req: AuthRequest, res: Response) {
         ofensivaAtual: perfil ? ofensivaVigente(perfil, agora) : 0,
         ultimoEstudoEm: perfil?.ultimoEstudoEm?.toISOString() ?? null,
         revisoesPendentes: revisoesPor.get(a.id) ?? 0,
+        // Módulo onde o aluno começa (teste de nível ou escolhido pela professora); os anteriores ficam liberados
+        pontoPartidaModuloId: perfil?.pontoPartidaModuloId ?? null,
         turmas: a.turmas,
         modulos: modulos.map((m) => {
           const doModulo = tentativas.filter((t) => t.usuarioId === a.id && t.moduloId === m.id);
@@ -127,4 +132,44 @@ async function alunosSemTurma(): Promise<AlunoBase[]> {
     select: { id: true, nome: true, email: true },
   });
   return alunos.map((a) => ({ ...a, turmas: [] }));
+}
+
+// ─── Ponto de partida escolhido pela professora ─────────────────────────────
+
+const paramsAluno = z.object({ id: id() });
+const pontoPartidaSchema = z.object({
+  moduloId: z.number({ error: 'Escolha um módulo ou "do início"' }).int().positive().nullable(),
+});
+
+/**
+ * PUT /professor/progresso/alunos/:id/ponto-partida — `{ moduloId }` coloca o aluno direto nesse módulo, com o mesmo
+ * efeito do teste de nível: os módulos anteriores ficam liberados (sem contar como aprovados; o certificado continua
+ * exigindo os testes). `{ moduloId: null }` volta ao começo. Vale para alunos das turmas da professora e para os sem
+ * turma (a mesma regra da lista de progresso).
+ */
+export async function definirPontoPartida(req: AuthRequest, res: Response) {
+  const { id: alunoId } = validar(paramsAluno, req.params);
+  const { moduloId } = validar(pontoPartidaSchema, req.body);
+
+  const aluno = await prisma.usuario.findFirst({
+    where: {
+      id: alunoId,
+      papel: 'aluno',
+      OR: [{ matriculas: { some: { turma: { professorId: req.user.id } } } }, { matriculas: { none: {} } }],
+    },
+    select: { id: true },
+  });
+  if (!aluno) throw new ErroNaoEncontrado('Aluno não encontrado');
+
+  if (moduloId !== null) {
+    const modulo = await prisma.modulo.findFirst({ where: { id: moduloId, status: PUBLICADO }, select: { id: true } });
+    if (!modulo) throw new ErroValidacao('Escolha um módulo publicado');
+  }
+
+  await prisma.perfilAprendiz.upsert({
+    where: { usuarioId: alunoId },
+    create: { usuarioId: alunoId, pontoPartidaModuloId: moduloId },
+    update: { pontoPartidaModuloId: moduloId },
+  });
+  res.json({ pontoPartidaModuloId: moduloId });
 }

@@ -116,7 +116,16 @@ export type ModuloTrilha = {
 export type Trilha = {
   perfil: PerfilAprendiz;
   niveis: { id: number; codigo: string; nome: string; descricao: string | null; modulos: ModuloTrilha[] }[];
+  /** Módulo onde o aluno começa (teste de nível ou escolha da professora); null = do início. */
+  pontoPartidaModuloId?: number | null;
 };
+
+/** Ids dos módulos antes do ponto de partida, na ordem da trilha (aprovados ou não). Vazio sem ponto de partida. */
+export function modulosAntesDoPontoPartida(trilha: Trilha): Set<number> {
+  const ordem = trilha.niveis.flatMap((n) => n.modulos.map((m) => m.id));
+  const i = trilha.pontoPartidaModuloId ? ordem.indexOf(trilha.pontoPartidaModuloId) : -1;
+  return new Set(i > 0 ? ordem.slice(0, i) : []);
+}
 
 export type LicaoDetalhe = {
   id: number;
