@@ -111,4 +111,48 @@ describe.skipIf(!temBanco)('Admin vê as turmas de todos (Postgres real)', () =>
   it('the owner keeps full access', async () => {
     expect((await request(app).get(`/api/turmas/${turmaId}`).set(como('dona'))).status).toBe(200);
   });
+
+  describe('ponto de partida definido pela professora', () => {
+    let moduloId = 0;
+    let semTurmaId = 0;
+
+    beforeAll(async () => {
+      // Um módulo publicado (o conteúdo do curso, importado já publicado, se este arquivo rodar sozinho)
+      let modulo = await prisma.modulo.findFirst({ where: { status: 'publicado' }, orderBy: { id: 'asc' } });
+      if (!modulo) {
+        const { importarConteudo } = await import('../../domain/conteudo/importar.js');
+        await importarConteudo(prisma, { publicar: true });
+        modulo = await prisma.modulo.findFirstOrThrow({ where: { status: 'publicado' }, orderBy: { id: 'asc' } });
+      }
+      moduloId = modulo.id;
+      const senha = await bcrypt.hash('senha1234', 4);
+      semTurmaId = (
+        await prisma.usuario.create({
+          data: { nome: 'Aluno Sem Turma', email: 'sem.turma.partida@teste.com', senha, papel: 'aluno' },
+        })
+      ).id;
+    });
+
+    const definir = (quem: keyof typeof tokens, aluno: number, modulo: number | null) =>
+      request(app).put(`/api/professor/progresso/alunos/${aluno}/ponto-partida`).set(como(quem)).send({ moduloId: modulo });
+
+    it("admin sets the starting point of another professor's student", async () => {
+      expect((await definir('admin', alunoId, moduloId)).status).toBe(200);
+      const perfil = await prisma.perfilAprendiz.findUniqueOrThrow({ where: { usuarioId: alunoId } });
+      expect(perfil.pontoPartidaModuloId).toBe(moduloId);
+    });
+
+    it('a regular professor can set it for a student without a class', async () => {
+      expect((await definir('outra', semTurmaId, moduloId)).status).toBe(200);
+      expect((await definir('outra', semTurmaId, null)).status).toBe(200);
+      const perfil = await prisma.perfilAprendiz.findUniqueOrThrow({ where: { usuarioId: semTurmaId } });
+      expect(perfil.pontoPartidaModuloId).toBeNull();
+    });
+
+    it("a regular professor cannot touch another professor's student (404)", async () => {
+      expect((await definir('outra', alunoId, null)).status).toBe(404);
+      const perfil = await prisma.perfilAprendiz.findUniqueOrThrow({ where: { usuarioId: alunoId } });
+      expect(perfil.pontoPartidaModuloId).toBe(moduloId);
+    });
+  });
 });
