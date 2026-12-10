@@ -3,7 +3,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import request from 'supertest';
 
-// authenticateToken busca `usuario.findUnique({ select: { versaoToken } })`; as outras buscas (ex.: requireAdmin)
+// authenticateToken busca `usuario.findUnique({ select: { versaoToken, admin } })`; as outras buscas (ex.: requireAdmin)
 // vão para `usuarioFindUnique`.
 const usuarioFindUnique = vi.hoisted(() => vi.fn());
 const prismaMock = vi.hoisted(() => {
@@ -21,8 +21,8 @@ const prismaMock = vi.hoisted(() => {
     usuario: {
       ...modelo(),
       findUnique: vi.fn((args: { select?: Record<string, boolean> }) =>
-        args?.select?.versaoToken && Object.keys(args.select).length === 1
-          ? Promise.resolve({ versaoToken: 0 })
+        args?.select?.versaoToken && args.select.admin && Object.keys(args.select).length === 2
+          ? Promise.resolve({ versaoToken: 0, admin: false })
           : usuarioFindUnique(args),
       ),
     },

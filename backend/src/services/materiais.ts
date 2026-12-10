@@ -16,8 +16,8 @@ export interface NovoMaterial {
   url: string;
 }
 
-export async function criarMaterial(professorId: number, turmaId: number, dados: NovoMaterial, anexo: GravarAnexo | null) {
-  await turmaDaProfessora(professorId, turmaId);
+export async function criarMaterial(ator: UsuarioSessao, turmaId: number, dados: NovoMaterial, anexo: GravarAnexo | null) {
+  await turmaDaProfessora(ator, turmaId);
 
   if (!anexo && !dados.url) throw new ErroValidacao('Informe título, tipo e um arquivo ou URL');
   if (!anexo && !/^https?:\/\//i.test(dados.url)) {
@@ -31,8 +31,8 @@ export async function criarMaterial(professorId: number, turmaId: number, dados:
     : prisma.materialApoio.create({ data: { titulo, tipo, turmaId, url }, include: incluirArquivo });
 }
 
-export async function apagarMaterial(professorId: number, turmaId: number, materialId: number) {
-  await turmaDaProfessora(professorId, turmaId);
+export async function apagarMaterial(ator: UsuarioSessao, turmaId: number, materialId: number) {
+  await turmaDaProfessora(ator, turmaId);
 
   const material = await prisma.materialApoio.findFirst({ where: { id: materialId, turmaId } });
   if (!material) throw new ErroNaoEncontrado('Material não encontrado');

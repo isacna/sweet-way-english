@@ -2,14 +2,14 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import request from 'supertest';
 
 // ── Prisma mock ──────────────────────────────────────────────────────────────
-// authenticateToken consulta `usuario.findUnique({ select: { versaoToken } })` a cada requisição; essa busca
+// authenticateToken consulta `usuario.findUnique({ select: { versaoToken, admin } })` a cada requisição; essa busca
 // sempre acha a versão 0 (a dos tokens de mockToken). As demais buscas vão para `usuarioFindUnique`.
 const usuarioFindUnique = vi.hoisted(() => vi.fn());
 const prismaMock = vi.hoisted(() => ({
   usuario: {
     findUnique: vi.fn((args: { select?: Record<string, boolean> }) =>
-      args?.select?.versaoToken && Object.keys(args.select).length === 1
-        ? Promise.resolve({ versaoToken: 0 })
+      args?.select?.versaoToken && args.select.admin && Object.keys(args.select).length === 2
+        ? Promise.resolve({ versaoToken: 0, admin: false })
         : usuarioFindUnique(args)
     ),
     create: vi.fn(),

@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { prisma } from '../../database/client.js';
 import { ErroNaoEncontrado, ErroValidacao } from '../../services/erros.js';
 import { id, validar } from '../validacao.js';
+import { turmasDoProfessor } from '../../services/turmas.js';
+import type { UsuarioSessao } from '../../services/tipos.js';
 import { AuthRequest } from '../../types/index.js';
 import { ofensivaVigente } from '../../domain/progresso.js';
 import { filtroRevisaoPendente, idParam } from './cursoApoio.js';
@@ -29,7 +31,7 @@ export async function progressoAlunos(req: AuthRequest, res: Response) {
       res.status(400).json({ error: 'Turma inválida' });
       return;
     }
-    const turma = await prisma.turma.findFirst({ where: { id: turmaId, professorId: req.user.id }, select: { id: true } });
+    const turma = await prisma.turma.findFirst({ where: { id: turmaId, ...turmasDoProfessor(req.user) }, select: { id: true } });
     if (!turma) {
       res.status(404).json({ error: 'Turma não encontrada' });
       return;
@@ -43,7 +45,7 @@ export async function progressoAlunos(req: AuthRequest, res: Response) {
       orderBy: [{ nivel: { ordem: 'asc' } }, { ordem: 'asc' }],
       select: { id: true, slug: true, ordem: true, titulo: true, _count: { select: { licoes: { where: { status: PUBLICADO } } } } },
     }),
-    semTurma ? alunosSemTurma() : alunosDasTurmas(req.user.id, turmaId),
+    semTurma ? alunosSemTurma() : alunosDasTurmas(req.user, turmaId),
   ]);
 
   const alunosPorId = new Map<number, AlunoBase>(alunosBase.map((a) => [a.id, a]));
@@ -109,9 +111,10 @@ export async function progressoAlunos(req: AuthRequest, res: Response) {
   });
 }
 
-async function alunosDasTurmas(professorId: number, turmaId: number | null): Promise<AlunoBase[]> {
+/** Alunos das turmas do professor (admin: de todas as turmas). */
+async function alunosDasTurmas(ator: UsuarioSessao, turmaId: number | null): Promise<AlunoBase[]> {
   const matriculas = await prisma.matricula.findMany({
-    where: { turma: { professorId, ...(turmaId && { id: turmaId }) }, aluno: { papel: 'aluno' } },
+    where: { turma: { ...turmasDoProfessor(ator), ...(turmaId && { id: turmaId }) }, aluno: { papel: 'aluno' } },
     include: {
       aluno: { select: { id: true, nome: true, email: true } },
       turma: { select: { id: true, nome: true } },
@@ -155,7 +158,7 @@ export async function definirPontoPartida(req: AuthRequest, res: Response) {
     where: {
       id: alunoId,
       papel: 'aluno',
-      OR: [{ matriculas: { some: { turma: { professorId: req.user.id } } } }, { matriculas: { none: {} } }],
+      OR: [{ matriculas: { some: { turma: turmasDoProfessor(req.user) } } }, { matriculas: { none: {} } }],
     },
     select: { id: true },
   });

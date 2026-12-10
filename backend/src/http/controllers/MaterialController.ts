@@ -27,14 +27,14 @@ const novoMaterialSchema = z.object({
 export async function createMaterial(req: AuthRequest, res: Response) {
   const { id: turmaId } = validar(paramsTurma, req.params);
   const dados = validar(novoMaterialSchema, req.body);
-  const material = await materiais.criarMaterial(req.user.id, turmaId, dados, anexoDaRequisicao(req, req.user.id));
+  const material = await materiais.criarMaterial(req.user, turmaId, dados, anexoDaRequisicao(req, req.user.id));
   res.status(201).json(materialPublico(material));
 }
 
 /** DELETE /turmas/:id/materiais/:materialId — requireRole('professor') */
 export async function deleteMaterial(req: AuthRequest, res: Response) {
   const { id: turmaId, materialId } = validar(paramsMaterial, req.params);
-  await materiais.apagarMaterial(req.user.id, turmaId, materialId);
+  await materiais.apagarMaterial(req.user, turmaId, materialId);
   res.status(204).send();
 }
 

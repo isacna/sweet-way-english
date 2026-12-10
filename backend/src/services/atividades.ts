@@ -3,7 +3,7 @@ import { prisma } from '../database/client.js';
 import { arquivoResumoSelect } from '../http/arquivoPublico.js';
 import { apagarArquivos, removerDoDisco } from '../storage/arquivos.js';
 import { ErroNaoEncontrado, ErroProibido, ErroValidacao } from './erros.js';
-import { garantirAcessoTurma } from './turmas.js';
+import { garantirAcessoTurma, podeGerenciarTurma, turmasDoProfessor } from './turmas.js';
 import type { GravarAnexo, UsuarioSessao } from './tipos.js';
 
 const incluirArquivo = { arquivo: { select: arquivoResumoSelect } } as const;
@@ -16,8 +16,8 @@ export interface NovaAtividade {
   link: string | null;
 }
 
-export async function criarAtividade(professorId: number, turmaId: number, dados: NovaAtividade, anexo: GravarAnexo | null) {
-  const turma = await prisma.turma.findFirst({ where: { id: turmaId, professorId } });
+export async function criarAtividade(ator: UsuarioSessao, turmaId: number, dados: NovaAtividade, anexo: GravarAnexo | null) {
+  const turma = await prisma.turma.findFirst({ where: { id: turmaId, ...turmasDoProfessor(ator) } });
   if (!turma) throw new ErroNaoEncontrado('Turma não encontrada');
 
   const data = { ...dados, turmaId };
@@ -37,13 +37,13 @@ export interface EdicaoAtividade {
 }
 
 /** Atualiza; um anexo novo substitui o anterior e `removerArquivo` tira o anexo (o arquivo sai do disco). */
-export async function atualizarAtividade(professorId: number, id: number, edicao: EdicaoAtividade, anexo: GravarAnexo | null) {
+export async function atualizarAtividade(ator: UsuarioSessao, id: number, edicao: EdicaoAtividade, anexo: GravarAnexo | null) {
   const existente = await prisma.atividade.findUnique({
     where: { id },
     include: { turma: { select: { professorId: true } } },
   });
   if (!existente) throw new ErroNaoEncontrado('Atividade não encontrada');
-  if (existente.turma.professorId !== professorId) throw new ErroProibido();
+  if (!podeGerenciarTurma(ator, existente.turma)) throw new ErroProibido();
 
   const { removerArquivo, ...data } = edicao;
   const tirarAnexo = !anexo && !!removerArquivo && !!existente.arquivoId;

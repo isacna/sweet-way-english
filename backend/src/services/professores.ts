@@ -74,11 +74,22 @@ export async function criarProfessor(dados: { nome: string; email: string; senha
   }
 }
 
-export async function atualizarProfessor(adminId: number, alvoId: number, edicao: EdicaoPerfil) {
+/**
+ * O admin edita outro professor: dados e, só por esta rota, o `admin` (dar ou tirar). Não vale para si mesmo, então
+ * sempre sobra ao menos um admin (quem está editando). O `admin` é lido do banco a cada requisição
+ * (authenticateToken): tirar o admin vale já na próxima ação da pessoa.
+ */
+export async function atualizarProfessor(adminId: number, alvoId: number, edicao: EdicaoPerfil, admin?: boolean) {
   if (alvoId === adminId) throw new ErroValidacao('Use /professor/me para editar seu próprio perfil');
-  const data = await dadosDaEdicao(edicao);
+  const temDados = edicao.nome !== undefined || edicao.email !== undefined || edicao.senha !== undefined;
+  if (!temDados && admin === undefined) throw new ErroValidacao('Envie ao menos um campo: nome, email, senha ou admin');
+  const data = { ...(temDados ? await dadosDaEdicao(edicao) : {}), ...(admin !== undefined && { admin }) };
   try {
-    return await prisma.usuario.update({ where: { id: alvoId, papel: 'professor' }, data, select: perfilSelect });
+    return await prisma.usuario.update({
+      where: { id: alvoId, papel: 'professor' },
+      data,
+      select: { ...perfilSelect, admin: true },
+    });
   } catch (err) {
     if (ehErroPrisma(err, 'P2002') || ehErroPrisma(err, 'P2025')) {
       throw new ErroValidacao('Email já cadastrado ou professor não encontrado');

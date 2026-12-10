@@ -10,7 +10,8 @@ export type TurmaResumo = {
   descricao: string | null;
   codigoConvite: string;
   criadoEm?: string;
-  professor?: { nome: string };
+  /** Dono da turma (o admin vê as turmas de todos os professores). */
+  professor?: { id?: number; nome: string };
   _count?: { matriculas: number };
 };
 

@@ -23,10 +23,13 @@ type AlunoBusca = { id: number; nome: string; email: string };
 
 function DialogoProfessor({
   professor,
+  ehVoce = false,
   onFechar,
   onSalvo,
 }: {
   professor: Professor | null;
+  /** O próprio admin: não pode tirar o próprio admin (sempre sobra um). */
+  ehVoce?: boolean;
   onFechar: () => void;
   onSalvo: (texto: string) => void;
 }) {
@@ -34,6 +37,7 @@ function DialogoProfessor({
   const [nome, setNome] = useState(professor?.nome ?? "");
   const [email, setEmail] = useState(professor?.email ?? "");
   const [senha, setSenha] = useState("");
+  const [admin, setAdmin] = useState(professor?.admin === true);
   const [erro, setErro] = useState("");
   const [salvando, setSalvando] = useState(false);
 
@@ -42,12 +46,13 @@ function DialogoProfessor({
     setErro("");
     if (!nome.trim() || !email.trim()) return setErro("Informe nome e e-mail.");
     if ((criando || senha) && senha.trim().length < 6) return setErro("A senha precisa ter pelo menos 6 caracteres.");
-    const body: Record<string, string> = {};
+    const body: Record<string, string | boolean> = {};
     if (criando) Object.assign(body, { nome: nome.trim(), email: email.trim(), senha });
     else {
       if (nome.trim() !== professor.nome) body.nome = nome.trim();
       if (email.trim().toLowerCase() !== professor.email.toLowerCase()) body.email = email.trim();
       if (senha) body.senha = senha;
+      if (admin !== (professor.admin === true)) body.admin = admin;
       if (Object.keys(body).length === 0) return onFechar();
     }
     setSalvando(true);
@@ -96,6 +101,16 @@ function DialogoProfessor({
             className={classeCampo}
           />
         </Campo>
+        {/* Só na edição (o professor é criado comum). O próprio admin não aparece aqui: não dá para tirar o seu admin */}
+        {!criando && !ehVoce && (
+          <CaixaMarcar id="prof-admin" checked={admin} onChange={setAdmin}>
+            <span className="font-medium">Administrador</span>
+            <span className="mt-0.5 block text-ink-soft">
+              Vê e gerencia as turmas, os alunos e as entregas de todos os professores, cadastra professores e muda as
+              configurações da escola.
+            </span>
+          </CaixaMarcar>
+        )}
         {erro && <Mensagem tom="erro">{erro}</Mensagem>}
         <AcoesDialogo>
           <button type="button" onClick={onFechar} disabled={salvando} className={classeBotao("secundario")}>
@@ -326,7 +341,14 @@ export function SecaoProfessores() {
         </ul>
       )}
 
-      {form && <DialogoProfessor professor={form.professor} onFechar={() => setForm(null)} onSalvo={concluido} />}
+      {form && (
+        <DialogoProfessor
+          professor={form.professor}
+          ehVoce={form.professor?.id === meuId}
+          onFechar={() => setForm(null)}
+          onSalvo={concluido}
+        />
+      )}
       {promover && <DialogoPromover onFechar={() => setPromover(false)} onPromovido={concluido} />}
       {excluindo && (
         <ConfirmarDialogo

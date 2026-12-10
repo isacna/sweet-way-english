@@ -88,3 +88,34 @@ describe('ConfigController public signup switch', () => {
     expect(prismaMock.configuracaoApp.upsert).not.toHaveBeenCalled();
   });
 });
+
+describe('ConfigController admin flag', () => {
+  let res: any;
+  beforeEach(() => {
+    vi.resetAllMocks();
+    res = mockRes();
+  });
+
+  it('an admin can make another professor admin (and only that field)', async () => {
+    prismaMock.usuario.update.mockResolvedValue({ id: 2, admin: true });
+    await executar(updateProfessorAdmin, professor({ params: { id: '2' }, body: { admin: true } }), res);
+    expect(prismaMock.usuario.update.mock.calls[0][0].data).toEqual({ admin: true });
+  });
+
+  it('cannot change their own admin (there is always one admin left)', async () => {
+    await executar(updateProfessorAdmin, professor({ params: { id: '1' }, body: { admin: false } }), res);
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(prismaMock.usuario.update).not.toHaveBeenCalled();
+  });
+
+  it('PATCH /professor/me ignores admin (no self-promotion)', async () => {
+    prismaMock.usuario.update.mockResolvedValue({ id: 1, nome: 'Bia', papel: 'professor', admin: false, versaoToken: 0 });
+    await executar(updateProfessorMe, professor({ body: { nome: 'Bia', admin: true } }), res);
+    expect(prismaMock.usuario.update.mock.calls[0][0].data).toEqual({ nome: 'Bia' });
+  });
+
+  it('rejects a non-boolean admin', async () => {
+    await executar(updateProfessorAdmin, professor({ params: { id: '2' }, body: { admin: 'sim' } }), res);
+    expect(res.status).toHaveBeenCalledWith(400);
+  });
+});

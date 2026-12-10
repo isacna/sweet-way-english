@@ -8,7 +8,7 @@ import { FiltroLista } from "@/components/FiltroLista";
 import { Cabecalho, Carregando, classeBotao, erroDaApi, Mensagem, Vazio } from "@/components/painel/ui";
 import { CodigoConvite } from "@/components/turmas/CodigoConvite";
 import type { TurmaResumo } from "@/components/turmas/tipos";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, getStoredUser } from "@/lib/api";
 
 export default function TurmasPage() {
   const router = useRouter();
@@ -16,6 +16,11 @@ export default function TurmasPage() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const [busca, setBusca] = useState("");
+  // Admin vê as turmas de todos: as dos outros professores mostram o nome do dono
+  const [meuId, setMeuId] = useState<number | null>(null);
+  useEffect(() => {
+    queueMicrotask(() => setMeuId(getStoredUser()?.id ?? null));
+  }, []);
 
   const turmasFiltradas = useMemo(() => {
     const q = busca.trim().toLowerCase();
@@ -24,7 +29,8 @@ export default function TurmasPage() {
       (t) =>
         t.nome.toLowerCase().includes(q) ||
         t.descricao?.toLowerCase().includes(q) ||
-        t.codigoConvite.toLowerCase().includes(q),
+        t.codigoConvite.toLowerCase().includes(q) ||
+        t.professor?.nome.toLowerCase().includes(q),
     );
   }, [turmas, busca]);
 
@@ -109,6 +115,9 @@ export default function TurmasPage() {
                 >
                   <div className="min-w-0 flex-1">
                     <h2 className="break-words text-lg font-semibold leading-snug text-ink">{t.nome}</h2>
+                    {t.professor?.id !== undefined && meuId !== null && t.professor.id !== meuId && (
+                      <p className="mt-0.5 text-sm font-medium text-accent">Prof. {t.professor.nome}</p>
+                    )}
                     <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-ink-soft">
                       <UsersRound aria-hidden className="h-4 w-4" />
                       {total} {total === 1 ? "aluno" : "alunos"}

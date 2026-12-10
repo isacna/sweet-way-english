@@ -43,7 +43,7 @@ const CAMPOS_RESPONSAVEL = ['dataNascimento', 'responsavelNome', 'responsavelEma
 
 /** GET /professor/alunos — requireRole('professor') */
 export async function listStudents(req: AuthRequest, res: Response) {
-  res.json(await alunos.listarAlunos(req.user.id));
+  res.json(await alunos.listarAlunos(req.user));
 }
 
 /** POST /professor/alunos — requireRole('professor') */
@@ -57,7 +57,7 @@ export async function createStudent(req: AuthRequest, res: Response) {
   const responsavel = validar(responsavelSchema, opcionais);
   const { turmaId } = validar(turmaSchema, corpo);
 
-  const aluno = await alunos.criarAluno(req.user.id, {
+  const aluno = await alunos.criarAluno(req.user, {
     ...base,
     turmaId,
     dataNascimento: responsavel.dataNascimento,
@@ -71,12 +71,12 @@ export async function createStudent(req: AuthRequest, res: Response) {
 export async function updateStudent(req: AuthRequest, res: Response) {
   const { id: alunoId } = validar(paramsAluno, req.params);
   const edicao = validar(edicaoSchema, req.body);
-  res.json(await alunos.atualizarAluno(req.user.id, alunoId, edicao));
+  res.json(await alunos.atualizarAluno(req.user, alunoId, edicao));
 }
 
 /** DELETE /professor/alunos/:id — requireRole('professor') */
 export async function deleteStudent(req: AuthRequest, res: Response) {
   const { id: alunoId } = validar(paramsAluno, req.params);
-  await alunos.excluirAluno(req.user.id, alunoId);
+  await alunos.excluirAluno(req.user, alunoId);
   res.status(204).send();
 }

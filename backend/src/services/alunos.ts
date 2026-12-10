@@ -5,10 +5,12 @@ import { ehMenor } from '../domain/idade.js';
 import { normalizarEmail } from '../domain/email.js';
 import { apagarArquivos, removerDoDisco } from '../storage/arquivos.js';
 import { ehErroPrisma, ErroNaoEncontrado, ErroValidacao } from './erros.js';
+import type { UsuarioSessao } from './tipos.js';
+import { turmasDoProfessor } from './turmas.js';
 
-export async function listarAlunos(professorId: number) {
+export async function listarAlunos(ator: UsuarioSessao) {
   const matriculas = await prisma.matricula.findMany({
-    where: { turma: { professorId } },
+    where: { turma: turmasDoProfessor(ator) },
     include: {
       aluno: { select: { id: true, nome: true, email: true, criadoEm: true } },
       turma: { select: { id: true, nome: true } },
@@ -46,8 +48,8 @@ export interface NovoAluno {
 }
 
 /** Cria o aluno já matriculado numa turma da professora. Menores guardam o responsável e o consentimento. */
-export async function criarAluno(professorId: number, dados: NovoAluno) {
-  const turma = await prisma.turma.findFirst({ where: { id: dados.turmaId, professorId } });
+export async function criarAluno(ator: UsuarioSessao, dados: NovoAluno) {
+  const turma = await prisma.turma.findFirst({ where: { id: dados.turmaId, ...turmasDoProfessor(ator) } });
   if (!turma) throw new ErroValidacao('Turma inválida');
 
   const menor = dados.dataNascimento ? ehMenor(dados.dataNascimento) : false;
@@ -77,9 +79,9 @@ export async function criarAluno(professorId: number, dados: NovoAluno) {
   }
 }
 
-/** O aluno precisa estar numa turma da professora; senão é 404 (não revela alunos de outras turmas). */
-async function garantirAlunoDaProfessora(professorId: number, alunoId: number) {
-  const vinculo = await prisma.matricula.findFirst({ where: { alunoId, turma: { professorId } } });
+/** O aluno precisa estar numa turma da professora (admin: qualquer turma); senão é 404 (não revela outros alunos). */
+async function garantirAlunoDaProfessora(ator: UsuarioSessao, alunoId: number) {
+  const vinculo = await prisma.matricula.findFirst({ where: { alunoId, turma: turmasDoProfessor(ator) } });
   if (!vinculo) throw new ErroNaoEncontrado('Aluno não encontrado');
 }
 
@@ -89,8 +91,8 @@ export interface EdicaoAluno {
   senha?: string;
 }
 
-export async function atualizarAluno(professorId: number, alunoId: number, edicao: EdicaoAluno) {
-  await garantirAlunoDaProfessora(professorId, alunoId);
+export async function atualizarAluno(ator: UsuarioSessao, alunoId: number, edicao: EdicaoAluno) {
+  await garantirAlunoDaProfessora(ator, alunoId);
 
   const data: { nome?: string; email?: string; senha?: string; versaoToken?: { increment: number } } = {};
   if (edicao.nome !== undefined) data.nome = edicao.nome;
@@ -116,8 +118,8 @@ export async function atualizarAluno(professorId: number, alunoId: number, edica
 }
 
 /** Exclui o aluno com entregas, matrículas e arquivos (os arquivos saem do disco depois do commit). */
-export async function excluirAluno(professorId: number, alunoId: number) {
-  await garantirAlunoDaProfessora(professorId, alunoId);
+export async function excluirAluno(ator: UsuarioSessao, alunoId: number) {
+  await garantirAlunoDaProfessora(ator, alunoId);
 
   // Arquivo.dono é Restrict justamente para não sobrar nada no disco
   const caminhos = await prisma.$transaction(async (tx) => {
