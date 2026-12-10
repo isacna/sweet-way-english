@@ -71,19 +71,21 @@ model TokenSenha {
 }
 
 model Turma {
-  id            Int             @id @default(autoincrement())
-  nome          String
-  descricao     String?
-  codigoConvite String          @unique
-  professorId   Int
-  criadoEm      DateTime        @default(now())
-  atualizadoEm  DateTime        @updatedAt
+  id              Int             @id @default(autoincrement())
+  nome            String
+  descricao       String?
+  codigoConvite   String          @unique
+  professorId     Int
+  /// Níveis do curso (códigos, ex.: ["A1"]) que os alunos desta turma veem. null = todos os publicados.
+  niveisLiberados Json?
+  criadoEm        DateTime        @default(now())
+  atualizadoEm    DateTime        @updatedAt
   // Restrict: apagar uma professora exige decidir antes o destino das turmas (ConfigController faz isso)
-  professor     Usuario         @relation(fields: [professorId], references: [id], onDelete: Restrict)
-  matriculas    Matricula[]
-  atividades    Atividade[]
-  materiais     MaterialApoio[]
-  avisos        Aviso[]
+  professor       Usuario         @relation(fields: [professorId], references: [id], onDelete: Restrict)
+  matriculas      Matricula[]
+  atividades      Atividade[]
+  materiais       MaterialApoio[]
+  avisos          Aviso[]
 
   @@index([professorId])
 }
@@ -401,6 +403,8 @@ model PerfilAprendiz {
   /// Ponto de partida escolhido a partir do teste de nível (docs/plano-modalidades.md): os módulos até
   /// ele ficam liberados, sem contar como aprovados. null = começa do primeiro módulo.
   pontoPartidaModuloId Int?
+  /// Níveis do curso que este aluno vê, definidos pela professora (sobrepõe a turma). null = segue a turma
+  niveisLiberados      Json?
   criadoEm             DateTime    @default(now())
   atualizadoEm         DateTime    @updatedAt
   usuario              Usuario     @relation(fields: [usuarioId], references: [id], onDelete: Cascade)

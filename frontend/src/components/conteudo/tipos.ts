@@ -58,6 +58,11 @@ export type ProgressoTurma = {
     revisoesPendentes: number;
     /** Módulo onde o aluno começa (teste de nível ou escolhido pela professora); null = do início. */
     pontoPartidaModuloId: number | null;
+    /** Regra de níveis só deste aluno (null = segue a turma). */
+    niveisLiberados: string[] | null;
+    /** Níveis que ele vê de fato (null = todos) e de onde vem a regra. */
+    niveisVisiveis: string[] | null;
+    origemNiveis: "aluno" | "turma" | "todos";
     turmas: { id: number; nome: string }[];
     modulos: {
       moduloId: number;

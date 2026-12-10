@@ -135,6 +135,8 @@ Plan: `docs/plano-modalidades.md`. Contract: `docs/api-curso.md` ("Modalidades a
 - **Essays** (`PropostaRedacao`, `Redacao`): students write and send; any teacher grades at `/professor/redacoes` with a 0–5 rubric (content, organisation, language). They do not use `Atividade`/`Submissao`, which need a class.
 - Migrations `20261209000000_modalidades` and `20261209010000_redacao` are additive.
 
+**Which levels a student sees** (`domain/acessoNiveis.ts`): the teacher can limit the trail by level per class (class page → "Níveis do curso nesta turma", `Turma.niveisLiberados`) and per student (Progresso → "Trilha de …", `PerfilAprendiz.niveisLiberados`, overrides the class). No rule anywhere = every published level. `carregarTrilha` filters before unlocking, so hidden levels are blocked by id too; achievements and certificates use the full trail. Free practice, mock exams and essays are not filtered by these rules.
+
 ## Architecture Cross-Cutting Concerns
 
 ### Auth Flow (end-to-end)

@@ -10,7 +10,12 @@ import {
   salvarTesteModulo,
   verificarItem,
 } from '../controllers/ConteudoController.js';
-import { definirPontoPartida, progressoAlunos } from '../controllers/ProgressoController.js';
+import {
+  definirNiveisAluno,
+  definirPontoPartida,
+  listarNiveisPublicados,
+  progressoAlunos,
+} from '../controllers/ProgressoController.js';
 import { alterarStatusConjunto, getConjunto, listarConjuntos } from '../controllers/ConteudoModalidadesController.js';
 import { alterarStatusProposta, listarPropostasConteudo } from '../controllers/RedacaoController.js';
 import {
@@ -51,5 +56,7 @@ conteudoRouter.patch('/redacoes/:id/status', h(alterarStatusProposta));
 const progressoRouter = Router();
 progressoRouter.get('/', authenticateToken, requireRole('professor'), h(progressoAlunos));
 progressoRouter.put('/alunos/:id/ponto-partida', authenticateToken, requireRole('professor'), h(definirPontoPartida));
+progressoRouter.put('/alunos/:id/niveis', authenticateToken, requireRole('professor'), h(definirNiveisAluno));
+progressoRouter.get('/niveis', authenticateToken, requireRole('professor'), h(listarNiveisPublicados));
 
 export { conteudoRouter, progressoRouter };

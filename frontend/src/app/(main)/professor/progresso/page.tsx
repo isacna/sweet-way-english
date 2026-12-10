@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { tempoRelativoPt } from "@/lib/timePt";
 import type { ProgressoTurma } from "@/components/conteudo/tipos";
-import { DialogoPontoPartida, rotuloModulo } from "@/components/conteudo/DialogoPontoPartida";
+import { DialogoPontoPartida, resumoTrilha } from "@/components/conteudo/DialogoPontoPartida";
 
 type Turma = { id: number; nome: string };
 type Ordenacao = "nome" | "estudo";
@@ -224,12 +224,9 @@ export default function ProfessorProgressoPage() {
                           type="button"
                           onClick={() => setEditandoPartida(a)}
                           className="mt-1 text-left text-xs font-medium text-accent hover:text-accent-strong"
-                          aria-label={`Ponto de partida de ${a.nome}`}
+                          aria-label={`Trilha de ${a.nome}`}
                         >
-                          {(() => {
-                            const m = modulos.find((x) => x.id === a.pontoPartidaModuloId);
-                            return m ? `Começa em ${rotuloModulo(m)} · mudar` : "Começa do início · mudar";
-                          })()}
+                          {resumoTrilha(a, modulos)} · mudar
                         </button>
                       </td>
                       {modulos.map((m) => (
@@ -266,12 +263,10 @@ export default function ProfessorProgressoPage() {
           aluno={editandoPartida}
           modulos={modulos}
           onFechar={() => setEditandoPartida(null)}
-          onSalvo={(moduloId) => {
-            const id = editandoPartida.id;
-            setDados((d) =>
-              d ? { ...d, alunos: d.alunos.map((x) => (x.id === id ? { ...x, pontoPartidaModuloId: moduloId } : x)) } : d,
-            );
+          onSalvo={() => {
+            // Recarrega: os níveis que o aluno vê dependem também das turmas dele (o servidor calcula)
             setEditandoPartida(null);
+            void carregar();
           }}
         />
       )}

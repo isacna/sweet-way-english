@@ -18,6 +18,7 @@ import {
   Vazio,
 } from "@/components/painel/ui";
 import { CodigoConvite } from "@/components/turmas/CodigoConvite";
+import { NiveisDaTurma } from "@/components/turmas/NiveisDaTurma";
 import { MuralAvisos } from "@/components/turmas/MuralAvisos";
 import { PainelAtividade } from "@/components/turmas/PainelAtividade";
 import { prazo } from "@/components/turmas/status";
@@ -148,6 +149,8 @@ function TurmaDetalheConteudo() {
       />
 
       <CodigoConvite codigo={turma.codigoConvite} />
+
+      <NiveisDaTurma turmaId={turma.id} niveisLiberados={turma.niveisLiberados} />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         <div className="min-w-0 space-y-6">

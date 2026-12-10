@@ -4,7 +4,9 @@ import { z } from 'zod';
 import { prisma } from '../../database/client.js';
 import { ErroNaoEncontrado, ErroValidacao } from '../../services/erros.js';
 import { id, validar } from '../validacao.js';
-import { turmasDoProfessor } from '../../services/turmas.js';
+import { Prisma } from '../../database/generated/prisma/client.js';
+import { lerNiveis, niveisVisiveis } from '../../domain/acessoNiveis.js';
+import { turmasDoProfessor, validarCodigosNiveis } from '../../services/turmas.js';
 import type { UsuarioSessao } from '../../services/tipos.js';
 import { AuthRequest } from '../../types/index.js';
 import { ofensivaVigente } from '../../domain/progresso.js';
@@ -51,7 +53,7 @@ export async function progressoAlunos(req: AuthRequest, res: Response) {
   const alunosPorId = new Map<number, AlunoBase>(alunosBase.map((a) => [a.id, a]));
   const ids = [...alunosPorId.keys()];
 
-  const [perfis, concluidas, tentativas, revisoes] = ids.length
+  const [perfis, concluidas, tentativas, revisoes, matriculasDosAlunos] = ids.length
     ? await Promise.all([
         prisma.perfilAprendiz.findMany({ where: { usuarioId: { in: ids } } }),
         prisma.progressoLicao.findMany({
@@ -66,8 +68,20 @@ export async function progressoAlunos(req: AuthRequest, res: Response) {
           where: filtroRevisaoPendente({ in: ids }, agora),
           select: { usuarioId: true },
         }),
+        // Todas as turmas de cada aluno (também de outros professores): a regra de níveis soma todas.
+        // Alunos sem turma não têm matrícula: nem consulta.
+        semTurma
+          ? Promise.resolve([] as { alunoId: number; turma: { niveisLiberados: unknown } }[])
+          : prisma.matricula.findMany({
+              where: { alunoId: { in: ids } },
+              select: { alunoId: true, turma: { select: { niveisLiberados: true } } },
+            }),
       ])
-    : [[], [], [], []];
+    : [[], [], [], [], []];
+  const regrasDasTurmas = new Map<number, unknown[]>();
+  for (const m of matriculasDosAlunos) {
+    regrasDasTurmas.set(m.alunoId, [...(regrasDasTurmas.get(m.alunoId) ?? []), m.turma.niveisLiberados]);
+  }
 
   const perfilPorAluno = new Map(perfis.map((p) => [p.usuarioId, p]));
   const contar = <K>(m: Map<K, number>, k: K) => m.set(k, (m.get(k) ?? 0) + 1);
@@ -90,6 +104,11 @@ export async function progressoAlunos(req: AuthRequest, res: Response) {
         revisoesPendentes: revisoesPor.get(a.id) ?? 0,
         // Módulo onde o aluno começa (teste de nível ou escolhido pela professora); os anteriores ficam liberados
         pontoPartidaModuloId: perfil?.pontoPartidaModuloId ?? null,
+        // Regra só deste aluno (null = segue a turma) e o resultado: níveis que ele vê (null = todos) e de onde vem
+        niveisLiberados: lerNiveis(perfil?.niveisLiberados),
+        ...(({ niveis, origem }) => ({ niveisVisiveis: niveis, origemNiveis: origem }))(
+          niveisVisiveis({ doAluno: perfil?.niveisLiberados ?? null, dasTurmas: regrasDasTurmas.get(a.id) ?? [] }),
+        ),
         turmas: a.turmas,
         modulos: modulos.map((m) => {
           const doModulo = tentativas.filter((t) => t.usuarioId === a.id && t.moduloId === m.id);
@@ -150,19 +169,26 @@ const pontoPartidaSchema = z.object({
  * exigindo os testes). `{ moduloId: null }` volta ao começo. Vale para alunos das turmas da professora e para os sem
  * turma (a mesma regra da lista de progresso).
  */
-export async function definirPontoPartida(req: AuthRequest, res: Response) {
-  const { id: alunoId } = validar(paramsAluno, req.params);
-  const { moduloId } = validar(pontoPartidaSchema, req.body);
-
+/**
+ * Aluno que esta professora pode configurar: das turmas dela (admin: de qualquer turma) ou sem turma — a mesma regra
+ * da lista de progresso. Outro aluno: 404. Usado pelo ponto de partida e pelos níveis do aluno.
+ */
+async function garantirAlunoConfiguravel(ator: UsuarioSessao, alunoId: number) {
   const aluno = await prisma.usuario.findFirst({
     where: {
       id: alunoId,
       papel: 'aluno',
-      OR: [{ matriculas: { some: { turma: turmasDoProfessor(req.user) } } }, { matriculas: { none: {} } }],
+      OR: [{ matriculas: { some: { turma: turmasDoProfessor(ator) } } }, { matriculas: { none: {} } }],
     },
     select: { id: true },
   });
   if (!aluno) throw new ErroNaoEncontrado('Aluno não encontrado');
+}
+
+export async function definirPontoPartida(req: AuthRequest, res: Response) {
+  const { id: alunoId } = validar(paramsAluno, req.params);
+  const { moduloId } = validar(pontoPartidaSchema, req.body);
+  await garantirAlunoConfiguravel(req.user, alunoId);
 
   if (moduloId !== null) {
     const modulo = await prisma.modulo.findFirst({ where: { id: moduloId, status: PUBLICADO }, select: { id: true } });
@@ -175,4 +201,39 @@ export async function definirPontoPartida(req: AuthRequest, res: Response) {
     update: { pontoPartidaModuloId: moduloId },
   });
   res.json({ pontoPartidaModuloId: moduloId });
+}
+
+// ─── Níveis que o aluno vê (regra em domain/acessoNiveis.ts) ───────────────
+
+/** `{ niveis: ['A1'] }` define a lista; `{ niveis: null }` tira a regra (volta a seguir a turma, ou tudo). */
+export const niveisSchema = z.object({
+  niveis: z
+    .array(z.string().trim().min(1).max(10), { error: 'Envie a lista de níveis ou null' })
+    .min(1, 'Escolha ao menos um nível (ou volte para "igual à turma")')
+    .max(20)
+    .nullable(),
+});
+
+/** GET /professor/progresso/niveis — níveis com algum módulo publicado, para as telas de liberação. */
+export async function listarNiveisPublicados(_req: AuthRequest, res: Response) {
+  const niveis = await prisma.nivel.findMany({
+    where: { modulos: { some: { status: PUBLICADO } } },
+    orderBy: { ordem: 'asc' },
+    select: { codigo: true, nome: true },
+  });
+  res.json(niveis);
+}
+
+/** PUT /professor/progresso/alunos/:id/niveis — níveis que este aluno vê (sobrepõe a turma). */
+export async function definirNiveisAluno(req: AuthRequest, res: Response) {
+  const { id: alunoId } = validar(paramsAluno, req.params);
+  const { niveis } = validar(niveisSchema, req.body);
+  await garantirAlunoConfiguravel(req.user, alunoId);
+  const lista = await validarCodigosNiveis(niveis);
+  await prisma.perfilAprendiz.upsert({
+    where: { usuarioId: alunoId },
+    create: { usuarioId: alunoId, niveisLiberados: lista ?? Prisma.DbNull },
+    update: { niveisLiberados: lista ?? Prisma.DbNull },
+  });
+  res.json({ niveisLiberados: lista });
 }
