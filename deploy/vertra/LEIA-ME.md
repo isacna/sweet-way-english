@@ -82,3 +82,4 @@ O código usa `https://sweetwayenglish.com.br` como URL canônica (sitemap, robo
 - Backup: o serviço `backup` não existe aqui. No plano Starter a Vertra **não** faz backup diário (só a partir do Pro,
   para bancos). Snapshots manuais (painel ou `create_snapshot` do MCP) ficam 30 dias: tire um do banco e um do app
   (que inclui `/app/dados/uploads`) antes de mudanças grandes.
+  Backup diário do banco: GitHub Actions → Google Drive, criptografado (`deploy/backup-drive/LEIA-ME.md`).
