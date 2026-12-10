@@ -13,6 +13,7 @@ import {
 import {
   definirNiveisAluno,
   definirPontoPartida,
+  fichaAluno,
   listarNiveisPublicados,
   progressoAlunos,
 } from '../controllers/ProgressoController.js';
@@ -58,5 +59,6 @@ progressoRouter.get('/', authenticateToken, requireRole('professor'), h(progress
 progressoRouter.put('/alunos/:id/ponto-partida', authenticateToken, requireRole('professor'), h(definirPontoPartida));
 progressoRouter.put('/alunos/:id/niveis', authenticateToken, requireRole('professor'), h(definirNiveisAluno));
 progressoRouter.get('/niveis', authenticateToken, requireRole('professor'), h(listarNiveisPublicados));
+progressoRouter.get('/alunos/:id/ficha', authenticateToken, requireRole('professor'), h(fichaAluno));
 
 export { conteudoRouter, progressoRouter };

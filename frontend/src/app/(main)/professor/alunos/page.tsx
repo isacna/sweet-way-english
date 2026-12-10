@@ -171,7 +171,9 @@ export default function ProfessorAlunosPage() {
                 <div className="flex min-w-0 items-center gap-3">
                   <Avatar nome={a.nome} />
                   <div className="min-w-0">
-                    <p className="truncate font-medium text-ink">{a.nome}</p>
+                    <Link href={`/professor/alunos/${a.id}`} className="block truncate font-medium text-ink hover:text-accent hover:underline">
+                      {a.nome}
+                    </Link>
                     <p className="truncate text-sm text-ink-soft md:hidden">{a.email}</p>
                   </div>
                 </div>

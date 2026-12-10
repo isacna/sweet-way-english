@@ -216,7 +216,9 @@ export default function ProfessorProgressoPage() {
                   return (
                     <tr key={a.id} className="hover:bg-gray-50/80">
                       <td className="sticky left-0 z-10 bg-card px-4 py-3 align-top">
-                        <p className="font-medium text-ink">{a.nome}</p>
+                        <Link href={`/professor/alunos/${a.id}`} className="font-medium text-ink hover:text-accent hover:underline">
+                          {a.nome}
+                        </Link>
                         <p className="text-xs text-ink-soft">
                           {a.turmas.length ? a.turmas.map((t) => t.nome).join(", ") : "Sem turma"}
                         </p>
