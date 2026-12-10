@@ -38,6 +38,7 @@ export async function listarConteudo(_req: AuthRequest, res: Response) {
       id: n.id,
       codigo: n.codigo,
       nome: n.nome,
+      descricao: n.descricao,
       modulos: n.modulos.map((m) => ({
         id: m.id,
         slug: m.slug,

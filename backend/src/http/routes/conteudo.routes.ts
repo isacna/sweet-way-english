@@ -26,6 +26,9 @@ import {
   excluirLicao,
   excluirModulo,
   getModuloConteudo,
+  criarNivel,
+  editarNivel,
+  excluirNivel,
 } from '../controllers/ConteudoEdicaoController.js';
 import { h } from '../asyncHandler.js';
 
@@ -40,6 +43,9 @@ conteudoRouter.patch('/modulos/:id/status', h(alterarStatusModulo));
 conteudoRouter.get('/modulos/:id/teste', h(getTesteModulo));
 conteudoRouter.put('/modulos/:id/teste', h(salvarTesteModulo));
 // Criar, editar e excluir módulos e lições (ConteudoEdicaoController)
+conteudoRouter.post('/niveis', h(criarNivel));
+conteudoRouter.put('/niveis/:id', h(editarNivel));
+conteudoRouter.delete('/niveis/:id', h(excluirNivel));
 conteudoRouter.post('/modulos', h(criarModulo));
 conteudoRouter.get('/modulos/:id', h(getModuloConteudo));
 conteudoRouter.put('/modulos/:id', h(editarModulo));

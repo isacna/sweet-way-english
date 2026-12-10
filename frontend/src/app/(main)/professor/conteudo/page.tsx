@@ -16,14 +16,20 @@ import {
   formatarData,
 } from "@/components/conteudo/ui";
 import { DialogoModulo, DialogoNovaLicao } from "@/components/conteudo/DialogosModulo";
+import { DialogoNivel } from "@/components/conteudo/DialogoNivel";
 import { ConfirmarDialogo } from "@/components/painel/Dialogo";
 import { classeCampo, classeLinkAcao, erroDaApi } from "@/components/painel/ui";
 
 type AcaoModulo = { modulo: ModuloPainel; status: StatusConteudo };
 type Nivel = PainelConteudo["niveis"][number];
 type FiltroStatus = "todos" | StatusConteudo | "pendente";
-type Exclusao = { tipo: "modulo"; modulo: ModuloPainel } | { tipo: "licao"; licao: LicaoPainel; modulo: ModuloPainel };
+type Exclusao =
+  | { tipo: "modulo"; modulo: ModuloPainel }
+  | { tipo: "licao"; licao: LicaoPainel; modulo: ModuloPainel }
+  | { tipo: "nivel"; nivel: Nivel };
 type DialogoAberto =
+  | { tipo: "novoNivel" }
+  | { tipo: "editarNivel"; nivel: Nivel }
   | { tipo: "novoModulo"; nivel: Nivel }
   | { tipo: "editarModulo"; moduloId: number }
   | { tipo: "novaLicao"; modulo: ModuloPainel };
@@ -246,12 +252,23 @@ export default function ProfessorConteudoPage() {
     setErroExclusao("");
     setOcupado(true);
     const caminho =
-      excluindo.tipo === "modulo" ? `/conteudo/modulos/${excluindo.modulo.id}` : `/conteudo/licoes/${excluindo.licao.id}`;
+      excluindo.tipo === "nivel"
+        ? `/conteudo/niveis/${excluindo.nivel.id}`
+        : excluindo.tipo === "modulo"
+          ? `/conteudo/modulos/${excluindo.modulo.id}`
+          : `/conteudo/licoes/${excluindo.licao.id}`;
     const res = await apiFetch(caminho, { method: "DELETE" }).catch(() => null);
     setOcupado(false);
     if (!res || !res.ok) {
       setErroExclusao(
-        await erroDaApi(res, excluindo.tipo === "modulo" ? "Não foi possível excluir o módulo." : "Não foi possível excluir a lição."),
+        await erroDaApi(
+          res,
+          excluindo.tipo === "nivel"
+            ? "Não foi possível excluir o nível."
+            : excluindo.tipo === "modulo"
+              ? "Não foi possível excluir o módulo."
+              : "Não foi possível excluir a lição.",
+        ),
       );
       return;
     }
@@ -276,12 +293,10 @@ export default function ProfessorConteudoPage() {
         <p className="text-ink-soft mt-1">
           Crie, revise e publique os módulos e as lições do curso autoguiado. O conteúdo é o mesmo para todas as turmas.
         </p>
-        <Link
-          href="/professor/conteudo/modalidades"
-          className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-accent underline underline-offset-2"
-        >
-          Teste de nível, prática livre e simulados →
-        </Link>
+        <button type="button" onClick={() => setDialogo({ tipo: "novoNivel" })} className={`${classeBotaoSec44} mt-3`}>
+          <Plus aria-hidden className="h-4 w-4" />
+          Novo nível
+        </button>
       </div>
 
       <div className="rounded-[var(--radius-card)] border border-grape-soft bg-grape-mist px-5 py-4 text-sm text-ink space-y-1">
@@ -416,9 +431,34 @@ export default function ProfessorConteudoPage() {
           return (
             <section key={nivel.id} className="space-y-4" aria-labelledby={`nivel-${nivel.id}`}>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 id={`nivel-${nivel.id}`} className="text-lg font-semibold tracking-[-0.01em] text-ink">
-                  {nivel.codigo} · {nivel.nome}
-                </h2>
+                <div className="flex min-w-0 items-center gap-1">
+                  <h2 id={`nivel-${nivel.id}`} className="text-lg font-semibold tracking-[-0.01em] text-ink">
+                    {nivel.codigo} · {nivel.nome}
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setDialogo({ tipo: "editarNivel", nivel: nivelOriginal })}
+                    aria-label={`Editar o nível ${nivel.codigo}`}
+                    title="Editar nível"
+                    className="flex h-11 w-11 items-center justify-center rounded-full text-ink-soft hover:bg-gray-100 hover:text-ink"
+                  >
+                    <Pencil aria-hidden className="h-4 w-4" />
+                  </button>
+                  {nivelOriginal.modulos.length === 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setErroExclusao("");
+                        setExcluindo({ tipo: "nivel", nivel: nivelOriginal });
+                      }}
+                      aria-label={`Excluir o nível ${nivel.codigo}`}
+                      title="Excluir nível (vazio)"
+                      className="flex h-11 w-11 items-center justify-center rounded-full text-ink-soft hover:bg-danger-soft hover:text-danger-ink"
+                    >
+                      <Trash2 aria-hidden className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
                 <button
                   type="button"
                   onClick={() => setDialogo({ tipo: "novoModulo", nivel: nivelOriginal })}
@@ -652,14 +692,23 @@ export default function ProfessorConteudoPage() {
 
       {excluindo && (
         <ConfirmarDialogo
-          titulo={excluindo.tipo === "modulo" ? "Excluir módulo" : "Excluir lição"}
-          rotuloConfirmar={excluindo.tipo === "modulo" ? "Excluir módulo" : "Excluir lição"}
+          titulo={excluindo.tipo === "nivel" ? "Excluir nível" : excluindo.tipo === "modulo" ? "Excluir módulo" : "Excluir lição"}
+          rotuloConfirmar={
+            excluindo.tipo === "nivel" ? "Excluir nível" : excluindo.tipo === "modulo" ? "Excluir módulo" : "Excluir lição"
+          }
           ocupado={ocupado}
           erro={erroExclusao}
           onConfirmar={() => void excluir()}
           onFechar={() => setExcluindo(null)}
         >
-          {excluindo.tipo === "modulo" ? (
+          {excluindo.tipo === "nivel" ? (
+            <p>
+              O nível <strong>
+                {excluindo.nivel.codigo} · {excluindo.nivel.nome}
+              </strong>{" "}
+              será apagado. Só é possível excluir um nível sem módulos.
+            </p>
+          ) : excluindo.tipo === "modulo" ? (
             <p>
               O módulo <strong>{excluindo.modulo.titulo}</strong>, suas {excluindo.modulo.licoes.length}{" "}
               {excluindo.modulo.licoes.length === 1 ? "lição" : "lições"} e o teste serão apagados de vez. Só é
@@ -674,6 +723,20 @@ export default function ProfessorConteudoPage() {
         </ConfirmarDialogo>
       )}
 
+      {(dialogo?.tipo === "novoNivel" || dialogo?.tipo === "editarNivel") && (
+        <DialogoNivel
+          nivel={dialogo.tipo === "editarNivel" ? dialogo.nivel : undefined}
+          onFechar={() => setDialogo(null)}
+          onSalvo={() => {
+            setDialogo(null);
+            // Sem filtros, para o nível novo (ainda vazio) aparecer no fim da lista
+            setBusca("");
+            setStatusFiltro("todos");
+            setNivelFiltro("todos");
+            void carregar();
+          }}
+        />
+      )}
       {dialogo?.tipo === "novoModulo" && (
         <DialogoModulo
           nivel={dialogo.nivel}
