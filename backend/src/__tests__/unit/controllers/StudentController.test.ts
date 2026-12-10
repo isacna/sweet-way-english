@@ -59,13 +59,13 @@ describe('StudentController', () => {
     });
 
     it('returns 400 when turmaId is not a number', async () => {
-      await executar(createStudent, professorReq({ body: { nome: 'Bob', email: 'b@t.com', senha: '123456', turmaId: 'abc' } }), res);
+      await executar(createStudent, professorReq({ body: { nome: 'Bob', email: 'b@t.com', senha: '12345678', turmaId: 'abc' } }), res);
       expect(res.status).toHaveBeenCalledWith(400);
     });
 
     it('returns 400 when turma does not belong to professor', async () => {
       prismaMock.turma.findFirst.mockResolvedValue(null);
-      await executar(createStudent, professorReq({ body: { nome: 'Bob', email: 'b@t.com', senha: '123456', turmaId: 5 } }), res);
+      await executar(createStudent, professorReq({ body: { nome: 'Bob', email: 'b@t.com', senha: '12345678', turmaId: 5 } }), res);
       expect(res.status).toHaveBeenCalledWith(400);
     });
 
@@ -76,7 +76,7 @@ describe('StudentController', () => {
       prismaMock.usuario.create.mockResolvedValue(aluno);
       prismaMock.matricula.create.mockResolvedValue({});
 
-      await executar(createStudent, professorReq({ body: { nome: 'Bob', email: ' B@T.com ', senha: '123456', turmaId: 1 } }), res);
+      await executar(createStudent, professorReq({ body: { nome: 'Bob', email: ' B@T.com ', senha: '12345678', turmaId: 1 } }), res);
 
       expect(prismaMock.usuario.create).toHaveBeenCalledWith(
         expect.objectContaining({ data: expect.objectContaining({ email: 'b@t.com' }) }),
@@ -91,7 +91,7 @@ describe('StudentController', () => {
       prismaMock.turma.findFirst.mockResolvedValue({ id: 1 });
       const nascimento = `${new Date().getFullYear() - 12}-01-01`;
       await executar(createStudent, 
-        professorReq({ body: { nome: 'Bia', email: 'bia@t.com', senha: '123456', turmaId: 1, dataNascimento: nascimento } }),
+        professorReq({ body: { nome: 'Bia', email: 'bia@t.com', senha: '12345678', turmaId: 1, dataNascimento: nascimento } }),
         res,
       );
       expect(res.status).toHaveBeenCalledWith(400);
@@ -108,7 +108,7 @@ describe('StudentController', () => {
       await executar(createStudent, 
         professorReq({
           body: {
-            nome: 'Bia', email: 'bia@t.com', senha: '123456', turmaId: 1, dataNascimento: nascimento,
+            nome: 'Bia', email: 'bia@t.com', senha: '12345678', turmaId: 1, dataNascimento: nascimento,
             responsavelNome: 'Rita', responsavelEmail: 'Rita@T.com', consentimentoResponsavel: true,
           },
         }),
@@ -129,7 +129,7 @@ describe('StudentController', () => {
       prismaMock.matricula.create.mockResolvedValue({});
 
       await executar(createStudent, 
-        professorReq({ body: { nome: 'Rui', email: 'rui@t.com', senha: '123456', turmaId: 1, dataNascimento: '1990-05-01', responsavelNome: '' } }),
+        professorReq({ body: { nome: 'Rui', email: 'rui@t.com', senha: '12345678', turmaId: 1, dataNascimento: '1990-05-01', responsavelNome: '' } }),
         res,
       );
 
@@ -142,16 +142,16 @@ describe('StudentController', () => {
     it('returns 400 on duplicate email', async () => {
       prismaMock.turma.findFirst.mockResolvedValue({ id: 1 });
       prismaMock.$transaction.mockRejectedValue(Object.assign(new Error('unique'), { code: 'P2002' }));
-      await executar(createStudent, professorReq({ body: { nome: 'Bob', email: 'dup@t.com', senha: '123456', turmaId: 1 } }), res);
+      await executar(createStudent, professorReq({ body: { nome: 'Bob', email: 'dup@t.com', senha: '12345678', turmaId: 1 } }), res);
       expect(res.status).toHaveBeenCalledWith(400);
       expect(res.json).toHaveBeenCalledWith({ error: 'Email já cadastrado ou aluno já está nesta turma' });
     });
 
     it.each([
-      [{ nome: 'Bob', email: 'b@t.com', senha: '123', turmaId: 1 }, 'A senha precisa ter pelo menos 6 caracteres'],
-      [{ nome: 'Bob', email: 'not-an-email', senha: '123456', turmaId: 1 }, 'Email inválido'],
-      [{ nome: '  ', email: 'b@t.com', senha: '123456', turmaId: 1 }, 'Nome, email e senha são obrigatórios'],
-      [{ nome: 'Bob', email: 'b@t.com', senha: '123456', turmaId: '1abc' }, 'Selecione uma turma para vincular o aluno'],
+      [{ nome: 'Bob', email: 'b@t.com', senha: '123', turmaId: 1 }, 'A senha precisa ter pelo menos 8 caracteres'],
+      [{ nome: 'Bob', email: 'not-an-email', senha: '12345678', turmaId: 1 }, 'Email inválido'],
+      [{ nome: '  ', email: 'b@t.com', senha: '12345678', turmaId: 1 }, 'Nome, email e senha são obrigatórios'],
+      [{ nome: 'Bob', email: 'b@t.com', senha: '12345678', turmaId: '1abc' }, 'Selecione uma turma para vincular o aluno'],
     ])('returns 400 for %o', async (body, erro) => {
       await executar(createStudent, professorReq({ body }), res);
       expect(res.status).toHaveBeenCalledWith(400);
@@ -190,14 +190,14 @@ describe('StudentController', () => {
     it('hashes password when senha is provided', async () => {
       prismaMock.matricula.findFirst.mockResolvedValue({ id: 1 });
       prismaMock.usuario.update.mockResolvedValue({ id: 2, nome: 'Bob', email: 'b@t.com', criadoEm: new Date() });
-      await executar(updateStudent, professorReq({ params: { id: '2' }, body: { senha: 'newpass' } }), res);
-      expect(bcrypt.hash).toHaveBeenCalledWith('newpass', 10);
+      await executar(updateStudent, professorReq({ params: { id: '2' }, body: { senha: 'newpass1' } }), res);
+      expect(bcrypt.hash).toHaveBeenCalledWith('newpass1', 10);
     });
 
     it('bumps versaoToken when the password changes (old sessions end)', async () => {
       prismaMock.matricula.findFirst.mockResolvedValue({ id: 1 });
       prismaMock.usuario.update.mockResolvedValue({ id: 2, nome: 'Bob', email: 'b@t.com', criadoEm: new Date() });
-      await executar(updateStudent, professorReq({ params: { id: '2' }, body: { senha: 'newpass' } }), res);
+      await executar(updateStudent, professorReq({ params: { id: '2' }, body: { senha: 'newpass1' } }), res);
       expect(prismaMock.usuario.update.mock.calls[0][0].data.versaoToken).toEqual({ increment: 1 });
     });
 
@@ -213,7 +213,7 @@ describe('StudentController', () => {
       [{ email: '' }, 'Email não pode ser vazio'],
       [{ email: 'x' }, 'Email inválido'],
       [{ nome: '' }, 'Nome não pode ser vazio'],
-      [{ senha: '123' }, 'A senha precisa ter pelo menos 6 caracteres'],
+      [{ senha: '123' }, 'A senha precisa ter pelo menos 8 caracteres'],
     ])('returns 400 for %o before touching the database', async (body, erro) => {
       await executar(updateStudent, professorReq({ params: { id: '2' }, body }), res);
       expect(res.status).toHaveBeenCalledWith(400);

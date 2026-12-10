@@ -15,7 +15,7 @@ export type AlunoLista = {
   turmas: TurmaOpcao[];
 };
 
-const SENHA_MIN = 6;
+const SENHA_MIN = 8;
 
 /** Idade em anos completos a partir de "AAAA-MM-DD" (null se a data for inválida). */
 export function idadeEmAnos(data: string): number | null {

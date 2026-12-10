@@ -53,7 +53,7 @@ export const booleano = z.unknown().optional().transform(lerBooleano);
 
 // ─── Usuários (alunos e professores) ────────────────────────────────────────
 
-export const SENHA_MIN = 6; // mesma regra do cadastro público (AuthController)
+export const SENHA_MIN = 8; // vale para senhas novas (cadastro, redefinição, edição); o login aceita as antigas
 export const ERRO_SENHA = `A senha precisa ter pelo menos ${SENHA_MIN} caracteres`;
 
 export const email = (mensagemVazio: string) =>

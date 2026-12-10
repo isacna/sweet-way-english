@@ -45,7 +45,7 @@ export function SecaoConta() {
     if (nome.trim() !== perfil.nome) body.nome = nome.trim();
     if (email.trim().toLowerCase() !== perfil.email.toLowerCase()) body.email = email.trim();
     if (senha) {
-      if (senha.length < 6) return setMsg({ tom: "erro", texto: "A nova senha precisa ter pelo menos 6 caracteres." });
+      if (senha.length < 8) return setMsg({ tom: "erro", texto: "A nova senha precisa ter pelo menos 8 caracteres." });
       if (senha !== confirmar) return setMsg({ tom: "erro", texto: "As senhas não coincidem." });
       body.senha = senha;
     }

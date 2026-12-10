@@ -158,7 +158,7 @@ describe('legacy routes — role guards and validation', () => {
       ['post', '/api/submissoes/1/feedback', 'professor', { comentario: 'ok', nota: 'dez' }, 'Nota inválida'],
       ['post', '/api/professor/alunos', 'professor', { nome: 'A', email: 'a@t.com' }, 'Nome, email e senha são obrigatórios'],
       ['patch', '/api/professor/alunos/3', 'professor', { email: 'nao-e-email' }, 'Email inválido'],
-      ['patch', '/api/professor/me', 'professor', { senha: '123' }, 'A senha precisa ter pelo menos 6 caracteres'],
+      ['patch', '/api/professor/me', 'professor', { senha: '123' }, 'A senha precisa ter pelo menos 8 caracteres'],
     ])('%s %s (%s) %o → 400 "%s"', async (metodo, url, role, corpo, erro) => {
       const res = await request(app)[metodo](url).set('Authorization', como(role)).send(corpo);
       expect(res.status).toBe(400);
@@ -195,7 +195,7 @@ describe('legacy routes — role guards and validation', () => {
         .set('Authorization', como('professor'))
         .send({ nome: 'Ana', email: 'ana@t.com', senha: '  12  ' });
       expect(res.status).toBe(400);
-      expect(res.body).toEqual({ error: 'A senha precisa ter pelo menos 6 caracteres' });
+      expect(res.body).toEqual({ error: 'A senha precisa ter pelo menos 8 caracteres' });
     });
   });
 

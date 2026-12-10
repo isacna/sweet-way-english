@@ -3,6 +3,7 @@ import { prisma } from '../database/client.js';
 import { env } from '../config/env.js';
 import { caminhoAbsoluto, gravarNoDisco, removerDoDisco } from '../storage/arquivos.js';
 import { ErroNaoEncontrado } from './erros.js';
+import { captchaLigado } from '../http/middlewares/captcha.js';
 
 async function obterOuCriar() {
   return prisma.configuracaoApp.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } });
@@ -16,7 +17,12 @@ function urlDaLogo(config: { logoCaminho: string | null; atualizadoEm: Date }) {
 
 export async function configuracaoPublica() {
   const config = await obterOuCriar();
-  return { logoUrl: urlDaLogo(config), cadastroAberto: config.cadastroAberto };
+  return {
+    logoUrl: urlDaLogo(config),
+    cadastroAberto: config.cadastroAberto,
+    // Chave pública do captcha (Turnstile): o login, o cadastro e o "esqueci a senha" mostram o desafio com ela
+    captchaSiteKey: captchaLigado() ? env.TURNSTILE_SITE_KEY!.trim() : null,
+  };
 }
 
 /** O cadastro público (/cadastro) aceita novas contas? Sem a linha de configuração, aceita (o padrão). */

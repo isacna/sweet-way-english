@@ -15,6 +15,7 @@ import {
 } from "@/components/formStyles";
 import { apiFetch, limparUsuario, salvarUsuario } from "@/lib/api";
 import { useCadastroAberto } from "@/lib/configuracao";
+import { Captcha, useCaptcha } from "@/components/Captcha";
 
 function LoginPageContent() {
   const searchParams = useSearchParams();
@@ -26,6 +27,8 @@ function LoginPageContent() {
   const [carregando, setCarregando] = useState(false);
   // Um só login para alunos e professores: o backend diz o papel e a tela leva cada um para a sua área.
   const cadastroAberto = useCadastroAberto() === true;
+  // Anti-robô (Turnstile), quando o servidor tem as chaves
+  const captcha = useCaptcha();
 
   // Quem chega ao login vai entrar de novo (ou foi mandado para cá pelo proxy.ts por estar sem sessão):
   // o usuário em cache é descartado para nenhuma tela mostrar um nome antigo.
@@ -42,7 +45,7 @@ function LoginPageContent() {
       // O backend grava a sessão num cookie httpOnly; aqui só guardamos o usuário para a interface
       const res = await apiFetch("/auth/login", {
         method: "POST",
-        body: JSON.stringify({ email, senha }),
+        body: JSON.stringify({ email, senha, ...captcha.corpo }),
       });
 
       const data = await res.json();
@@ -50,6 +53,7 @@ function LoginPageContent() {
       if (!res.ok) {
         setErro(data.error || "Erro ao fazer login");
         setCarregando(false);
+        captcha.renovar(); // o token já foi usado: o próximo envio precisa de outro
         return;
       }
 
@@ -117,6 +121,10 @@ function LoginPageContent() {
           />
         </div>
 
+        {captcha.siteKey && (
+          <Captcha key={captcha.chave} siteKey={captcha.siteKey} onToken={captcha.setToken} onErro={setErro} />
+        )}
+
         {erro && (
           <p className={classeAvisoErro} role="alert">
             {erro}
@@ -125,7 +133,7 @@ function LoginPageContent() {
 
         <button
           type="submit"
-          disabled={carregando}
+          disabled={carregando || !captcha.pronto}
           className={`${classeBotaoAcao} mt-2 w-full`}
         >
           {carregando ? "Entrando..." : "Entrar"}

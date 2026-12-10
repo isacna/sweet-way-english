@@ -61,7 +61,7 @@ describe('Integration — HTTP API', () => {
     it('no longer exists (professors are created by the admin)', async () => {
       const res = await request(app)
         .post('/api/auth/register/professor')
-        .send({ nome: 'Ana', email: 'ana@t.com', senha: '123456' });
+        .send({ nome: 'Ana', email: 'ana@t.com', senha: '12345678' });
       expect(res.status).toBe(404);
       expect(prismaMock.usuario.create).not.toHaveBeenCalled();
     });
@@ -72,7 +72,7 @@ describe('Integration — HTTP API', () => {
       prismaMock.usuario.create.mockResolvedValue({ id: 2 });
       const res = await request(app)
         .post('/api/auth/register/aluno')
-        .send({ nome: 'Bob', email: 'bob@t.com', senha: '123456', dataNascimento: '1990-01-01' });
+        .send({ nome: 'Bob', email: 'bob@t.com', senha: '12345678', dataNascimento: '1990-01-01' });
       expect(res.status).toBe(201);
     });
 
@@ -80,7 +80,7 @@ describe('Integration — HTTP API', () => {
       prismaMock.usuario.create.mockRejectedValue(new Error('unique'));
       const res = await request(app)
         .post('/api/auth/register/aluno')
-        .send({ nome: 'Bob', email: 'dup@t.com', senha: '123456', dataNascimento: '1990-01-01' });
+        .send({ nome: 'Bob', email: 'dup@t.com', senha: '12345678', dataNascimento: '1990-01-01' });
       expect(res.status).toBe(400);
     });
 
@@ -88,7 +88,7 @@ describe('Integration — HTTP API', () => {
       prismaMock.configuracaoApp.findUnique.mockResolvedValueOnce({ cadastroAberto: false });
       const res = await request(app)
         .post('/api/auth/register/aluno')
-        .send({ nome: 'Bob', email: 'bob@t.com', senha: '123456', dataNascimento: '1990-01-01' });
+        .send({ nome: 'Bob', email: 'bob@t.com', senha: '12345678', dataNascimento: '1990-01-01' });
       expect(res.status).toBe(403);
       expect(res.body.error).toMatch(/cadastro .* está fechado/);
       expect(prismaMock.usuario.create).not.toHaveBeenCalled();

@@ -23,7 +23,7 @@ describe('ConfigController password and email rules', () => {
   it('rejects a short password when the professor edits their profile', async () => {
     await executar(updateProfessorMe, professor({ body: { senha: '123' } }), res);
     expect(res.status).toHaveBeenCalledWith(400);
-    expect(res.json.mock.calls[0][0].error).toMatch(/pelo menos 6/);
+    expect(res.json.mock.calls[0][0].error).toMatch(/pelo menos 8/);
     expect(prismaMock.usuario.update).not.toHaveBeenCalled();
   });
 

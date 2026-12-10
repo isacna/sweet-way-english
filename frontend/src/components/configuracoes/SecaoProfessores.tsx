@@ -45,7 +45,7 @@ function DialogoProfessor({
     e.preventDefault();
     setErro("");
     if (!nome.trim() || !email.trim()) return setErro("Informe nome e e-mail.");
-    if ((criando || senha) && senha.trim().length < 6) return setErro("A senha precisa ter pelo menos 6 caracteres.");
+    if ((criando || senha) && senha.trim().length < 8) return setErro("A senha precisa ter pelo menos 8 caracteres.");
     const body: Record<string, string | boolean> = {};
     if (criando) Object.assign(body, { nome: nome.trim(), email: email.trim(), senha });
     else {
@@ -89,7 +89,7 @@ function DialogoProfessor({
           id="prof-senha"
           rotulo={criando ? "Senha inicial" : "Nova senha"}
           opcional={!criando}
-          dica={criando ? "Mínimo de 6 caracteres. Peça para trocar no primeiro acesso." : "Deixe em branco para manter."}
+          dica={criando ? "Mínimo de 8 caracteres. Peça para trocar no primeiro acesso." : "Deixe em branco para manter."}
         >
           <input
             id="prof-senha"
