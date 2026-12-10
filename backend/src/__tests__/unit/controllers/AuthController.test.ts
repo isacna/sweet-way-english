@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const prismaMock = vi.hoisted(() => ({
   usuario: { findUnique: vi.fn(), create: vi.fn(), update: vi.fn() },
   tokenSenha: { findUnique: vi.fn(), create: vi.fn(), deleteMany: vi.fn(), updateMany: vi.fn() },
+  configuracaoApp: { findUnique: vi.fn() },
   $transaction: vi.fn(),
 }));
 const enviarEmailMock = vi.hoisted(() => vi.fn());
@@ -27,6 +28,7 @@ import {
   esqueciSenha,
   redefinirSenha,
   MSG_ESQUECI_SENHA,
+  MSG_CADASTRO_FECHADO,
 } from '../../../http/controllers/AuthController.js';
 import { mockReq, mockRes } from '../../helpers/mockReqRes.js';
 import { logger } from '../../../config/logger.js';
@@ -59,6 +61,21 @@ describe('AuthController', () => {
       expect(prismaMock.usuario.create).toHaveBeenCalledWith(
         expect.objectContaining({ data: expect.objectContaining({ papel: 'aluno', senha: 'hashed' }) })
       );
+    });
+
+    it('refuses with 403 and creates nothing when the signup is closed', async () => {
+      prismaMock.configuracaoApp.findUnique.mockResolvedValueOnce({ cadastroAberto: false });
+      await registerStudent({ body: adulto } as any, res);
+      expect(res.status).toHaveBeenCalledWith(403);
+      expect(res.json).toHaveBeenCalledWith({ error: MSG_CADASTRO_FECHADO });
+      expect(prismaMock.usuario.create).not.toHaveBeenCalled();
+    });
+
+    it('stays open when there is no settings row yet', async () => {
+      prismaMock.configuracaoApp.findUnique.mockResolvedValueOnce(null);
+      prismaMock.usuario.create.mockResolvedValue({ id: 2 });
+      await registerStudent({ body: adulto } as any, res);
+      expect(res.status).toHaveBeenCalledWith(201);
     });
 
     it('normalizes email to lowercase', async () => {

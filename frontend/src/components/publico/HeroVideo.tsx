@@ -6,13 +6,19 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { preload } from "react-dom";
 import s from "./HeroVideo.module.css";
 import { VIDEO_FUNDO, VideoFundo } from "./VideoFundo";
+import { useCadastroAberto } from "@/lib/configuracao";
 
-const links = [
-  { href: "/cadastro", rotulo: "Curso A1" },
-  { href: "/teste-de-nivel", rotulo: "Teste de nível" },
-  { href: "/login?tipo=professor", rotulo: "Professoras" },
-  { href: "/login?tipo=aluno", rotulo: "Entrar" },
-];
+// Alunos e professoras entram pela mesma tela de login. Com o cadastro fechado pelo admin, somem os links de criar conta.
+// Fechado, o botão de destaque do menu vira "Entrar" (e sai da lista, para não aparecer duas vezes).
+function linksDoMenu(cadastroAberto: boolean) {
+  return cadastroAberto
+    ? [
+        { href: "/cadastro", rotulo: "Curso A1" },
+        { href: "/teste-de-nivel", rotulo: "Teste de nível" },
+        { href: "/login", rotulo: "Entrar" },
+      ]
+    : [{ href: "/teste-de-nivel", rotulo: "Teste de nível" }];
+}
 
 // ─── Título que se redigita alternando português e inglês ───────────────────
 
@@ -91,6 +97,11 @@ export function HeroVideo() {
     return () => clearTimeout(t);
   }, []);
 
+  // Até a configuração chegar, a página mostra o cadastro (o HTML pré-gerado é o da escola aberta).
+  const cadastroAberto = useCadastroAberto() !== false;
+  const links = linksDoMenu(cadastroAberto);
+  const destaque = cadastroAberto ? { href: "/cadastro", rotulo: "Criar conta" } : { href: "/login", rotulo: "Entrar" };
+
   return (
     <div className={`${s.stage} ${animando ? s.anim : ""}`}>
       <VideoFundo className={s.video} />
@@ -115,8 +126,8 @@ export function HeroVideo() {
             ))}
           </ul>
 
-          <Link href="/cadastro" className={s.cta}>
-            <span>Criar conta</span>
+          <Link href={destaque.href} className={s.cta}>
+            <span>{destaque.rotulo}</span>
           </Link>
 
           <label htmlFor="menu-home" className={s.burger} aria-hidden>
@@ -132,8 +143,8 @@ export function HeroVideo() {
                   {l.rotulo}
                 </Link>
               ))}
-              <Link href="/cadastro" className={s.cta}>
-                <span>Criar conta</span>
+              <Link href={destaque.href} className={s.cta}>
+                <span>{destaque.rotulo}</span>
               </Link>
             </div>
           </div>
@@ -147,10 +158,16 @@ export function HeroVideo() {
             </p>
           </div>
           <div className={s.actions}>
-            <Link href="/cadastro" className={s.primary}>
-              <span>Começar o curso A1</span>
-            </Link>
-            <Link href="/login?tipo=aluno" className={s.secondary}>
+            {cadastroAberto ? (
+              <Link href="/cadastro" className={s.primary}>
+                <span>Começar o curso A1</span>
+              </Link>
+            ) : (
+              <Link href="/teste-de-nivel" className={s.primary}>
+                <span>Fazer o teste de nível</span>
+              </Link>
+            )}
+            <Link href="/login" className={s.secondary}>
               <span>Já tenho conta</span>
             </Link>
           </div>

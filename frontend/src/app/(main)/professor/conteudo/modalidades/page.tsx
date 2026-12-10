@@ -38,7 +38,7 @@ export default function ModalidadesConteudoPage() {
   const carregar = useCallback(async () => {
     const res = await apiFetch("/conteudo/conjuntos").catch(() => null);
     if (!res) return setErro("Sem conexão com o servidor.");
-    if (res.status === 401 || res.status === 403) return router.replace("/login?tipo=professor");
+    if (res.status === 401 || res.status === 403) return router.replace("/login");
     if (!res.ok) return setErro("Não foi possível carregar as modalidades.");
     setConjuntos((await res.json()) as ConjuntoResumo[]);
   }, [router]);
@@ -46,7 +46,7 @@ export default function ModalidadesConteudoPage() {
   const carregarPropostas = useCallback(async () => {
     const res = await apiFetch("/conteudo/redacoes").catch(() => null);
     if (!res) return setErroPropostas("Sem conexão com o servidor.");
-    if (res.status === 401 || res.status === 403) return router.replace("/login?tipo=professor");
+    if (res.status === 401 || res.status === 403) return router.replace("/login");
     if (!res.ok) return setErroPropostas("Não foi possível carregar as propostas de redação.");
     setPropostas((await res.json()) as PropostaRedacaoResumo[]);
   }, [router]);

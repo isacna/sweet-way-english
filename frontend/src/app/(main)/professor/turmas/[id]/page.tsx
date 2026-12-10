@@ -63,7 +63,7 @@ function TurmaDetalheConteudo() {
     setErro("");
     const res = await apiFetch(`/turmas/${id}`).catch(() => null);
     if (res?.status === 401) {
-      router.replace("/login?tipo=professor");
+      router.replace("/login");
       return;
     }
     if (!res?.ok) {

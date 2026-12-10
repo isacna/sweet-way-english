@@ -71,7 +71,7 @@ export default function ProfessorDashboardPage() {
       apiFetch("/professor/redacoes?status=enviada").catch(() => null),
     ]);
     if (resTurmas?.status === 401 || resTurmas?.status === 403) {
-      router.replace("/login?tipo=professor");
+      router.replace("/login");
       return;
     }
     if (!resTurmas?.ok) {

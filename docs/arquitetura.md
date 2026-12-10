@@ -138,7 +138,8 @@ Todas as rotas estão sob o prefixo `/api`. Rotas autenticadas exigem o header `
 
 | Método | Rota | Descrição | Auth |
 |--------|------|-----------|------|
-| `GET` | `/api/configuracoes` | Obter configurações da plataforma (logo) | Não |
+| `GET` | `/api/configuracoes` | Obter configurações da plataforma (logo, cadastro aberto) | Não |
+| `PATCH` | `/api/configuracoes` | Abrir/fechar o cadastro público de alunos (`cadastroAberto`), admin | Sim |
 | `PATCH` | `/api/configuracoes/logo` | Upload de logo (multipart `logo`) | Sim |
 | `GET` | `/api/professor/me` | Perfil do professor logado | Sim |
 | `PATCH` | `/api/professor/me` | Atualizar perfil do professor | Sim |
@@ -219,7 +220,7 @@ frontend/src/
 │   ├── robots.ts, sitemap.ts           # /robots.txt e /sitemap.xml
 │   └── (main)/                         # Route group com layout compartilhado
 │       ├── home/page.tsx               # Endereço antigo: redireciona /home → / (308)
-│       ├── login/page.tsx              # Formulário de login (?tipo=aluno|professor)
+│       ├── login/page.tsx              # Login único (alunos e professores; o papel vem do backend)
 │       ├── professor/                  # Área restrita ao professor
 │       │   ├── layout.tsx              # Verifica auth + TeacherNav
 │       │   ├── page.tsx                # Dashboard do professor
@@ -266,8 +267,8 @@ frontend/src/
 Público                  Professor                          Aluno
 ──────────────────       ──────────────────────────────     ──────────────────────────
 /home                    /professor                         /aluno
-/login?tipo=professor    /professor/turmas                  /aluno/turmas
-/login?tipo=aluno        /professor/turmas/nova             /aluno/turmas/[id]
+/login                   /professor/turmas                  /aluno/turmas
+/cadastro                /professor/turmas/nova             /aluno/turmas/[id]
                          /professor/turmas/[id]             /aluno/atividades/[id]
                          /professor/atividade/nova          /aluno/materiais
                          /professor/alunos                  /aluno/feedbacks

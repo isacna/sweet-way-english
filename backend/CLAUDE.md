@@ -77,7 +77,7 @@ Routes are split into individual files under `src/http/routes/`, each with its o
 #### Auth — `auth.routes.ts` (public)
 | Method | Path | Description |
 |--------|------|-------------|
-| `POST` | `/api/auth/register/aluno` | Public signup, always creates an `aluno`; requires `dataNascimento`, and minors (<18) also need `responsavelNome`, `responsavelEmail`, `consentimentoResponsavel: true` (LGPD art. 14) |
+| `POST` | `/api/auth/register/aluno` | Public signup, always creates an `aluno`; 403 when the admin closed it (`ConfiguracaoApp.cadastroAberto`); requires `dataNascimento`, and minors (<18) also need `responsavelNome`, `responsavelEmail`, `consentimentoResponsavel: true` (LGPD art. 14) |
 | `POST` | `/api/auth/login` | Login: sets the `sw_sessao` cookie and returns `{ token, user }` (`token` only for API clients) |
 | `POST` | `/api/auth/logout` | Clears the session cookie (no auth needed) |
 | `GET` | `/api/auth/me` | `{ user }` of the current session, same shape as login; 401 without a valid session |
@@ -139,7 +139,8 @@ There is no public professor signup: professors are created by an admin. Signup,
 #### Config & Admin — `admin.routes.ts`
 | Method | Path | Description |
 |--------|------|-------------|
-| `GET` | `/api/configuracoes` | Get app configuration (public) |
+| `GET` | `/api/configuracoes` | App configuration (public): `{ logoUrl, cadastroAberto }` |
+| `PATCH` | `/api/configuracoes` | `{ cadastroAberto: boolean }`: opens/closes the public student signup, admin |
 | `GET` | `/api/configuracoes/logo` | The school logo (public; the only public upload). `GET /api/configuracoes` returns `logoUrl` = this absolute URL with `?v=<timestamp>` |
 | `PATCH` | `/api/configuracoes/logo` | Upload logo (multipart `logo`, PNG/JPEG/GIF/WebP checked by bytes), admin |
 | `GET` | `/api/professor/me` | Get professor profile, `requireRole('professor')` |

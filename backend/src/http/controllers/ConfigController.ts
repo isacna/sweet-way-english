@@ -20,12 +20,19 @@ const novoProfessorSchema = z.object({
 });
 const edicaoSchema = edicaoUsuarioSchema({ aparar: true });
 const paramsId = z.object({ id: id() });
+const configSchema = z.object({ cadastroAberto: z.boolean({ error: 'Informe cadastroAberto (true ou false)' }) });
 
 // ─── Configuração da aplicação ──────────────────────────────────────────────
 
 /** GET /configuracoes (público) */
 export async function getConfig(_req: Request, res: Response) {
   res.json(await configuracao.configuracaoPublica());
+}
+
+/** PATCH /configuracoes — requireAdmin. Hoje só abre/fecha o cadastro público de alunos. */
+export async function updateConfig(req: AuthRequest, res: Response) {
+  const { cadastroAberto } = validar(configSchema, req.body);
+  res.json(await configuracao.definirCadastroAberto(cadastroAberto));
 }
 
 /** GET /configuracoes/logo — a logo é o único upload público (aparece antes do login). */

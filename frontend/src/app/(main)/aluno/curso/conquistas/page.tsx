@@ -101,7 +101,7 @@ export default function ConquistasPage() {
       ]);
       if (cancelled) return;
       if (resConquistas?.status === 401 || resCertificados?.status === 401) {
-        router.replace("/login?tipo=aluno");
+        router.replace("/login");
         return;
       }
       if (!resConquistas?.ok || !resCertificados?.ok) {

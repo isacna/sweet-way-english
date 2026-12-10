@@ -29,7 +29,7 @@ function MateriaisAlunoConteudo() {
       const res = await apiFetch("/turmas").catch(() => null);
       if (cancelled) return;
       if (res?.status === 401) {
-        router.replace("/login?tipo=aluno");
+        router.replace("/login");
         return;
       }
       if (!res?.ok) {

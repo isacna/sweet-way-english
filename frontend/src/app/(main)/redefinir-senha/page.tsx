@@ -80,7 +80,7 @@ function RedefinirSenhaContent() {
         <p role="status" className={`mt-4 mb-6 ${classeAvisoSucesso}`}>
           Pronto! Sua senha foi alterada. Entre com a nova senha.
         </p>
-        <Link href="/login?tipo=aluno" className={`${classeBotaoAcao} w-full`}>
+        <Link href="/login" className={`${classeBotaoAcao} w-full`}>
           Ir para o login
         </Link>
       </>
@@ -145,7 +145,7 @@ function RedefinirSenhaContent() {
       </form>
 
       <p className="mt-6 text-center text-sm text-ink-soft">
-        <Link href="/login?tipo=aluno" className={classeLinkSuave}>
+        <Link href="/login" className={classeLinkSuave}>
           Voltar para o login
         </Link>
       </p>
@@ -155,7 +155,7 @@ function RedefinirSenhaContent() {
 
 export default function RedefinirSenhaPage() {
   return (
-    <AuthShell link={{ href: "/login?tipo=aluno", rotulo: "Entrar" }}>
+    <AuthShell link={{ href: "/login", rotulo: "Entrar" }}>
       <Suspense fallback={null}>
         <RedefinirSenhaContent />
       </Suspense>

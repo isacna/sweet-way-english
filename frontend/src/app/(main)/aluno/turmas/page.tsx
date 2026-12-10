@@ -20,7 +20,7 @@ export default function AlunoTurmasPage() {
   const carregar = useCallback(async () => {
     const res = await apiFetch("/turmas").catch(() => null);
     if (res?.status === 401 || res?.status === 403) {
-      router.replace("/login?tipo=aluno");
+      router.replace("/login");
       return;
     }
     if (!res?.ok) {

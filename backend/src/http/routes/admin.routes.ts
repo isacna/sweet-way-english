@@ -3,6 +3,7 @@ import { authenticateToken, requireAdmin, requireRole } from '../middlewares/aut
 import { receberArquivo } from '../middlewares/upload.js';
 import {
   getConfig,
+  updateConfig,
   getLogo,
   uploadLogo,
   getProfessorMe,
@@ -18,6 +19,7 @@ import { h } from '../asyncHandler.js';
 const router = Router();
 
 router.get('/configuracoes', h(getConfig));
+router.patch('/configuracoes', authenticateToken, requireAdmin, h(updateConfig));
 // Logo: o único upload público (aparece antes do login)
 router.get('/configuracoes/logo', h(getLogo));
 router.patch('/configuracoes/logo', authenticateToken, requireAdmin, receberArquivo('logo', { somenteImagem: true }), h(uploadLogo));

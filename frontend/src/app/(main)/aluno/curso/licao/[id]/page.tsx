@@ -26,7 +26,7 @@ function CarregadorLicao({ id }: { id: string }) {
         const res = await apiFetch(`/curso/licoes/${encodeURIComponent(id)}`);
         if (cancelled) return;
         if (res.status === 401) {
-          router.replace("/login?tipo=aluno");
+          router.replace("/login");
           return;
         }
         if (res.status === 404) {

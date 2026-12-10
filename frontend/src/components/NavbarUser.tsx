@@ -50,12 +50,12 @@ export function NavbarUser({ mobileNav, variante = "barra", compacto = false, va
   useEffect(() => {
     if (!validar) return;
     let cancelado = false;
-    const tipoAntes = getStoredUser()?.role === "professor" ? "professor" : "aluno";
     validarSessao()
       .then((u) => {
         if (cancelado) return;
         if (!u) {
-          window.location.href = `/login?tipo=${tipoAntes}`;
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- recarga completa: sem sessão, nada do estado da tela pode sobrar
+          window.location.href = "/login";
           return;
         }
         setValidado(true);
@@ -90,10 +90,9 @@ export function NavbarUser({ mobileNav, variante = "barra", compacto = false, va
   }, [aberto]);
 
   async function sair() {
-    const u = getStoredUser();
     await encerrarSessao();
-    const tipo = u?.role === "professor" ? "professor" : "aluno";
-    window.location.href = `/login?tipo=${tipo}`;
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- recarga completa: sem sessão, nada do estado da tela pode sobrar
+    window.location.href = "/login";
   }
 
   const u = montado ? getStoredUser() : null;

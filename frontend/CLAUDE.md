@@ -65,8 +65,8 @@ See `.env.example` (copy to `.env.local`). Nothing there reaches the browser, wh
 Uses a `(main)` route group for shared layout. Two separate role-based areas:
 - `/aluno/*` — Student dashboard, classes, activities, feedback, materials
 - `/professor/*` — Teacher dashboard, class/activity management, grading, student management
-- `/login?tipo=aluno|professor` — Auth entry point (`&cadastro=ok` shows the post-signup success message)
-- `/cadastro` — Public student signup (`POST /auth/register/aluno`); under-18s must fill guardian name/email + LGPD consent
+- `/login` — Single auth entry point for students and teachers (the backend returns the role and the page sends each to their area; `?cadastro=ok` shows the post-signup success message)
+- `/cadastro` — Public student signup (`POST /auth/register/aluno`); under-18s must fill guardian name/email + LGPD consent. The admin can close it (Configurações → "Cadastro de alunos"): then `/cadastro` shows a closed notice and the "Criar conta" links (login, home, placement-test result) are hidden via `useCadastroAberto()` from `lib/configuracao.ts`
 - `/esqueci-senha` — e-mail form (`POST /auth/esqueci-senha`), always shows the same generic success message; linked from the login page ("Esqueci minha senha")
 - `/lembretes/cancelar?token=` — public page behind the unsubscribe link of the study-reminder e-mails; on load it calls `POST /lembretes/cancelar` and shows the result (no login). Its `layout.tsx` sets `referrer: no-referrer` and `noindex`
 - `/certificado/[codigo]` — public certificate check (see the course section)
@@ -103,7 +103,7 @@ The session is the httpOnly cookie `sw_sessao`, set by the backend on login. JS 
 The helpers also drop a legacy `token` key.
 
 **Route guard: `src/proxy.ts`** (Next 16's name for `middleware.ts`; named export `proxy`, matcher `/aluno`, `/aluno/:path*`, `/professor`, `/professor/:path*`). It runs before rendering:
-- no `sw_sessao` cookie, an unreadable one, or a JWT whose `exp` has passed → redirect to `/login?tipo=aluno|professor` (by area), so a logged-out visitor never sees the page;
+- no `sw_sessao` cookie, an unreadable one, or a JWT whose `exp` has passed → redirect to `/login`, so a logged-out visitor never sees the page;
 - it **decodes** the JWT payload (the frontend has no secret, so there is no signature check) and sends `role: "aluno"` away from `/professor/*` to `/aluno`, and `role: "professor"` away from `/aluno/*` to `/professor`.
 
 The backend still checks the signature, `versaoToken` and role on every call. A well-formed but revoked cookie (password changed) passes the proxy; then `NavbarUser` (`validarSessao()` on mount) and the pages' 401 handling send the user to the login. Pages don't need a `getStoredUser()` guard. No page has one anymore: the class-management pages redirect only when the API answers 401. Use the cached user only for display (`NavbarUser`, the lesson draft key). The login page clears the cached user on mount. Any 401 from `apiFetch` also clears it.
@@ -166,7 +166,7 @@ Legacy area rebuilt in F3 on a shared kit. Pages stay thin; pieces live in:
 - `components/painel/Dialogo.tsx` — `Dialogo` (modal: focus trapped, Esc closes, focus returns to the opener, body scroll locked, bottom sheet on phones that closes by dragging its header down; `bloquearFechar` while a request runs), `AcoesDialogo`, `ConfirmarDialogo` (destructive confirmation; focus starts on Cancelar; shows the API error inside). Never use `alert()`/`confirm()`
 - `components/turmas/` — `tipos.ts` (API shapes), `status.ts` (`seloEntregaProfessora`, `situacaoAluno`, `podeEnviar`, `prazo`, `dataHoraCurta`), `CodigoConvite` (copy button, compact variant), `MuralAvisos` (teacher: create in a dialog, delete with confirmation; student: read-only; only http(s) links become `<a>`), `CamposAtividade` (+ `validarAtividade`, `corpoAtividade`: JSON, or multipart when there is an attachment), `PainelAtividade` (teacher activity detail: delivery progress, who is missing, submissions grouped per student with older attempts collapsed, edit form with attachment replace/remove), `CartaoEntrega` (grade with nota+comentário, or Aprovar / "Pedir nova entrega" with confirmation; also exports `ConteudoEntrega`, `CaixaFeedback` used by the student page), `Materiais` (`ItemMaterial`, `FiltrosMateriais`, `TIPOS_MATERIAL`), `DialogoNovoMaterial` (Arquivo | Link)
 - `components/alunos/DialogosAluno.tsx` — create (minor → guardian + consent) and edit student dialogs
-- `components/configuracoes/` — `SecaoConta` (own profile/password; refreshes the cached user), `SecaoLogo` (admin; shows the logo by its relative `/api/configuracoes/logo` path), `SecaoProfessores` (admin: create/edit/delete, promote student)
+- `components/configuracoes/` — `SecaoConta` (own profile/password; refreshes the cached user), `SecaoLogo` (admin; shows the logo by its relative `/api/configuracoes/logo` path), `SecaoCadastro` (admin: open/close the public signup), `SecaoProfessores` (admin: create/edit/delete, promote student)
 
 Rules the backend enforces and the UI mirrors: a student is in one class at a time; a new submission only after a rejection (`reprovado`); `corrigido` (graded) can only be rejected, which deletes the grade; `aprovado`/`reprovado` are final. `/professor/turmas/[id]?atividade=<id>` opens the activity panel (the dashboard "Para corrigir" queue links there). Teacher and student pages use `accent` (violet); `sky` only for the audio material icon.
 

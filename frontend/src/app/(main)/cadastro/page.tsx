@@ -13,6 +13,7 @@ import {
   classeRotulo,
 } from "@/components/formStyles";
 import { apiFetch } from "@/lib/api";
+import { useCadastroAberto } from "@/lib/configuracao";
 
 const IDADE_MAIORIDADE = 18;
 
@@ -41,6 +42,7 @@ export default function CadastroPage() {
   const [consentimento, setConsentimento] = useState(false);
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
+  const cadastroAberto = useCadastroAberto();
 
   const idade = dataNascimento ? idadeEm(dataNascimento) : null;
   const menor = idade !== null && idade >= 0 && idade < IDADE_MAIORIDADE;
@@ -105,15 +107,36 @@ export default function CadastroPage() {
         setCarregando(false);
         return;
       }
-      router.push("/login?tipo=aluno&cadastro=ok");
+      router.push("/login?cadastro=ok");
     } catch {
       setErro("Não foi possível conectar ao servidor.");
       setCarregando(false);
     }
   }
 
+  // Fechado pelo admin (Configurações): sem formulário. O backend recusa o cadastro do mesmo jeito.
+  if (cadastroAberto === false) {
+    return (
+      <AuthShell link={{ href: "/login", rotulo: "Entrar" }}>
+        <h1 className="text-[1.9rem] font-semibold leading-tight tracking-[-0.015em] text-white">Cadastro fechado</h1>
+        <p className="mt-1.5 mb-6 text-ink-soft">
+          No momento a escola não está aceitando novas contas pelo site. Fale com a escola para receber seu acesso.
+        </p>
+        <Link href="/login" className={`${classeBotaoAcao} w-full`}>
+          Já tenho conta
+        </Link>
+        <p className="mt-6 text-center text-sm text-ink-soft">
+          Quer saber seu nível?{" "}
+          <Link href="/teste-de-nivel" className={classeLinkSuave}>
+            Faça o teste de nível
+          </Link>
+        </p>
+      </AuthShell>
+    );
+  }
+
   return (
-    <AuthShell link={{ href: "/login?tipo=aluno", rotulo: "Entrar" }}>
+    <AuthShell link={{ href: "/login", rotulo: "Entrar" }}>
               <h1 className="text-[1.9rem] font-semibold leading-tight tracking-[-0.015em] text-white">Criar conta</h1>
               <p className="mt-1.5 mb-6 text-ink-soft">Cadastro de aluno — é grátis.</p>
 
@@ -272,7 +295,7 @@ export default function CadastroPage() {
 
               <p className="mt-6 text-sm text-center text-ink-soft">
                 Já tem conta?{" "}
-                <Link href="/login?tipo=aluno" className={classeLinkSuave}>
+                <Link href="/login" className={classeLinkSuave}>
                   Entrar
                 </Link>
               </p>

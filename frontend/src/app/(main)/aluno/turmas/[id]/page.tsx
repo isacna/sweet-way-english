@@ -43,7 +43,7 @@ export default function AlunoTurmaDetalhePage() {
       const resT = await apiFetch(`/turmas/${id}`).catch(() => null);
       if (cancelled) return;
       if (resT?.status === 401) {
-        router.replace("/login?tipo=aluno");
+        router.replace("/login");
         return;
       }
       if (!resT?.ok) {

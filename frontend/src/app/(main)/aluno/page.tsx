@@ -70,7 +70,7 @@ export default function AlunoDashboardPage() {
       ]);
       if (cancelled) return;
       if (resTurmas?.status === 401) {
-        router.replace("/login?tipo=aluno");
+        router.replace("/login");
         return;
       }
       if (!resTurmas?.ok) {

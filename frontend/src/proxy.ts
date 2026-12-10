@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 /**
  * Guarda de rotas (Next 16: `proxy.ts`, antigo `middleware.ts`). Roda antes de renderizar `/aluno/*` e `/professor/*`:
- * - sem o cookie `sw_sessao` (ou com o JWT já vencido) → `/login?tipo=aluno|professor`;
+ * - sem o cookie `sw_sessao` (ou com o JWT já vencido) → `/login` (o mesmo para alunos e professores);
  * - aluno em `/professor/*` → `/aluno`; professor em `/aluno/*` → `/professor`.
  *
  * O JWT só é DECODIFICADO, não verificado: o frontend não tem o segredo. Isto só evita mostrar a tela errada;
@@ -36,9 +36,7 @@ export function proxy(request: NextRequest) {
   const vencido = typeof payload?.exp === "number" && payload.exp * 1000 <= Date.now();
 
   if (!payload || vencido) {
-    const login = new URL("/login", request.url);
-    login.searchParams.set("tipo", area);
-    return NextResponse.redirect(login);
+    return NextResponse.redirect(new URL("/login", request.url));
   }
 
   const papel = payload.role === "professor" ? "professor" : payload.role === "aluno" ? "aluno" : null;

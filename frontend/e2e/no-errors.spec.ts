@@ -4,8 +4,7 @@ import { test, expect, type Page } from "@playwright/test";
 const PUBLIC_PAGES = [
   { path: "/", name: "Home" },
   { path: "/cadastro", name: "Cadastro" },
-  { path: "/login?tipo=aluno", name: "Login Aluno" },
-  { path: "/login?tipo=professor", name: "Login Professor" },
+  { path: "/login", name: "Login" },
   { path: "/esqueci-senha", name: "Esqueci minha senha" },
   { path: "/redefinir-senha?token=abc", name: "Redefinir senha" },
 ];
@@ -15,6 +14,16 @@ const CONSOLE_ERROR_TYPES = ["error"];
 
 // Network responses that indicate a broken page
 const FAILING_STATUS_CODES = [500, 502, 503, 504];
+
+// Este spec sobe só o frontend, sem backend. Home, login e cadastro leem `GET /api/configuracoes` (logo e cadastro
+// aberto): a rota é simulada aqui para o teste olhar só os erros da própria página.
+async function simularConfiguracao(page: Page, cadastroAberto = true) {
+  await page.route("**/api/configuracoes", (route) => route.fulfill({ json: { logoUrl: null, cadastroAberto } }));
+}
+
+test.beforeEach(async ({ page }) => {
+  await simularConfiguracao(page);
+});
 
 function collectErrors(page: Page) {
   const consoleErrors: string[] = [];
@@ -129,22 +138,38 @@ test("robots.txt and sitemap.xml are served", async ({ request }) => {
 });
 
 test("login is kept out of search results", async ({ page }) => {
-  await page.goto("/login?tipo=aluno");
+  await page.goto("/login");
   expect(await page.locator('meta[name="robots"]').getAttribute("content")).toContain("noindex");
   await expect(page).toHaveTitle("Entrar | Sweet Way English");
 });
 
 // proxy.ts: sem o cookie de sessão, as áreas logadas redirecionam no servidor (a página nem chega a renderizar)
-for (const { path, tipo } of [
-  { path: "/aluno/curso", tipo: "aluno" },
-  { path: "/aluno", tipo: "aluno" },
-  { path: "/professor/progresso", tipo: "professor" },
-]) {
+for (const path of ["/aluno/curso", "/aluno", "/professor/progresso"]) {
   test(`"${path}" without a session redirects to the login before rendering`, async ({ page }) => {
     const response = await page.goto(path);
     expect(new URL(page.url()).pathname).toBe("/login");
-    expect(new URL(page.url()).searchParams.get("tipo")).toBe(tipo);
+    // Um só login para alunos e professores: o endereço não diz o tipo de conta
+    expect(new URL(page.url()).search).toBe("");
     // O documento recebido já é o login: o redirecionamento veio do servidor, não do JS da página
     expect(response?.request().redirectedFrom()?.url()).toContain(path);
   });
 }
+
+// Cadastro fechado pelo admin (Configurações → "Cadastro de alunos"): somem os "Criar conta" e /cadastro avisa
+test("closed signup hides every \"Criar conta\" and /cadastro shows a notice", async ({ page }) => {
+  await page.unrouteAll();
+  await simularConfiguracao(page, false);
+
+  await page.goto("/login");
+  await expect(page.getByRole("heading", { name: "Entrar" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Início" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Criar conta" })).toHaveCount(0);
+
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Fazer o teste de nível" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Criar conta|Começar o curso A1/ })).toHaveCount(0);
+
+  await page.goto("/cadastro");
+  await expect(page.getByRole("heading", { name: "Cadastro fechado" })).toBeVisible();
+  await expect(page.locator("form")).toHaveCount(0);
+});

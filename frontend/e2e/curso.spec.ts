@@ -154,7 +154,7 @@ test("aluno: cadastro (menor), login, trilha, lição 1 completa e trilha atuali
   await page.locator("#responsavelEmail").fill(`resp-${sufixo}@teste.com`);
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Criar conta" }).click();
-  await page.waitForURL(/\/login\?tipo=aluno&cadastro=ok/);
+  await page.waitForURL(/\/login\?cadastro=ok/);
 
   // Login pela interface
   await page.locator("#email").fill(aluno.email);
@@ -222,7 +222,7 @@ test("aluno: cadastro (menor), login, trilha, lição 1 completa e trilha atuali
 
 test("aluno: revisão vazia e dashboard com o card do curso", async ({ page }) => {
   const erros = vigiarErros(page);
-  await page.goto("/login?tipo=aluno");
+  await page.goto("/login");
   await page.locator("#email").fill(aluno.email);
   await page.locator("#senha").fill(aluno.senha);
   await page.getByRole("button", { name: /^Entrar$/ }).click();
@@ -264,7 +264,7 @@ test("aluno: teste do módulo 1 pela interface (lições 2–6 concluídas pela 
     teste.formas.flatMap((f: { itens: ExercicioCompleto[] }) => f.itens).map((i: ExercicioCompleto) => [i.id, i])
   );
 
-  await page.goto("/login?tipo=aluno");
+  await page.goto("/login");
   await page.locator("#email").fill(aluno.email);
   await page.locator("#senha").fill(aluno.senha);
   await page.getByRole("button", { name: /^Entrar$/ }).click();
@@ -290,7 +290,7 @@ test("aluno: teste do módulo 1 pela interface (lições 2–6 concluídas pela 
 
 test("professora: conteúdo, editor de lição e progresso", async ({ page }) => {
   const erros = vigiarErros(page);
-  await page.goto("/login?tipo=professor");
+  await page.goto("/login");
   await page.locator("#email").fill(PROFESSOR.email);
   await page.locator("#senha").fill(PROFESSOR.senha);
   await page.getByRole("button", { name: /^Entrar$/ }).click();
@@ -345,7 +345,7 @@ test("professora: conteúdo, editor de lição e progresso", async ({ page }) =>
 
 test("sessão: cookie httpOnly, nada de token no localStorage e sair encerra a sessão", async ({ page }) => {
   const erros = vigiarErros(page);
-  await page.goto("/login?tipo=aluno");
+  await page.goto("/login");
   await page.locator("#email").fill(aluno.email);
   await page.locator("#senha").fill(aluno.senha);
   await page.getByRole("button", { name: /^Entrar$/ }).click();
@@ -365,7 +365,7 @@ test("sessão: cookie httpOnly, nada de token no localStorage e sair encerra a s
   // Sair: o servidor apaga o cookie e o cache local some
   await page.getByRole("button", { name: new RegExp(aluno.nome) }).click();
   await page.getByRole("menuitem", { name: "Sair da conta" }).click();
-  await page.waitForURL(/\/login\?tipo=aluno/);
+  await page.waitForURL(/\/login$/);
   expect((await page.context().cookies()).find((c) => c.name === "sw_sessao")).toBeUndefined();
   expect(await page.evaluate(() => localStorage.getItem("user"))).toBeNull();
   expect(erros, erros.join("\n")).toEqual([]);
@@ -373,20 +373,20 @@ test("sessão: cookie httpOnly, nada de token no localStorage e sair encerra a s
 
 test("sessão: usuário em cache com cookie vencido volta para o login", async ({ page }) => {
   // Simula um cache antigo (inclusive o `token` da versão anterior) sem cookie de sessão
-  await page.goto("/login?tipo=aluno");
+  await page.goto("/login");
   await page.evaluate((u) => {
     localStorage.setItem("token", "antigo");
     localStorage.setItem("user", JSON.stringify({ id: 999999, nome: u.nome, email: u.email, role: "aluno" }));
   }, aluno);
   await page.goto("/aluno");
-  await page.waitForURL(/\/login\?tipo=aluno/);
+  await page.waitForURL(/\/login$/);
   expect(await page.evaluate(() => localStorage.getItem("user"))).toBeNull();
   expect(await page.evaluate(() => localStorage.getItem("token"))).toBeNull();
 });
 
 test("recuperar senha: telas enviam sem erros (o fluxo completo é testado no backend)", async ({ page }) => {
   const erros = vigiarErros(page);
-  await page.goto("/login?tipo=aluno");
+  await page.goto("/login");
   await page.getByRole("link", { name: "Esqueci minha senha" }).click();
   await page.waitForURL(/\/esqueci-senha$/);
   await page.locator("#email").fill(aluno.email);
