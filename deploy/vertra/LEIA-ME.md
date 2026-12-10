@@ -12,7 +12,9 @@ Endereço: `https://sweetway.ny2.vertraweb.app`.
 ## Como sobe
 
 - `package.json` da raiz: o `postinstall` roda `npm ci` em `backend/` e `frontend/` (com devDependencies, por causa do
-  `tsc` e do `next build`); `build` compila o backend e roda `preparar.mjs` (`next build` com
+  `tsc` e do `next build`); `build` primeiro roda `garantir-dependencias.mjs` (a plataforma guarda a instalação em
+  cache pelo `package.json` da raiz, então uma dependência nova só em `backend/` ou `frontend/` não seria instalada:
+  o script compara o hash de cada `package-lock.json` e roda `npm ci` quando mudou), depois compila o backend e roda `preparar.mjs` (`next build` com
   `BACKEND_URL=http://127.0.0.1:3333` e cópia de `static/` e `public/` para o standalone); `start` roda `iniciar.mjs`.
 - `iniciar.mjs`: força `NODE_ENV=production` (a plataforma não deixa definir), grava os certificados do banco num
   diretório temporário, roda `prisma migrate deploy`, o seed quando `SEED_ON_START=1`, e então o backend em
