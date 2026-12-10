@@ -250,6 +250,20 @@ No piloto qualquer professor (admin ou não) vê esse grupo, porque esses alunos
 ## Notas de implementação (detalhes não previstos acima)
 
 
+### Níveis do curso por turma e por aluno
+O que cada aluno vê na trilha (`domain/acessoNiveis.ts`): a regra do próprio aluno, se houver (sobrepõe a turma);
+senão a soma das turmas dele (uma turma sem regra libera tudo); sem turma e sem regra, todos os níveis publicados.
+`carregarTrilha` filtra os níveis antes do desbloqueio, então o nível escondido some da trilha e das rotas de lição,
+exercício, quiz, nota e teste (404/403), e quem só vê o A2 começa no A2-M01. A revisão também é filtrada. Conquistas
+e certificados usam a trilha completa: esconder um nível não apaga progresso, XP nem certificado.
+- `PUT /turmas/:id/niveis` — `{ niveis: ['A1'] | null }` (dona da turma ou admin; `null` = todos; lista vazia ou
+  código inexistente → 400).
+- `PUT /professor/progresso/alunos/:id/niveis` — `{ niveis: [...] | null }` (`null` = volta a seguir a turma; mesma
+  regra de acesso do ponto de partida).
+- `GET /professor/progresso/niveis` → níveis com módulo publicado `[{ codigo, nome }]`.
+- `GET /professor/progresso` devolve por aluno `niveisLiberados` (a regra dele), `niveisVisiveis` (o resultado,
+  `null` = todos) e `origemNiveis` (`aluno` | `turma` | `todos`).
+
 ### `PUT /professor/progresso/alunos/:id/ponto-partida` — `{ moduloId: number | null }`
 A professora coloca o aluno direto num módulo publicado, com o mesmo efeito do teste de nível
 (`PerfilAprendiz.pontoPartidaModuloId`: os módulos anteriores ficam liberados, sem contar como aprovados). `null` volta

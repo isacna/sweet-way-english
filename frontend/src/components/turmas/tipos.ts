@@ -13,6 +13,8 @@ export type TurmaResumo = {
   /** Dono da turma (o admin vê as turmas de todos os professores). */
   professor?: { id?: number; nome: string };
   _count?: { matriculas: number };
+  /** Níveis do curso que os alunos desta turma veem (null = todos). */
+  niveisLiberados?: unknown;
 };
 
 export type AtividadeBase = {
