@@ -8,6 +8,8 @@ const prismaMock = vi.hoisted(() => ({
   itemTeste: { findMany: vi.fn() },
   progressoLicao: { findMany: vi.fn(), findUnique: vi.fn(), upsert: vi.fn() },
   perfilAprendiz: { createMany: vi.fn(), findUniqueOrThrow: vi.fn(), findUnique: vi.fn(), upsert: vi.fn(), update: vi.fn() },
+  // Turmas do aluno (regra de níveis): sem turma, vê todos os níveis
+  matricula: { findMany: vi.fn(async () => []) },
   revisaoItem: { count: vi.fn(), findMany: vi.fn(), findUnique: vi.fn(), findFirst: vi.fn(), create: vi.fn(), update: vi.fn() },
   tentativaTeste: {
     findMany: vi.fn(),

@@ -1,5 +1,6 @@
 // Turmas: criação, listagem, detalhe e entrada por código de convite.
 import { randomInt } from 'node:crypto';
+import { Prisma } from '../database/generated/prisma/client.js';
 import { prisma } from '../database/client.js';
 import { arquivoResumoSelect } from '../http/arquivoPublico.js';
 import { ehErroPrisma, ErroNaoEncontrado, ErroProibido, ErroValidacao } from './erros.js';
@@ -130,4 +131,26 @@ export async function entrarNaTurma(alunoId: number, codigoConvite: string) {
     if (ehErroPrisma(err, 'P2002')) throw new ErroValidacao('Você já está nesta turma');
     throw err;
   }
+}
+
+// ─── Níveis do curso que a turma vê (regra em domain/acessoNiveis.ts) ──────
+
+/** Confere que os códigos são de níveis que existem; devolve a lista sem repetição, na ordem do curso. */
+export async function validarCodigosNiveis(niveis: string[] | null): Promise<string[] | null> {
+  if (niveis === null) return null;
+  const existentes = await prisma.nivel.findMany({
+    where: { codigo: { in: niveis } },
+    orderBy: { ordem: 'asc' },
+    select: { codigo: true },
+  });
+  if (existentes.length !== new Set(niveis).size) throw new ErroValidacao('Nível inexistente na lista');
+  return existentes.map((n) => n.codigo);
+}
+
+/** Define os níveis que os alunos desta turma veem (`null` = todos). Dona da turma ou admin. */
+export async function definirNiveisTurma(usuario: UsuarioSessao, turmaId: number, niveis: string[] | null) {
+  await turmaDaProfessora(usuario, turmaId);
+  const lista = await validarCodigosNiveis(niveis);
+  await prisma.turma.update({ where: { id: turmaId }, data: { niveisLiberados: lista ?? Prisma.DbNull } });
+  return { niveisLiberados: lista };
 }

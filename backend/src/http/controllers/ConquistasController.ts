@@ -51,7 +51,11 @@ async function niveisDoAluno(trilha: Trilha) {
 // ─── GET /curso/conquistas ──────────────────────────────────────────────────
 
 export async function getConquistas(req: AuthRequest, res: Response) {
-  const [perfil, trilha] = await Promise.all([obterPerfil(req.user.id), carregarTrilha(req.user.id)]);
+  // Trilha completa: esconder um nível não apaga o que o aluno já conquistou nele
+  const [perfil, trilha] = await Promise.all([
+    obterPerfil(req.user.id),
+    carregarTrilha(req.user.id, new Date(), prisma, { todosOsNiveis: true }),
+  ]);
 
   // Só lições publicadas (de módulos publicados) contam
   const progressos = trilha.modulos
@@ -75,7 +79,8 @@ export async function getConquistas(req: AuthRequest, res: Response) {
 
 export async function getCertificados(req: AuthRequest, res: Response) {
   const usuarioId = req.user.id;
-  const niveis = await niveisDoAluno(await carregarTrilha(usuarioId));
+  // Trilha completa: um certificado já conquistado continua aparecendo mesmo com o nível escondido para o aluno
+  const niveis = await niveisDoAluno(await carregarTrilha(usuarioId, new Date(), prisma, { todosOsNiveis: true }));
   const concluidos = niveis.filter(nivelConcluido);
 
   const buscar = () => prisma.certificado.findMany({ where: { usuarioId } });

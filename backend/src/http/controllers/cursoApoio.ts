@@ -4,6 +4,7 @@ import { z, type ZodError } from 'zod';
 import { prisma } from '../../database/client.js';
 import type { Prisma } from '../../database/generated/prisma/client.js';
 import { corrigir, RespostaInvalida, versaoPublica, type ItemCorrigivel, type Resultado } from '../../domain/correcao.js';
+import { niveisVisiveis } from '../../domain/acessoNiveis.js';
 import { calcularTrilha, respostaVazia, type EstadoModulo } from '../../domain/desbloqueio.js';
 import { atualizarOfensiva, diaLocal, novaRevisao, ofensivaVigente, xpDoDiaVigente } from '../../domain/progresso.js';
 
@@ -87,9 +88,31 @@ export function itemTestePublico(i: ItemTesteLinha) {
 
 const PUBLICADO = 'publicado' as const;
 
-/** Carrega a trilha publicada (níveis → módulos → lições) e o estado de desbloqueio do aluno. */
-export async function carregarTrilha(usuarioId: number, agora = new Date(), db: Db = prisma) {
-  const [niveis, progressos, tentativas, perfil] = await Promise.all([
+/**
+ * Níveis que o aluno vê (regra em domain/acessoNiveis.ts): a regra dele, senão a das turmas, senão todos.
+ * `niveis: null` = todos os publicados.
+ */
+export async function acessoNiveisDoAluno(usuarioId: number, db: Db = prisma) {
+  const [perfil, matriculas] = await Promise.all([
+    db.perfilAprendiz.findUnique({ where: { usuarioId }, select: { niveisLiberados: true } }),
+    db.matricula.findMany({ where: { alunoId: usuarioId }, select: { turma: { select: { niveisLiberados: true } } } }),
+  ]);
+  return niveisVisiveis({ doAluno: perfil?.niveisLiberados ?? null, dasTurmas: matriculas.map((m) => m.turma.niveisLiberados) });
+}
+
+/**
+ * Carrega a trilha publicada (níveis → módulos → lições) e o estado de desbloqueio do aluno, só com os níveis que ele
+ * vê: um nível escondido some da trilha e das rotas de lição e teste (todas passam por aqui). O desbloqueio é
+ * calculado sobre os níveis visíveis, então quem só vê o A2 começa no A2-M01. `todosOsNiveis` (conquistas e
+ * certificados) ignora a regra: esconder um nível não apaga o que o aluno já conquistou.
+ */
+export async function carregarTrilha(
+  usuarioId: number,
+  agora = new Date(),
+  db: Db = prisma,
+  opcoes: { todosOsNiveis?: boolean } = {},
+) {
+  const [todosNiveis, progressos, tentativas, perfil, acesso] = await Promise.all([
     db.nivel.findMany({
       orderBy: { ordem: 'asc' },
       include: {
@@ -112,15 +135,18 @@ export async function carregarTrilha(usuarioId: number, agora = new Date(), db: 
       select: { moduloId: true, aprovado: true, percentual: true, finalizadaEm: true },
     }),
     db.perfilAprendiz.findUnique({ where: { usuarioId }, select: { pontoPartidaModuloId: true } }),
+    opcoes.todosOsNiveis ? Promise.resolve(null) : acessoNiveisDoAluno(usuarioId, db),
   ]);
 
+  const visiveis = acesso?.niveis ?? null;
+  const niveis = visiveis ? todosNiveis.filter((n) => visiveis.includes(n.codigo)) : todosNiveis;
   const modulos = niveis.flatMap((n) => n.modulos);
   const concluidas = new Set(progressos.filter((p) => p.concluida).map((p) => p.licaoId));
   const pontoPartidaId = perfil?.pontoPartidaModuloId ?? null;
   const estados = calcularTrilha(modulos, concluidas, tentativas, agora, pontoPartidaId);
   const progressoPorLicao = new Map(progressos.map((p) => [p.licaoId, p]));
 
-  return { niveis, modulos, estados, progressoPorLicao, pontoPartidaId };
+  return { niveis, modulos, estados, progressoPorLicao, pontoPartidaId, niveisVisiveis: visiveis };
 }
 
 export type Trilha = Awaited<ReturnType<typeof carregarTrilha>>;
@@ -148,20 +174,30 @@ export async function obterPerfil(usuarioId: number, db: Db = prisma) {
   return db.perfilAprendiz.findUniqueOrThrow({ where: { usuarioId } });
 }
 
-/** Filtro dos itens de revisão vencidos, só de conteúdo publicado. */
-export function filtroRevisaoPendente(usuarioId: number | { in: number[] }, agora: Date): Prisma.RevisaoItemWhereInput {
+/**
+ * Itens de revisão vencidos. Com `niveis`, só os dos níveis que o aluno vê (um nível escondido sai da revisão; os
+ * itens continuam guardados e voltam se o nível for liberado de novo).
+ */
+export function filtroRevisaoPendente(
+  usuarioId: number | { in: number[] },
+  agora: Date,
+  niveis: string[] | null = null,
+): Prisma.RevisaoItemWhereInput {
   return {
     usuarioId,
     proximaEm: { lte: agora },
-    exercicio: { licao: { status: PUBLICADO, modulo: { status: PUBLICADO } } },
+    exercicio: {
+      licao: {
+        status: PUBLICADO,
+        modulo: { status: PUBLICADO, ...(niveis && { nivel: { codigo: { in: niveis } } }) },
+      },
+    },
   };
 }
 
 export async function perfilPublico(usuarioId: number, agora = new Date(), db: Db = prisma) {
-  const [perfil, revisoesPendentes] = await Promise.all([
-    obterPerfil(usuarioId, db),
-    db.revisaoItem.count({ where: filtroRevisaoPendente(usuarioId, agora) }),
-  ]);
+  const [perfil, acesso] = await Promise.all([obterPerfil(usuarioId, db), acessoNiveisDoAluno(usuarioId, db)]);
+  const revisoesPendentes = await db.revisaoItem.count({ where: filtroRevisaoPendente(usuarioId, agora, acesso.niveis) });
   return {
     xp: perfil.xp,
     ofensivaAtual: ofensivaVigente(perfil, agora),

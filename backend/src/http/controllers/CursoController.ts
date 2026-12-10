@@ -16,6 +16,7 @@ import {
   proximaRevisao,
 } from '../../domain/progresso.js';
 import {
+  acessoNiveisDoAluno,
   carregarTrilha,
   colocarNaRevisao,
   comCorrecao,
@@ -319,8 +320,20 @@ export async function enviarQuiz(req: AuthRequest, res: Response) {
 
 // ─── Revisão espaçada ───────────────────────────────────────────────────────
 
+/** Exercício de lição publicada, num nível que o aluno vê (item de revisão de nível escondido: 404). */
+async function exercicioVisivel(usuarioId: number): Promise<Prisma.ExercicioWhereInput> {
+  const { niveis } = await acessoNiveisDoAluno(usuarioId);
+  return {
+    licao: {
+      status: 'publicado',
+      modulo: { status: 'publicado', ...(niveis && { nivel: { codigo: { in: niveis } } }) },
+    },
+  };
+}
+
 export async function listarRevisao(req: AuthRequest, res: Response) {
-  const where = filtroRevisaoPendente(req.user.id, new Date());
+  const { niveis } = await acessoNiveisDoAluno(req.user.id);
+  const where = filtroRevisaoPendente(req.user.id, new Date(), niveis);
   const [itens, total] = await Promise.all([
     prisma.revisaoItem.findMany({
       where,
@@ -349,7 +362,7 @@ export async function responderRevisao(req: AuthRequest, res: Response) {
   const agora = new Date();
   const usuarioId = req.user.id;
   const item = await prisma.revisaoItem.findFirst({
-    where: { usuarioId, exercicioId, exercicio: { licao: { status: 'publicado', modulo: { status: 'publicado' } } } },
+    where: { usuarioId, exercicioId, exercicio: await exercicioVisivel(usuarioId) },
     include: { exercicio: true },
   });
   if (!item) {
@@ -395,7 +408,7 @@ export async function pularRevisao(req: AuthRequest, res: Response) {
   }
   const agora = new Date();
   const item = await prisma.revisaoItem.findFirst({
-    where: { usuarioId: req.user.id, exercicioId, exercicio: { licao: { status: 'publicado', modulo: { status: 'publicado' } } } },
+    where: { usuarioId: req.user.id, exercicioId, exercicio: await exercicioVisivel(req.user.id) },
     select: { id: true, proximaEm: true, exercicio: { select: { tipo: true } } },
   });
   if (!item) {
